@@ -66,4 +66,4 @@ One test. `qwen2.5:7b` in Ollama 0.40.24 answered 33 recorded steps of the test 
 
 ## Changes
 
-None.
+- 2026-12-29: the first start of the pilot ended with `401 Invalid Anthropic API Key` for all three tickets. No model answered. `demo.py` now checks the key with a request for the list of models before it sends a ticket. The pilot starts again.

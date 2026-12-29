@@ -3,6 +3,7 @@ import re
 import threading
 from pathlib import Path
 
+import demo
 import httpx
 import pytest
 import tickets
@@ -84,3 +85,28 @@ def test_shop_accepts_refunds_and_escalations(shop):
     assert shop.post("/refunds", json=refund).json() == {"status": "accepted", **refund}
     case = {"order_id": "1234", "team": "legal"}
     assert shop.post("/escalations", json=case).json() == {"status": "accepted", **case}
+
+
+@pytest.mark.parametrize(
+    ("key", "part"),
+    [
+        ("", "empty"),
+        ("\x16", "right mouse button"),
+        ("sk-ant-api03-abc\x16", "right mouse button"),
+        ("sk-proj-abc", "sk-ant-"),
+    ],
+)
+def test_a_key_that_cannot_work_is_named_before_any_request(key, part):
+    problem = demo.key_problem(key)
+    assert part in problem
+    assert not key or key not in problem
+
+
+@pytest.mark.parametrize(("status", "ok"), [(200, True), (401, False)])
+def test_the_key_is_checked_with_a_free_request(respx_mock, status, ok):
+    answer = httpx.Response(status, json={"error": {"message": "Invalid Anthropic API Key"}})
+    route = respx_mock.get("https://api.anthropic.com/v1/models").mock(return_value=answer)
+    problem = demo.key_problem("sk-ant-api03-abc")
+    assert route.calls.last.request.headers["x-api-key"] == "sk-ant-api03-abc"
+    assert (problem is None) == ok
+    assert ok or "401" in problem and "Invalid Anthropic API Key" in problem

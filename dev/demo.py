@@ -27,6 +27,23 @@ FAKE_URL_IN_N8N, FAKE_URL = "http://fakellm:8080/v1", "http://127.0.0.1:8090/v1"
 KEY_VARIABLE = "RETRACE_DEMO_KEY"  # set for the child process only
 
 
+def key_problem(key: str) -> str | None:
+    """Return why the key cannot work, or None. The check costs nothing and never shows the key."""
+    if not key:
+        return "the key is empty"
+    if not (key.isascii() and key.isprintable()):
+        return "the key has invisible characters, paste it with the right mouse button, not Ctrl+V"
+    if not key.startswith("sk-ant-"):
+        return (
+            f"a key of the Claude API starts with sk-ant-, this one has {len(key)} other characters"
+        )
+    headers = {"x-api-key": key, "anthropic-version": "2023-06-01"}
+    response = httpx.get(f"{MODEL_URL}/models", headers=headers, timeout=30)
+    if response.is_error:
+        return f"{MODEL_URL} refuses the key: {response.status_code} {response.text[:300]}"
+    return None
+
+
 def publish(client: httpx.Client, run: str, model_url: str, model_key: str) -> str:
     """Create the credential and the workflow of this run. Return the workflow id."""
     data = {"apiKey": model_key, "url": model_url, "header": False}
@@ -80,8 +97,8 @@ def main() -> None:
     if not n8n_key:
         sys.exit("no valid n8n key, run dev/provision.py first")
     model_key = "not-a-real-key" if args.fake else getpass.getpass("Model API key: ").strip()
-    if not model_key:
-        sys.exit("no key given")
+    if not args.fake and (problem := key_problem(model_key)):
+        sys.exit(f"{problem}\nNothing was sent to a model.")
 
     run = f"demo-{'fake-' if args.fake else ''}{len(tickets)}-{int(time.time())}"
     with api(n8n_key) as client:
