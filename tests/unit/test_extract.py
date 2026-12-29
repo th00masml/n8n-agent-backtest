@@ -502,12 +502,14 @@ def test_responses_api_switch_is_approx():
     assert extract_trajectory(execution).fidelity == "approx"
 
 
-def test_streamed_execution_is_approx():
-    execution = fixture("S1-1")
-    node(execution, "Webhook")["parameters"]["responseMode"] = "streaming"
-    assert extract_trajectory(execution).fidelity == "exact"  # the agent has streaming off
-    del node(execution, "AI Agent")["parameters"]["options"]["enableStreaming"]
-    assert extract_trajectory(execution).fidelity == "approx"
+def test_streaming_is_verified_for_agent_3_only():
+    execution = fixture("S2-1", "v3-streaming")
+    assert extract_trajectory(execution).fidelity == "exact"
+    old = fixture("S2-1", "v2-basic")
+    node(old, "Webhook")["parameters"]["responseMode"] = "streaming"
+    assert extract_trajectory(old).fidelity == "exact"  # the agent has streaming off
+    del node(old, "AI Agent")["parameters"]["options"]["enableStreaming"]
+    assert extract_trajectory(old).fidelity == "approx"
 
 
 def test_forced_tool_call_from_an_expression_is_not_assumed():

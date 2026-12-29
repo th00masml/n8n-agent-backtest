@@ -9,6 +9,7 @@ from n8n_retrace.schema import Message, Step, ToolSpec
 IGNORED = {
     "model",
     "stream",
+    "stream_options",
     "temperature",
     "top_p",
     "presence_penalty",

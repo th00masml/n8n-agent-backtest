@@ -82,8 +82,8 @@ def model_notes(agent: Agent, model: str | None) -> list[str]:
     notes = []
     if agent.version not in (2.2, 3, 3.1):
         notes.append(f"AI Agent {agent.version} has no wire-log fixture")
-    if agent.streamed:
-        notes.append("streaming has no wire-log fixture")
+    if agent.streamed and agent.version < 3:
+        notes.append(f"streaming with AI Agent {agent.version} has no wire-log fixture")
     if model and RESPONSES_MODELS.search(model):
         notes.append(f"{model} uses the Responses API, which has no wire-log fixture")
     for node in agent.sub_nodes["ai_languageModel"]:

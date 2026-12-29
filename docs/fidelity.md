@@ -6,7 +6,7 @@ A rebuilt request is compared with the request n8n sent. Both go through `canoni
 
 | Rule | Reason |
 |---|---|
-| `model`, `stream`, `temperature`, `top_p`, `presence_penalty`, `frequency_penalty` and `seed` are dropped | They belong to the model run, not to the question. A replay sets its own values. |
+| `model`, `stream`, `stream_options`, `temperature`, `top_p`, `presence_penalty`, `frequency_penalty` and `seed` are dropped | They belong to the model run, not to the question. A replay sets its own values. |
 | `function.arguments` is parsed | It is JSON in a string. Key order and spaces do not change its meaning. Text that is not valid JSON is compared as it is. |
 | Object keys are sorted | Key order has no meaning in JSON. |
 | In an assistant message with tool calls, the contents `[]`, `""` and `null` are equal | All such messages in the wire logs have `"content": []`. All three forms mean that the model wrote no text. `build_request` sends `null`, the form the OpenAI API documents. |

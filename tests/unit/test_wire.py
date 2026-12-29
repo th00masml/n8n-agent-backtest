@@ -221,6 +221,7 @@ def body(**changes):
     "same",
     [
         body(model="x", stream=True, temperature=0.3, top_p=1, seed=5),
+        body(stream=True, stream_options={"include_usage": True}),
         body(messages=[wire_call("c", "t", '{"b":2,"a":1}')]),
         body(messages=[{**wire_call("c", "t", '{"a":1,"b":2}'), "content": []}]),
         body(messages=[{**wire_call("c", "t", '{"a":1,"b":2}'), "content": ""}]),
