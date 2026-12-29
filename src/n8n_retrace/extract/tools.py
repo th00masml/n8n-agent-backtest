@@ -84,15 +84,20 @@ def _node_description(node: dict, notes: list[str]) -> str:
 
 
 def _code_schema(node: dict, notes: list[str]) -> dict:
-    parameters = node["parameters"]
-    if not parameters.get("specifyInputSchema"):
+    if not node["parameters"].get("specifyInputSchema"):
         return TEXT_INPUT
+    return declared_schema(node, notes)
+
+
+def declared_schema(node: dict, notes: list[str]) -> dict:
+    """Return the schema from the fields that Code Tool and Structured Output Parser share."""
+    parameters = node["parameters"]
     found: list[str] = []
     if parameters.get("schemaType", "fromJson") == "manual":
         schema = sent_root(_json_parameter(parameters["inputSchema"]), found)
     else:
         if node["typeVersion"] < 1.3:
-            found.append(f"Code Tool {node['typeVersion']} with an example")
+            found.append("an example in an old node version")
         example = _json_parameter(parameters["jsonSchemaExample"])
         if not isinstance(example, dict):
             found.append("an example that is not an object")

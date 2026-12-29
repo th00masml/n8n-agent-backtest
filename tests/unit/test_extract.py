@@ -148,12 +148,6 @@ def test_unsupported_sub_nodes(type, connection):
     assert reason(execution) == "unsupported_feature"
 
 
-def test_output_parser_is_unsupported():
-    execution = fixture("S1-1")
-    node(execution, "AI Agent")["parameters"]["hasOutputParser"] = True
-    assert reason(execution) == "unsupported_feature"
-
-
 def test_missing_model_runs():
     execution = fixture("S1-1")
     del execution["data"]["resultData"]["runData"]["OpenAI Chat Model"]
@@ -291,6 +285,87 @@ def test_agent_2_that_stopped_before_it_recorded_its_calls():
     execution = fixture("S2-1", "v2-basic")
     del runs(execution, "OpenAI Chat Model")[1]
     assert reason(execution) == "missing_run_data"
+
+
+# Output parser
+
+
+def parser_fixture():
+    return fixture("S12-1", "v3-parser")
+
+
+def test_final_answer_goes_through_the_parser_tool():
+    execution = parser_fixture()
+    t = extract_trajectory(execution)
+    assert t.tools[-1].name == "format_final_json_response"
+    assert t.tools[-1].node_name == "Structured Output Parser"
+    assert t.steps[-1].expected.tool_calls[0].arguments == {
+        "output": {"answer": "Order 1042 has shipped.", "shipped": True}
+    }
+
+
+def answer_with_text(execution, text):
+    answer = runs(execution, "OpenAI Chat Model")[1]["data"]["ai_languageModel"][0][0]["json"]
+    generation = answer["response"]["generations"][0][0]
+    generation["text"], generation["generationInfo"]["finish_reason"] = text, "stop"
+
+
+def test_answer_as_plain_text_beside_a_parser():
+    execution = parser_fixture()
+    answer_with_text(execution, '{"answer": "x"}')
+    expected = extract_trajectory(execution).steps[-1].expected
+    assert (expected.content, expected.tool_calls) == ('{"answer": "x"}', [])
+
+
+def test_parser_without_a_system_message():
+    execution = parser_fixture()
+    del node(execution, "AI Agent")["parameters"]["options"]["systemMessage"]
+    for number in (0, 1):
+        edit_prompt(
+            execution,
+            number,
+            "You are the order assistant of Test Shop.\n"
+            "Use the tools for order data. Answer in one sentence.\n\n",
+            "",
+        )
+    context = extract_trajectory(execution).steps[0].context
+    assert context[0].content.startswith("IMPORTANT: For your response")
+
+
+def test_parser_text_helps_to_find_the_boundary():
+    execution = parser_fixture()
+    for number in (0, 1):
+        edit_prompt(execution, number, "What is the status", "Quote:\nHuman: What is the status")
+    assert "Quote:\nHuman: " in extract_trajectory(execution).steps[0].context[1].content
+
+
+def test_missing_parser_record():
+    execution = parser_fixture()
+    del execution["data"]["resultData"]["runData"]["Structured Output Parser"]
+    assert reason(execution) == "missing_run_data"
+
+
+@pytest.mark.parametrize("change", [{"typeVersion": 1.2}, {"autoFix": True}])
+def test_other_forms_of_the_parser_are_approx(change):
+    execution = parser_fixture()
+    parser = node(execution, "Structured Output Parser")
+    parser["typeVersion"] = change.get("typeVersion", 1.3)
+    parser["parameters"]["autoFix"] = change.get("autoFix", False)
+    assert extract_trajectory(execution).fidelity == "approx"
+
+
+def test_other_parser_nodes_are_unsupported():
+    execution = parser_fixture()
+    node(execution, "Structured Output Parser")["type"] = LANGCHAIN + "outputParserItemList"
+    assert reason(execution) == "unsupported_feature"
+
+
+def test_parser_that_is_switched_off_is_ignored():
+    execution = parser_fixture()
+    node(execution, "AI Agent")["parameters"]["hasOutputParser"] = False
+    answer_with_text(execution, "done")
+    names = [t.name for t in extract_trajectory(execution).tools]
+    assert "format_final_json_response" not in names
 
 
 # Grades

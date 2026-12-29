@@ -60,8 +60,6 @@ def find_agent(execution: dict) -> Agent:
         and any(_may_stream(n) for n in workflow["nodes"]),
     )
     _check_input(agent)
-    if node["parameters"].get("hasOutputParser"):
-        raise Skip("unsupported_feature", "output parser")
     return agent
 
 

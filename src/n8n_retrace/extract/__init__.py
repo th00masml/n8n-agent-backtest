@@ -9,6 +9,7 @@ from n8n_retrace.extract.memory import (
     messages,
     possible_histories,
 )
+from n8n_retrace.extract.parser import INSTRUCTIONS_END, final_call, parser_node, parser_tool
 from n8n_retrace.extract.prompt import split_head
 from n8n_retrace.extract.skip import REASONS, Skip
 from n8n_retrace.extract.tool_rounds import tool_history
@@ -40,6 +41,9 @@ def extract_trajectory(execution: dict) -> Trajectory:
 def _extract(execution: dict) -> Trajectory:
     agent = find_agent(execution)
     tools, tool_notes = tool_specs(agent)
+    parser = parser_node(agent)
+    if parser:
+        tools.append(parser_tool(parser, tool_notes))
     calls = model_calls(agent)
     force = agent.options.get("forceToolCallOnFirstIteration", False)
     notes = model_notes(agent, calls[0].model) + memory_notes(agent) + tool_notes
@@ -55,13 +59,13 @@ def _extract(execution: dict) -> Trajectory:
         mode=execution["mode"],
         started_at=execution["startedAt"],
         tools=tools,
-        steps=_steps(agent, calls, force is True),
+        steps=_steps(agent, calls, parser, force is True),
         fidelity="approx" if notes else "exact",
         fidelity_notes=notes,
     )
 
 
-def _steps(agent: Agent, calls: list[ModelCall], force: bool) -> list[Step]:
+def _steps(agent: Agent, calls: list[ModelCall], parser: dict | None, force: bool) -> list[Step]:
     template = agent.options.get("systemMessage")
     may_change = any(
         isinstance(value, str) and value.startswith("=")
@@ -73,9 +77,11 @@ def _steps(agent: Agent, calls: list[ModelCall], force: bool) -> list[Step]:
     for i, (call, end) in enumerate(zip(calls, ends, strict=True)):
         head, messages_seen, calls_seen = history.seen[i]
         asked = history.calls[calls_seen:end]
+        if parser and not asked and call.asked_for_tools and i == len(calls) - 1:
+            asked = [final_call(agent, parser, call)]
         if not asked and (call.asked_for_tools or not call.text):
             raise Skip("missing_run_data", f"the answer of model call {i} is not recorded")
-        context = _context(head, template, history_before(agent, call))
+        context = _context(head, template, history_before(agent, call), parser is not None)
         steps.append(
             Step(
                 index=i,
@@ -88,8 +94,13 @@ def _steps(agent: Agent, calls: list[ModelCall], force: bool) -> list[Step]:
     return steps
 
 
-def _context(head: str, template: str | None, recorded: list[dict]) -> list[Message]:
+def _context(
+    head: str, template: str | None, recorded: list[dict], has_parser: bool
+) -> list[Message]:
     """Return the messages before this run's tool history."""
+    if has_parser:
+        # n8n adds its instructions for the parser tool to the system text.
+        template = f"={(template or '').removeprefix('=')}{{{{ }}}}{INSTRUCTIONS_END}"
     for history in possible_histories(recorded):
         try:
             system, user = split_head(head, template, flattened(history))
