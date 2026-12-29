@@ -15,10 +15,10 @@ from typing import Annotated, Any
 import httpx
 import typer
 
-from n8n_retrace.extract import Skip, extract_trajectory, observe
-from n8n_retrace.extract.tools import Observation
-from n8n_retrace.n8n_api import ApiError, N8nClient
-from n8n_retrace.replay import (
+from n8n_agent_backtest.extract import Skip, extract_trajectory, observe
+from n8n_agent_backtest.extract.tools import Observation
+from n8n_agent_backtest.n8n_api import ApiError, N8nClient
+from n8n_agent_backtest.replay import (
     ReplayError,
     Run,
     Sources,
@@ -28,7 +28,7 @@ from n8n_retrace.replay import (
     read_skips,
     send,
 )
-from n8n_retrace.report.build import (
+from n8n_agent_backtest.report.build import (
     ReportError,
     build,
     console_lines,
@@ -36,8 +36,8 @@ from n8n_retrace.report.build import (
     read_prices,
     write,
 )
-from n8n_retrace.schema import Message, Trajectory
-from n8n_retrace.snapshot import (
+from n8n_agent_backtest.schema import Message, Trajectory
+from n8n_agent_backtest.snapshot import (
     SNAPSHOTS,
     SnapshotError,
     read_index,
@@ -55,7 +55,7 @@ EXIT_BELOW = 1
 EXIT_USAGE = 2
 EXIT_NOTHING_TO_REPLAY = 3
 EXIT_INTERRUPTED = 130
-TRAJECTORIES = Path(".retrace") / "trajectories"
+TRAJECTORIES = Path(".backtest") / "trajectories"
 
 
 @app.callback()

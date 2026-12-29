@@ -9,7 +9,7 @@ import yaml
 from jinja2 import Environment, PackageLoader, StrictUndefined
 from pydantic import BaseModel, ConfigDict, Field
 
-from n8n_retrace.compare import (
+from n8n_agent_backtest.compare import (
     Answer,
     ComparedStep,
     Summary,
@@ -18,8 +18,8 @@ from n8n_retrace.compare import (
     summarize,
     usages,
 )
-from n8n_retrace.replay import Run
-from n8n_retrace.stats import Share
+from n8n_agent_backtest.replay import Run
+from n8n_agent_backtest.stats import Share
 
 METRICS = {
     "step_agreement": "Step agreement",
@@ -328,7 +328,7 @@ def _cell(text: str) -> str:
 
 def to_html(report: Report, content: bool) -> str:
     environment = Environment(
-        loader=PackageLoader("n8n_retrace.report", "."),
+        loader=PackageLoader("n8n_agent_backtest.report", "."),
         autoescape=True,
         undefined=StrictUndefined,
         trim_blocks=True,

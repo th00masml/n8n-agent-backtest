@@ -3,9 +3,9 @@ from datetime import UTC, datetime
 
 import pytest
 
-from n8n_retrace.compare import compare, per_tool, summarize
-from n8n_retrace.extract.parser import TOOL_NAME
-from n8n_retrace.schema import Message, Step, Trajectory, Usage
+from n8n_agent_backtest.compare import compare, per_tool, summarize
+from n8n_agent_backtest.extract.parser import TOOL_NAME
+from n8n_agent_backtest.schema import Message, Step, Trajectory, Usage
 
 
 def call(tool, /, **arguments):

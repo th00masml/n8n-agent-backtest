@@ -1,6 +1,6 @@
 from typer.testing import CliRunner
 
-from n8n_retrace.cli import app
+from n8n_agent_backtest.cli import app
 
 COMMANDS = ["snapshot", "extract", "inspect", "replay", "report", "run"]
 

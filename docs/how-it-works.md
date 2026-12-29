@@ -2,7 +2,7 @@
 
 ## Stages
 
-| Command | Reads | Writes in `.retrace/` |
+| Command | Reads | Writes in `.backtest/` |
 |---|---|---|
 | `snapshot` | executions from the public API of n8n | `snapshots/HOST/WORKFLOW_ID/` |
 | `extract` | the snapshots | `trajectories/HOST/WORKFLOW_ID/`, with `skips.jsonl` |

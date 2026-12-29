@@ -7,9 +7,9 @@ from pathlib import Path
 
 import httpx
 
-from n8n_retrace.n8n_api import N8nClient
+from n8n_agent_backtest.n8n_api import N8nClient
 
-SNAPSHOTS = Path(".retrace") / "snapshots"
+SNAPSHOTS = Path(".backtest") / "snapshots"
 ID_PAGE = 250  # maximum of the API
 DATA_PAGE = 20
 

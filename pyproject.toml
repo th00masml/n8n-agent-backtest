@@ -3,8 +3,8 @@ requires = ["hatchling"]
 build-backend = "hatchling.build"
 
 [project]
-name = "n8n-retrace"
-version = "0.1.0rc2"
+name = "n8n-agent-backtest"
+version = "0.1.0rc3"
 description = "Replay recorded n8n AI Agent decisions against another prompt or model"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -22,14 +22,14 @@ dependencies = [
 dev = ["pytest>=8", "respx>=0.21", "ruff>=0.6"]
 
 [project.scripts]
-n8n-retrace = "n8n_retrace.cli:app"
+n8n-agent-backtest = "n8n_agent_backtest.cli:app"
 
 # A list of what goes in. Without it, hidden folders of local tools end up in the package.
 [tool.hatch.build.targets.sdist]
 only-include = ["src"]
 
 [tool.hatch.build.targets.wheel]
-packages = ["src/n8n_retrace"]
+packages = ["src/n8n_agent_backtest"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

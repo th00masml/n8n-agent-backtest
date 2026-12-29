@@ -5,7 +5,7 @@ import pytest
 import respx
 from typer.testing import CliRunner
 
-from n8n_retrace.cli import app
+from n8n_agent_backtest.cli import app
 
 API = "https://n8n.test:8443/api/v1/executions"
 
@@ -82,7 +82,7 @@ def snapshot(*args):
 
 @pytest.fixture
 def folder(tmp_path):
-    return tmp_path / ".retrace" / "snapshots" / "n8n.test_8443" / "w1"
+    return tmp_path / ".backtest" / "snapshots" / "n8n.test_8443" / "w1"
 
 
 def stored(folder):

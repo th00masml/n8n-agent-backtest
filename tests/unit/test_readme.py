@@ -7,7 +7,7 @@ from pathlib import Path
 
 import typer
 
-from n8n_retrace.cli import app
+from n8n_agent_backtest.cli import app
 
 ROOT = Path(__file__).parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -26,7 +26,7 @@ def test_quickstart_has_five_commands_in_order_and_then_run():
 def test_readme_uses_only_options_that_exist():
     known = typer.main.get_command(app).commands
     lines = commands(README)
-    assert any(line.startswith("n8n-retrace run ") for line in lines)
+    assert any(line.startswith("n8n-agent-backtest run ") for line in lines)
     for line in lines:
         _, name, *rest = shlex.split(line)
         options = {opt for param in known[name].params for opt in param.opts}
@@ -40,7 +40,7 @@ def test_options_in_the_text_and_in_the_docker_lines_exist():
     ours = {opt for command in known.values() for param in command.params for opt in param.opts}
     others = {"--help", "--rm", "--user", "--add-host", "--build"}  # docker
     assert set(re.findall(r"(?<![\w-])--[a-z][\w-]*", README)) <= ours | others
-    docker = re.findall(r"^docker run .*? n8n-retrace (?!--help)(.+)$", README, re.MULTILINE)
+    docker = re.findall(r"^docker run .*? n8n-agent-backtest (?!--help)(.+)$", README, re.MULTILINE)
     assert len(docker) == 2  # one for each kind of shell
     for line in docker:
         name, *rest = shlex.split(line)

@@ -1,25 +1,25 @@
 """Rebuild what the model saw and did from one n8n execution."""
 
-from n8n_retrace.extract.llm_calls import ModelCall, model_calls, model_notes
-from n8n_retrace.extract.locate import Agent, find_agent
-from n8n_retrace.extract.memory import (
+from n8n_agent_backtest.extract.llm_calls import ModelCall, model_calls, model_notes
+from n8n_agent_backtest.extract.locate import Agent, find_agent
+from n8n_agent_backtest.extract.memory import (
     flattened,
     history_before,
     memory_notes,
     messages,
     possible_histories,
 )
-from n8n_retrace.extract.parser import INSTRUCTIONS_END, final_call, parser_node, parser_tool
-from n8n_retrace.extract.prompt import split_head
-from n8n_retrace.extract.skip import REASONS, Skip
-from n8n_retrace.extract.tool_rounds import tool_history, tool_ran_after
-from n8n_retrace.extract.tools import (
+from n8n_agent_backtest.extract.parser import INSTRUCTIONS_END, final_call, parser_node, parser_tool
+from n8n_agent_backtest.extract.prompt import split_head
+from n8n_agent_backtest.extract.skip import REASONS, Skip
+from n8n_agent_backtest.extract.tool_rounds import tool_history, tool_ran_after
+from n8n_agent_backtest.extract.tools import (
     Observation,
     has_unknown_definition,
     observed_arguments,
     tool_specs,
 )
-from n8n_retrace.schema import Message, Step, Trajectory
+from n8n_agent_backtest.schema import Message, Step, Trajectory
 
 __all__ = ["REASONS", "Skip", "extract_trajectory", "observe"]
 

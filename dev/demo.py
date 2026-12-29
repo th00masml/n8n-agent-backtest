@@ -24,7 +24,7 @@ RECORDED, CANDIDATE = "claude-sonnet-5-6", "claude-haiku-5-5"
 REPEATS = "3"
 MODEL_URL = "https://api.anthropic.com/v1"
 FAKE_URL_IN_N8N, FAKE_URL = "http://fakellm:8080/v1", "http://127.0.0.1:8090/v1"
-KEY_VARIABLE = "RETRACE_DEMO_KEY"  # set for the child process only
+KEY_VARIABLE = "BACKTEST_DEMO_KEY"  # set for the child process only
 
 
 def key_problem(key: str) -> str | None:
@@ -73,10 +73,10 @@ def send(run: str, ticket: dict, fake: bool) -> dict:
     return {"ticket": ticket["id"], **result}
 
 
-def retrace(env: dict, *arguments: str) -> str:
+def tool(env: dict, *arguments: str) -> str:
     """Run one command of the tool, show its output and return it."""
-    print("\n> n8n-retrace " + " ".join(arguments), flush=True)
-    command = [sys.executable, "-m", "n8n_retrace.cli", *arguments]
+    print("\n> n8n-agent-backtest " + " ".join(arguments), flush=True)
+    command = [sys.executable, "-m", "n8n_agent_backtest.cli", *arguments]
     done = subprocess.run(command, env=env, stdout=subprocess.PIPE, text=True, encoding="utf-8")
     print(done.stdout, end="", flush=True)
     if done.returncode:
@@ -119,15 +119,15 @@ def main() -> None:
 
     env = {**os.environ, "N8N_API_KEY": n8n_key, KEY_VARIABLE: model_key}
     base = FAKE_URL if args.fake else MODEL_URL
-    retrace(env, "snapshot", "--url", N8N_URL, "--workflow", workflow_id)
-    retrace(env, "extract", "--workflow", workflow_id)
+    tool(env, "snapshot", "--url", N8N_URL, "--workflow", workflow_id)
+    tool(env, "extract", "--workflow", workflow_id)
     options = ["--model", CANDIDATE, "--base-url", base, "--repeats", REPEATS]
     options += ["--baseline-model", RECORDED, "--baseline-base-url", base]
     options += ["--baseline-repeats", REPEATS, "--api-key-env", KEY_VARIABLE]
     options += ["--max-steps", "3000"]
-    output = retrace(env, "replay", "--workflow", workflow_id, *options)
+    output = tool(env, "replay", "--workflow", workflow_id, *options)
     run_id = next(x.split()[1] for x in output.splitlines() if x.startswith("run "))
-    retrace(env, "report", run_id, "--prices", str(DEV / "demo-prices.yaml"))
+    tool(env, "report", run_id, "--prices", str(DEV / "demo-prices.yaml"))
 
 
 if __name__ == "__main__":

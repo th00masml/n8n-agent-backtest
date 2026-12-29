@@ -2,7 +2,7 @@
 
 from dataclasses import dataclass
 
-from n8n_retrace.extract.skip import Skip
+from n8n_agent_backtest.extract.skip import Skip
 
 LANGCHAIN = "@n8n/n8n-nodes-langchain."
 

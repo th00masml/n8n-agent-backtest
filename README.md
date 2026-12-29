@@ -1,6 +1,6 @@
-# n8n-retrace
+# n8n-agent-backtest
 
-n8n-retrace reads past executions of an n8n AI Agent workflow and rebuilds each request that the model received. It sends the same requests to another model, or to the same model with another system prompt. It reports which decisions changed: the tools called, their arguments, and whether the agent answered or went on.
+n8n-agent-backtest reads past executions of an n8n AI Agent workflow and rebuilds each request that the model received. It sends the same requests to another model, or to the same model with another system prompt. It reports which decisions changed: the tools called, their arguments, and whether the agent answered or went on.
 
 No tool of the workflow runs again. The replay uses the recorded tool results.
 
@@ -46,8 +46,8 @@ Activate the environment again in each new terminal. If PowerShell does not allo
 Or with Docker:
 
 ```sh
-docker build -t n8n-retrace .
-docker run --rm n8n-retrace --help
+docker build -t n8n-agent-backtest .
+docker run --rm n8n-agent-backtest --help
 ```
 
 ## Quickstart
@@ -69,11 +69,11 @@ export N8N_API_KEY="your key"
 Then replace the words in capitals and run:
 
 ```sh
-n8n-retrace snapshot --url N8N_URL --workflow WORKFLOW_ID
-n8n-retrace extract --workflow WORKFLOW_ID
-n8n-retrace inspect EXECUTION_ID
-n8n-retrace replay --workflow WORKFLOW_ID --model MODEL --base-url MODEL_URL --baseline-model RECORDED_MODEL --baseline-base-url RECORDED_MODEL_URL
-n8n-retrace report RUN_ID
+n8n-agent-backtest snapshot --url N8N_URL --workflow WORKFLOW_ID
+n8n-agent-backtest extract --workflow WORKFLOW_ID
+n8n-agent-backtest inspect EXECUTION_ID
+n8n-agent-backtest replay --workflow WORKFLOW_ID --model MODEL --base-url MODEL_URL --baseline-model RECORDED_MODEL --baseline-base-url RECORDED_MODEL_URL
+n8n-agent-backtest report RUN_ID
 ```
 
 | Word | Value |
@@ -89,7 +89,7 @@ n8n-retrace report RUN_ID
 `run` does the work of `snapshot`, `extract`, `replay` and `report` in one call. It takes the options of all four:
 
 ```sh
-n8n-retrace run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MODEL_URL
+n8n-agent-backtest run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MODEL_URL
 ```
 
 ### Costs and data
@@ -97,7 +97,7 @@ n8n-retrace run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MO
 - `replay` sends the recorded prompts and tool results to the address you give. They can contain personal data.
 - `replay` sends one request for each step and repeat to the model, and the same again to the recorded model if you name one. It sends nothing if there are more than 500 in total, see `--max-steps`.
 - A model that needs an API key gets it from an environment variable. `--api-key-env OPENAI_API_KEY` names the variable. The recorded model gets the same key only if it has the same address. Otherwise name its variable with `--baseline-api-key-env`. No option takes a key as its value.
-- All files stay in `.retrace` in the current folder. Keep this folder out of version control.
+- All files stay in `.backtest` in the current folder. Keep this folder out of version control.
 - `replay` and `run` use every stored execution of the workflow, also those of an earlier `snapshot`.
 
 ### Other options
@@ -112,7 +112,7 @@ n8n-retrace run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MO
 | Add prices to the report | `--prices FILE`, see `docs/decisions.md` |
 | Leave texts out of the HTML report | `--no-content` |
 
-`n8n-retrace COMMAND --help` lists all options.
+`n8n-agent-backtest COMMAND --help` lists all options.
 
 | Exit code | Meaning |
 |---|---|
@@ -127,20 +127,20 @@ n8n-retrace run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MO
 The image keeps its files in `/data`. On Linux and macOS:
 
 ```sh
-docker run --rm --user "$(id -u):$(id -g)" -e N8N_API_KEY -v "$PWD:/data" n8n-retrace snapshot --url N8N_URL --workflow WORKFLOW_ID
+docker run --rm --user "$(id -u):$(id -g)" -e N8N_API_KEY -v "$PWD:/data" n8n-agent-backtest snapshot --url N8N_URL --workflow WORKFLOW_ID
 ```
 
 In PowerShell:
 
 ```powershell
-docker run --rm -e N8N_API_KEY -v "${PWD}:/data" n8n-retrace snapshot --url N8N_URL --workflow WORKFLOW_ID
+docker run --rm -e N8N_API_KEY -v "${PWD}:/data" n8n-agent-backtest snapshot --url N8N_URL --workflow WORKFLOW_ID
 ```
 
 Pass the variable of a model key in the same way, for example `-e OPENAI_API_KEY`. Inside a container, `localhost` is the container. For a server on your own machine, use `host.docker.internal`. On Linux, also add `--add-host host.docker.internal:host-gateway`.
 
 ## How to read the report
 
-`report` writes `report.html`, `report.md` and `report.json` into `.retrace/runs/RUN_ID`. Open the HTML file first.
+`report` writes `report.html`, `report.md` and `report.json` into `.backtest/runs/RUN_ID`. Open the HTML file first.
 
 1. **Executions.** How many were rebuilt, how many were skipped, and why. `exact` and `approx` have separate numbers in the whole report.
 2. **Step agreement.** The share of model calls with the same decision as the record. A final answer agrees with any other final answer, except that an answer in plain text does not agree with one through a Structured Output Parser. The report does not score texts.

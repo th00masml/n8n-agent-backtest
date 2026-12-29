@@ -4,7 +4,7 @@ Run on 2026-12-29 after `docs/demo-protocol.md`. All files are in `runs/demo-202
 
 ## Commands
 
-`python dev/demo.py` printed and ran these commands:
+`python dev/demo.py` printed and ran these commands. The tool was called `n8n-retrace` then. The command is now `n8n-agent-backtest`.
 
 ```sh
 n8n-retrace snapshot --url http://127.0.0.1:5678 --workflow eeYsCUBYPbE2JOHm

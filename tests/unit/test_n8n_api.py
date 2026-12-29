@@ -2,7 +2,7 @@ import httpx
 import pytest
 import respx
 
-from n8n_retrace.n8n_api import ApiError, N8nClient
+from n8n_agent_backtest.n8n_api import ApiError, N8nClient
 
 URL = "https://n8n.test/api/v1/executions"
 

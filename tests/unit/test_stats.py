@@ -3,7 +3,7 @@ import sys
 
 import pytest
 
-from n8n_retrace.stats import share
+from n8n_agent_backtest.stats import share
 
 
 def test_counts_and_value():
@@ -53,6 +53,6 @@ def test_nothing_to_count():
 
 
 def test_two_processes_print_the_same_interval():
-    code = "from n8n_retrace.stats import share; print(share((i % 3, 5) for i in range(40)))"
+    code = "from n8n_agent_backtest.stats import share; print(share((i % 3, 5) for i in range(40)))"
     runs = [subprocess.check_output([sys.executable, "-c", code]) for _ in range(2)]
     assert runs[0] == runs[1] and b"interval=(0." in runs[0]

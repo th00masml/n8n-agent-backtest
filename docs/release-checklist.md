@@ -1,6 +1,6 @@
 # Release checklist
 
-For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.0-rc2` is local.
+For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.0-rc3` is local.
 
 ## State of the release candidate
 
@@ -19,8 +19,8 @@ For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.
 
 ## 2. Name
 
-- [ ] No project has the name `n8n-retrace` on PyPI: `https://pypi.org/project/n8n-retrace/` gives "404".
-- [ ] No other project has it on GitHub: `https://github.com/search?q=n8n-retrace&type=repositories`.
+- [x] No project has the name `n8n-agent-backtest` on PyPI: `https://pypi.org/project/n8n-agent-backtest/` gives "404". Checked on 29 December 2026. Only the first upload shows if PyPI blocks the name.
+- [x] No other project has it on GitHub: `https://github.com/search?q=n8n-agent-backtest&type=repositories`. Checked on 29 December 2026.
 - [ ] n8n is a trademark of n8n GmbH. Read their rules for the use of the name. The README says that the project is unofficial.
 
 ## 3. Licence
@@ -32,7 +32,7 @@ For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.
 ## 4. Push
 
 ```sh
-git remote add origin https://github.com/OWNER/n8n-retrace.git
+git remote add origin https://github.com/OWNER/n8n-agent-backtest.git
 git push -u origin v0.1
 ```
 
@@ -42,10 +42,10 @@ git push -u origin v0.1
 
 ```toml
 [project.urls]
-Repository = "https://github.com/OWNER/n8n-retrace"
+Repository = "https://github.com/OWNER/n8n-agent-backtest"
 ```
 
-- [ ] Push the tag: `git push origin v0.1.0-rc2`
+- [ ] Push the tag: `git push origin v0.1.0-rc3`
 
 ## 5. PyPI
 
@@ -57,18 +57,18 @@ python -m build
 python -m twine check dist/*
 ```
 
-- [ ] Look at the list of files before the upload: `python -m tarfile -l dist/n8n_retrace-0.1.0rc2.tar.gz`. It has `src`, `README.md`, `LICENSE`, `pyproject.toml`, `PKG-INFO` and `.gitignore` only.
-- [ ] PyPI does not show images with a relative path. Before the build, change the image in the README to `https://raw.githubusercontent.com/OWNER/n8n-retrace/main/docs/images/report-changed-step.png`.
+- [ ] Look at the list of files before the upload: `python -m tarfile -l dist/n8n_agent_backtest-0.1.0rc3.tar.gz`. It has `src`, `README.md`, `LICENSE`, `pyproject.toml`, `PKG-INFO` and `.gitignore` only.
+- [ ] PyPI does not show images with a relative path. Before the build, change the image in the README to `https://raw.githubusercontent.com/OWNER/n8n-agent-backtest/main/docs/images/report-changed-step.png`.
 - [ ] Test first: `python -m twine upload --repository testpypi dist/*`
 - [ ] Then: `python -m twine upload dist/*`. A version number can be used once only. `pip` installs a release candidate only with `--pre`.
-- [ ] Change the install section of the README to `pip install n8n-retrace`.
+- [ ] Change the install section of the README to `pip install n8n-agent-backtest`.
 
 ## 6. Docker image
 
 ```sh
-docker build -t ghcr.io/OWNER/n8n-retrace:0.1.0-rc2 .
-docker run --rm ghcr.io/OWNER/n8n-retrace:0.1.0-rc2 --help
-docker push ghcr.io/OWNER/n8n-retrace:0.1.0-rc2
+docker build -t ghcr.io/OWNER/n8n-agent-backtest:0.1.0-rc3 .
+docker run --rm ghcr.io/OWNER/n8n-agent-backtest:0.1.0-rc3 --help
+docker push ghcr.io/OWNER/n8n-agent-backtest:0.1.0-rc3
 ```
 
 - [ ] The image is for the processor type of the build machine only. For ARM too, use `docker buildx build --platform linux/amd64,linux/arm64 --push`.

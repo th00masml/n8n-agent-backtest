@@ -6,8 +6,8 @@ from pathlib import Path
 import pytest
 import yaml
 
-from n8n_retrace.extract import extract_trajectory
-from n8n_retrace.wire import build_request, canonicalize
+from n8n_agent_backtest.extract import extract_trajectory
+from n8n_agent_backtest.wire import build_request, canonicalize
 
 ROOT = Path(__file__).parents[2]
 FIXTURES = sorted((ROOT / "tests" / "fixtures").glob("n8n-*/*/*/execution.json"))

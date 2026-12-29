@@ -3,9 +3,9 @@
 import re
 from dataclasses import dataclass
 
-from n8n_retrace.extract.locate import LANGCHAIN, Agent
-from n8n_retrace.extract.skip import Skip
-from n8n_retrace.schema import Usage
+from n8n_agent_backtest.extract.locate import LANGCHAIN, Agent
+from n8n_agent_backtest.extract.skip import Skip
+from n8n_agent_backtest.schema import Usage
 
 # These options change no field that the wire-log comparison looks at.
 HARMLESS_OPTIONS = {

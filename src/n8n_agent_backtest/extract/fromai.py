@@ -8,7 +8,7 @@ import re
 from collections.abc import Iterator
 from typing import Any
 
-from n8n_retrace.extract.schemas import fits, object_schema
+from n8n_agent_backtest.extract.schemas import fits, object_schema
 
 START = re.compile(r"\$fromAI\s*\(", re.IGNORECASE)
 KEY = re.compile(r"[A-Za-z0-9_-]{1,64}")

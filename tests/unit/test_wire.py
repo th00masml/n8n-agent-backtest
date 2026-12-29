@@ -6,8 +6,8 @@ from pathlib import Path
 
 import pytest
 
-from n8n_retrace.schema import Message, Step, ToolCall, ToolSpec, Trajectory
-from n8n_retrace.wire import build_request, canonicalize
+from n8n_agent_backtest.schema import Message, Step, ToolCall, ToolSpec, Trajectory
+from n8n_agent_backtest.wire import build_request, canonicalize
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "n8n-3.7.6" / "v3-basic"
 DRAFT_7 = "http://json-schema.org/draft-07/schema#"

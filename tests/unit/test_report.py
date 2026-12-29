@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from n8n_retrace.cli import app
+from n8n_agent_backtest.cli import app
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "report"
-RUN = Path(".retrace") / "runs" / "demo"
+RUN = Path(".backtest") / "runs" / "demo"
 
 
 @pytest.fixture(autouse=True)

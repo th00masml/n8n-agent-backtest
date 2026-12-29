@@ -5,7 +5,7 @@ import re
 from decimal import Decimal
 from typing import Any
 
-from n8n_retrace.extract.skip import Skip
+from n8n_agent_backtest.extract.skip import Skip
 
 SYSTEM, HUMAN = "System: ", "Human: "
 

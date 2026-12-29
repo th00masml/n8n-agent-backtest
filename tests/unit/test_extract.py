@@ -9,10 +9,10 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
-from n8n_retrace.cli import app
-from n8n_retrace.extract import Skip, extract_trajectory
-from n8n_retrace.extract.prompt import js_json, split_head
-from n8n_retrace.extract.tools import Observation, tool_name
+from n8n_agent_backtest.cli import app
+from n8n_agent_backtest.extract import Skip, extract_trajectory
+from n8n_agent_backtest.extract.prompt import js_json, split_head
+from n8n_agent_backtest.extract.tools import Observation, tool_name
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "n8n-3.7.6"
 LANGCHAIN = "@n8n/n8n-nodes-langchain."
@@ -1093,7 +1093,7 @@ def test_js_json_writes_what_json_stringify_writes(value, text):
 @pytest.fixture
 def snapshots(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    folder = tmp_path / ".retrace" / "snapshots" / "host" / "w1"
+    folder = tmp_path / ".backtest" / "snapshots" / "host" / "w1"
     folder.mkdir(parents=True)
 
     def save(*executions):
@@ -1116,11 +1116,11 @@ def test_extract_lists_what_snapshot_skipped(snapshots, tmp_path):
         {"id": "10", "outcome": "stored"},
         {"id": "3", "outcome": "skipped", "reason": "redacted"},
     ]
-    index = tmp_path / ".retrace/snapshots/host/w1/index.jsonl"
+    index = tmp_path / ".backtest/snapshots/host/w1/index.jsonl"
     index.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
     result = invoke("extract", "--workflow", "w1")
     assert "skipped redacted: 1, too_large: 1" in result.output
-    path = tmp_path / ".retrace/trajectories/host/w1/skips.jsonl"
+    path = tmp_path / ".backtest/trajectories/host/w1/skips.jsonl"
     skips = [json.loads(line) for line in path.read_text("utf-8").splitlines()]
     assert [(s["id"], s["reason"], s["detail"]) for s in skips] == [
         ("2", "too_large", "skipped by snapshot"),
@@ -1131,7 +1131,7 @@ def test_extract_lists_what_snapshot_skipped(snapshots, tmp_path):
 
 def test_extract_with_a_damaged_index(snapshots, tmp_path):
     snapshots(fixture("S2-1"))
-    (tmp_path / ".retrace/snapshots/host/w1/index.jsonl").write_text("{", encoding="utf-8")
+    (tmp_path / ".backtest/snapshots/host/w1/index.jsonl").write_text("{", encoding="utf-8")
     result = invoke("extract", "--workflow", "w1")
     assert result.exit_code == 2 and "index.jsonl" in result.output
 
@@ -1143,7 +1143,7 @@ def test_extract_writes_trajectories_and_skips(snapshots, tmp_path):
     snapshots(good, bad)
     result = invoke("extract", "--workflow", "w1")
     assert result.exit_code == 0, result.output
-    folder = tmp_path / ".retrace" / "trajectories" / "host" / "w1"
+    folder = tmp_path / ".backtest" / "trajectories" / "host" / "w1"
     assert [p.name for p in folder.glob("*.json")] == [f"{good['id']}.json"]
     lines = (folder / "skips.jsonl").read_text("utf-8").splitlines()
     assert [json.loads(line)["reason"] for line in lines] == ["redacted"]
@@ -1186,7 +1186,7 @@ def test_bad_files_are_skipped_and_stale_output_is_removed(snapshots, tmp_path):
     good, stale = fixture("S1-1"), fixture("S1-2")
     snapshots(good, stale)
     invoke("extract", "--workflow", "w1")
-    folder = tmp_path / ".retrace" / "snapshots" / "host" / "w1"
+    folder = tmp_path / ".backtest" / "snapshots" / "host" / "w1"
     (folder / f"{stale['id']}.json").unlink()
     (folder / "1.json").write_text('{"id', encoding="utf-8")
     (folder / "2.json").write_bytes(b"\xff\xfe\xff")
@@ -1198,7 +1198,7 @@ def test_bad_files_are_skipped_and_stale_output_is_removed(snapshots, tmp_path):
     snapshots(nested)
     result = invoke("extract", "--workflow", "w1")
     assert result.exit_code == 0, result.output
-    output = tmp_path / ".retrace" / "trajectories" / "host" / "w1"
+    output = tmp_path / ".backtest" / "trajectories" / "host" / "w1"
     assert [p.stem for p in output.glob("*.json")] == [good["id"]]
     assert "missing_run_data: 3" in result.output
 
@@ -1210,7 +1210,7 @@ def test_execution_that_becomes_a_skip_loses_its_trajectory(snapshots, tmp_path)
     execution["data"]["redactionInfo"] = {"isRedacted": True}
     snapshots(execution)
     invoke("extract", "--workflow", "w1")
-    output = tmp_path / ".retrace" / "trajectories" / "host" / "w1"
+    output = tmp_path / ".backtest" / "trajectories" / "host" / "w1"
     assert [p.stem for p in output.glob("*.json")] == [fixture("S1-2")["id"]]
 
 
@@ -1227,7 +1227,7 @@ def test_half_an_emoji_does_not_stop_the_others(snapshots):
 def test_inspect_shows_every_host(snapshots, tmp_path):
     execution = fixture("S1-1")
     snapshots(execution)
-    other = tmp_path / ".retrace" / "snapshots" / "other" / "w1"
+    other = tmp_path / ".backtest" / "snapshots" / "other" / "w1"
     other.mkdir(parents=True)
     execution["data"]["redactionInfo"] = {"isRedacted": True}
     (other / f"{execution['id']}.json").write_text(json.dumps(execution), encoding="utf-8")
@@ -1244,7 +1244,7 @@ def test_inspect_prints_emoji_on_a_console_without_them(snapshots, tmp_path):
     answer["response"]["generations"][0][0]["text"] = "Za\u017c \U0001f680 end"
     snapshots(execution)
     invoke("extract", "--workflow", "w1")
-    command = [sys.executable, "-m", "n8n_retrace.cli", "inspect", execution["id"]]
+    command = [sys.executable, "-m", "n8n_agent_backtest.cli", "inspect", execution["id"]]
     env = {**os.environ, "PYTHONIOENCODING": "cp1250", "PYTHONUTF8": "0"}
     result = subprocess.run(command, capture_output=True, env=env, cwd=tmp_path)
     assert result.returncode == 0, result.stderr
@@ -1273,7 +1273,7 @@ def with_argument(execution, id, key):
 
 
 def extracted(tmp_path, id, host="host"):
-    path = tmp_path / ".retrace" / "trajectories" / host / "w1" / f"{id}.json"
+    path = tmp_path / ".backtest" / "trajectories" / host / "w1" / f"{id}.json"
     t = json.loads(path.read_text("utf-8"))
     tool = next(tool for tool in t["tools"] if tool["name"] not in KNOWN)
     return tool["parameters"]["properties"], t["fidelity_notes"]
@@ -1314,7 +1314,7 @@ def test_extract_finds_the_calls_of_a_renamed_tool(snapshots, tmp_path):
 
 def test_extract_keeps_hosts_apart(snapshots, tmp_path):
     snapshots(unknown_tool())
-    other = tmp_path / ".retrace" / "snapshots" / "other" / "w1"
+    other = tmp_path / ".backtest" / "snapshots" / "other" / "w1"
     other.mkdir(parents=True)
     execution = with_argument(unknown_tool(), "999", "email")
     (other / "999.json").write_text(json.dumps(execution), encoding="utf-8")

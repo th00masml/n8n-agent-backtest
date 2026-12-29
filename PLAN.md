@@ -1,5 +1,7 @@
 # n8n-retrace: implementation plan
 
+> The project is now called `n8n-agent-backtest`, see `docs/decisions.md`. This plan keeps the name it was written with.
+
 > **For the executing agent.** Work through the tasks in order. Every step is a checkbox: tick it when its check passes. If you have the superpowers plugin, run this plan with `superpowers:executing-plans` or `superpowers:subagent-driven-development`.
 
 **Goal.** Build a command-line tool that turns the execution history of an n8n AI Agent workflow into a regression test. The tool replays each recorded model decision against a new prompt or a different model. It reports which decisions changed.

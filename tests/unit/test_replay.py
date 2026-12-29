@@ -17,15 +17,15 @@ import yaml
 from fakellm.server import Handler, make_server
 from typer.testing import CliRunner
 
-from n8n_retrace import replay
-from n8n_retrace.cli import app
-from n8n_retrace.extract import extract_trajectory
+from n8n_agent_backtest import replay
+from n8n_agent_backtest.cli import app
+from n8n_agent_backtest.extract import extract_trajectory
 
 ROOT = Path(__file__).parents[2]
 REAL_SLEEP = replay._sleep
 FIXTURES = ROOT / "tests" / "fixtures" / "n8n-3.7.6"
 SCENARIOS = ROOT / "dev" / "fakellm" / "scenarios"
-RUNS = Path(".retrace") / "runs"
+RUNS = Path(".backtest") / "runs"
 BASIC = [f"S{n}-{k}" for n in range(1, 6) for k in (1, 2, 3)]
 
 
@@ -80,7 +80,7 @@ def fake(tmp_path, monkeypatch):
 
 
 def store(*names, group="v3-basic", host="host", **changes):
-    folder = Path(".retrace") / "trajectories" / host / "w1"
+    folder = Path(".backtest") / "trajectories" / host / "w1"
     folder.mkdir(parents=True, exist_ok=True)
     for name in names:
         text = (FIXTURES / group / name / "execution.json").read_text("utf-8")
@@ -111,7 +111,7 @@ def disagreements(lines):
     """A plain version of step agreement. Task 8 has the real one."""
     expected = {
         (path.stem, step["index"]): step["expected"]
-        for path in Path(".retrace/trajectories").glob("*/*/*.json")
+        for path in Path(".backtest/trajectories").glob("*/*/*.json")
         for step in json.loads(path.read_text("utf-8"))["steps"]
     }
 
@@ -414,7 +414,7 @@ def test_config_counts_what_extract_found(fake):
     store("S1-1", "S2-1")
     store("S3-1", fidelity="approx")
     skips = '{"id": "1", "reason": "redacted", "detail": ""}\n' * 2
-    Path(".retrace/trajectories/host/w1/skips.jsonl").write_text(skips, encoding="utf-8")
+    Path(".backtest/trajectories/host/w1/skips.jsonl").write_text(skips, encoding="utf-8")
     invoke(fake)
     assert config()["extraction"] == {"exact": 2, "approx": 1, "skipped": {"redacted": 2}}
 
@@ -806,7 +806,7 @@ def test_unknown_run(fake, name):
 
 def test_damaged_trajectory(fake):
     store("S1-1", "S2-1")
-    path = Path(".retrace/trajectories/host/w1/7.json")
+    path = Path(".backtest/trajectories/host/w1/7.json")
     path.write_text(path.read_text("utf-8")[:200], encoding="utf-8")
     result = invoke(fake)
     assert result.exit_code == 2 and "7.json" in result.output
@@ -854,7 +854,7 @@ def test_killed_run_sends_each_step_once(fake, tmp_path):
 
     fake.fault = hang
     arguments = ["replay", "--workflow", "w1", "--model", "fake-1", "--base-url", fake.url]
-    command = [sys.executable, "-m", "n8n_retrace.cli", *arguments, "--concurrency", "1"]
+    command = [sys.executable, "-m", "n8n_agent_backtest.cli", *arguments, "--concurrency", "1"]
     process = subprocess.Popen(command, cwd=tmp_path, stdout=subprocess.PIPE, env=os.environ)
     assert reached.wait(30)
     second = invoke(fake, "--run-id", run_folder().name)

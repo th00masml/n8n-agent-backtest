@@ -3,7 +3,7 @@
 import json
 from typing import Any
 
-from n8n_retrace.schema import Message, Step, ToolSpec
+from n8n_agent_backtest.schema import Message, Step, ToolSpec
 
 # The candidate model and its settings may differ from the recording. See docs/fidelity.md.
 IGNORED = {

@@ -5,11 +5,11 @@ import re
 from dataclasses import dataclass
 from itertools import pairwise
 
-from n8n_retrace.extract.llm_calls import ModelCall
-from n8n_retrace.extract.locate import Agent
-from n8n_retrace.extract.prompt import js_json
-from n8n_retrace.extract.skip import Skip
-from n8n_retrace.schema import Message, ToolCall
+from n8n_agent_backtest.extract.llm_calls import ModelCall
+from n8n_agent_backtest.extract.locate import Agent
+from n8n_agent_backtest.extract.prompt import js_json
+from n8n_agent_backtest.extract.skip import Skip
+from n8n_agent_backtest.schema import Message, ToolCall
 
 THINKING_KEYS = {"google", "anthropic", "deepseek"}
 

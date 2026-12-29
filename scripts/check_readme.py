@@ -1,4 +1,4 @@
-"""Run each n8n-retrace command of the README against the test stack.
+"""Run each n8n-agent-backtest command of the README against the test stack.
 
 Usage: python scripts/check_readme.py
 
@@ -19,10 +19,10 @@ MODEL_URL = "http://127.0.0.1:8090/v1"  # the fake model server of dev/compose.y
 
 
 def commands(text: str) -> list[str]:
-    """Return the lines of the code blocks that start with n8n-retrace."""
+    """Return the lines of the code blocks that start with n8n-agent-backtest."""
     blocks = re.findall(r"^```\w*\n(.*?)^```", text, re.MULTILINE | re.DOTALL)
     lines = [line.strip() for block in blocks for line in block.splitlines()]
-    return [line for line in lines if line.startswith("n8n-retrace ")]
+    return [line for line in lines if line.startswith("n8n-agent-backtest ")]
 
 
 def fill(line: str, values: dict[str, str]) -> str:
@@ -55,12 +55,12 @@ def main() -> None:
         "RECORDED_MODEL_URL": MODEL_URL,
     }
     environment = {**os.environ, "N8N_API_KEY": key, "PYTHONIOENCODING": "utf-8"}
-    program = shutil.which("n8n-retrace", path=str(Path(sys.executable).parent))
+    program = shutil.which("n8n-agent-backtest", path=str(Path(sys.executable).parent))
     if not program:
-        sys.exit("n8n-retrace is not installed beside this Python")
+        sys.exit("n8n-agent-backtest is not installed beside this Python")
     lines = commands((ROOT / "README.md").read_text(encoding="utf-8"))
     if not lines:
-        sys.exit("the README has no n8n-retrace command")
+        sys.exit("the README has no n8n-agent-backtest command")
     with tempfile.TemporaryDirectory() as folder:
         for line in lines:
             line = fill(line, values)

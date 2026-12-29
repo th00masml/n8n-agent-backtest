@@ -4,6 +4,6 @@ COPY pyproject.toml README.md LICENSE /src/
 COPY src /src/src
 RUN pip install --no-cache-dir /src
 
-# The tool keeps its files in .retrace in the working directory. Mount a folder here.
+# The tool keeps its files in .backtest in the working directory. Mount a folder here.
 WORKDIR /data
-ENTRYPOINT ["n8n-retrace"]
+ENTRYPOINT ["n8n-agent-backtest"]

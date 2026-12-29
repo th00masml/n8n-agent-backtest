@@ -18,17 +18,17 @@ from typing import Any
 
 import httpx
 
-from n8n_retrace.extract.parser import with_instructions
-from n8n_retrace.n8n_api import retry_wait
-from n8n_retrace.schema import Message, Step, Trajectory, Usage
-from n8n_retrace.wire import build_request
+from n8n_agent_backtest.extract.parser import with_instructions
+from n8n_agent_backtest.n8n_api import retry_wait
+from n8n_agent_backtest.schema import Message, Step, Trajectory, Usage
+from n8n_agent_backtest.wire import build_request
 
 if sys.platform == "win32":
     import msvcrt
 else:
     import fcntl
 
-RUNS = Path(".retrace") / "runs"
+RUNS = Path(".backtest") / "runs"
 TIMEOUT = 120
 CONNECT_TIMEOUT = 10
 RETRIES = 3
@@ -167,7 +167,7 @@ class Run:
             {
                 "run_id": folder.name,
                 "started_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
-                "tool_version": version("n8n-retrace"),
+                "tool_version": version("n8n-agent-backtest"),
                 "git_commit": _git_commit(),
                 **config,
                 "without_temperature": [],

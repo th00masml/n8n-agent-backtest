@@ -1,6 +1,6 @@
 # Fidelity
 
-A rebuilt request is compared with the request n8n sent. Both go through `canonicalize` in `src/n8n_retrace/wire.py` first. This page lists what that function changes and why.
+A rebuilt request is compared with the request n8n sent. Both go through `canonicalize` in `src/n8n_agent_backtest/wire.py` first. This page lists what that function changes and why.
 
 ## Rules of the comparison
 

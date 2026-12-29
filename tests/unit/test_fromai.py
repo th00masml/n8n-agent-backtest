@@ -1,6 +1,6 @@
 import pytest
 
-from n8n_retrace.extract.fromai import FromAiError, schema_from_parameters
+from n8n_agent_backtest.extract.fromai import FromAiError, schema_from_parameters
 
 
 def properties(text):

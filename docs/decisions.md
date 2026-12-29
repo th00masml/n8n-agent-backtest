@@ -2,10 +2,10 @@
 
 ## Defaults (plan section 3)
 
-- Name: `n8n-retrace`. The owner checks PyPI and GitHub for collisions before release.
+- Name: `n8n-agent-backtest`. The owner checks PyPI and GitHub for collisions before release.
 - Licence: Apache-2.0.
 - Distribution: a Python package plus a Docker image.
-- Local state: `.retrace/` in the working directory. Git ignores it.
+- Local state: `.backtest/` in the working directory. Git ignores it.
 - Demo models: two local tool-calling models (Task 11).
 
 ## Development
@@ -147,7 +147,7 @@ models:
 - `run` accepts `--run-id`. The hint that `replay` prints after a failure is then also correct for `run`. A new execution does not join a run that was started before.
 - `run` stops at the first stage that fails, with the exit code of that stage. Single failed questions do not stop it. The report counts them.
 - `run` uses every stored execution of the workflow, like `replay`. `--since`, `--until` and `--limit` only choose what is downloaded.
-- `scripts/check_readme.py` runs every line of the README that starts with `n8n-retrace`. `tests/unit/test_readme.py` checks the options of these lines without Docker, so CI covers them too.
+- `scripts/check_readme.py` runs every line of the README that starts with `n8n-agent-backtest`. `tests/unit/test_readme.py` checks the options of these lines without Docker, so CI covers them too.
 - The image has no fixed user. The files in the mounted folder must belong to the user who starts the container, and `--user` does that on Linux.
 - `.dockerignore` lists what goes into the image. Snapshots and keys cannot get in by accident.
 
@@ -164,3 +164,9 @@ models:
 - `demo.py` creates a new credential and a new workflow for each call. `replay` uses every stored execution of a workflow, so the pilot would otherwise be part of the full run.
 - The stub shop answers an unknown record with status 200 and an error text. With an HTTP error, the agent would see a text made by n8n.
 - `replay` asks the fake model with the same tagged message as n8n, so it overwrites the wire log of a rehearsal. A comparison with the wire log must come before `replay`. For three tickets of this workflow, 12 of 12 rebuilt requests were equal to the ones n8n sent.
+
+## Name
+
+- The project was called `n8n-retrace` until 29 December 2026. There is a product with the name Retrace that also replays runs of AI agents. The new name says what the tool does: it tests an agent on its recorded history.
+- The old name stays in records: the commits and tags before `v0.1.0-rc3`, `PLAN.md`, `runs/demo-2026-12-29`, the commands in `docs/demo-results.md` and the fixtures. The workflows in `dev/workflows` keep their names, because the fixtures contain them.
+- The data folder is `.backtest`. The tool does not read an old `.retrace` folder. Rename the folder to keep its content.

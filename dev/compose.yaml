@@ -1,6 +1,6 @@
 # Test stack only. The owner account below is a throwaway for this local instance.
 # Both ports listen on 127.0.0.1 only.
-name: n8n-retrace-dev
+name: n8n-agent-backtest-dev
 
 services:
   n8n:

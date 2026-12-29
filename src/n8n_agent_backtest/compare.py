@@ -7,9 +7,9 @@ from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from typing import Any
 
-from n8n_retrace.extract.parser import TOOL_NAME as PARSER_TOOL
-from n8n_retrace.schema import Step, Trajectory, Usage
-from n8n_retrace.stats import Share, share
+from n8n_agent_backtest.extract.parser import TOOL_NAME as PARSER_TOOL
+from n8n_agent_backtest.schema import Step, Trajectory, Usage
+from n8n_agent_backtest.stats import Share, share
 
 MAX_SAFE_INTEGER = 2**53 - 1
 

@@ -8,7 +8,7 @@ from test_replay import BASIC, FIXTURES, fake, results, run_folder  # noqa: F401
 from test_snapshot import FakeN8n
 from typer.testing import CliRunner
 
-from n8n_retrace.cli import app
+from n8n_agent_backtest.cli import app
 
 API = "https://n8n.test/api/v1/executions"
 
@@ -148,14 +148,14 @@ def test_run_continues_a_run(n8n):
 
 @pytest.mark.parametrize("stage", ["snapshots", "trajectories", "runs"])
 def test_folder_that_cannot_be_written_gives_exit_code_2(n8n, tmp_path, stage):
-    (tmp_path / ".retrace").mkdir()
-    (tmp_path / ".retrace" / stage).write_text("a file, not a folder", encoding="utf-8")
+    (tmp_path / ".backtest").mkdir()
+    (tmp_path / ".backtest" / stage).write_text("a file, not a folder", encoding="utf-8")
     result = invoke(n8n)  # exit code 1 would mean that the model changed
     assert result.exit_code == 2 and "error: " in result.output and stage in result.output
 
 
 def test_damaged_index_gives_exit_code_2(n8n, tmp_path):
-    folder = tmp_path / ".retrace" / "snapshots" / "n8n.test" / "w1"
+    folder = tmp_path / ".backtest" / "snapshots" / "n8n.test" / "w1"
     folder.mkdir(parents=True)
     (folder / "index.jsonl").write_text('{"id": "1", "outc', encoding="utf-8")
     result = invoke(n8n)
