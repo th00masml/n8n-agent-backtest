@@ -1,16 +1,21 @@
 """Command line entry point."""
 
+import json
 import os
 import re
+from collections import Counter
 from datetime import UTC, datetime
 from enum import StrEnum
+from pathlib import Path
 from typing import Annotated
 
 import httpx
 import typer
 
+from n8n_retrace.extract import Skip, extract_trajectory
 from n8n_retrace.n8n_api import ApiError, N8nClient
-from n8n_retrace.snapshot import snapshot_dir, take_snapshot
+from n8n_retrace.schema import Message, Trajectory
+from n8n_retrace.snapshot import SNAPSHOTS, snapshot_dir, take_snapshot
 
 app = typer.Typer(
     help="Replay recorded n8n AI Agent decisions against another prompt or model.",
@@ -19,6 +24,8 @@ app = typer.Typer(
 )
 
 EXIT_USAGE = 2
+EXIT_NOTHING_TO_REPLAY = 3
+TRAJECTORIES = Path(".retrace") / "trajectories"
 
 
 def _stub(name: str) -> None:
@@ -108,15 +115,77 @@ def snapshot(
 
 
 @app.command()
-def extract() -> None:
+def extract(
+    workflow: Annotated[str, typer.Option(callback=_workflow_id, help="Workflow id.")],
+) -> None:
     """Rebuild what the model saw and did."""
-    _stub("extract")
+    folders = [f for f in SNAPSHOTS.glob(f"*/{workflow}") if f.is_dir()]
+    if not folders:
+        raise _fail(f"no snapshot of workflow {workflow} in {SNAPSHOTS}, run snapshot first")
+    counts: Counter[str] = Counter()
+    for folder in folders:
+        target = TRAJECTORIES / folder.relative_to(SNAPSHOTS)
+        target.mkdir(parents=True, exist_ok=True)
+        skips = []
+        for path in sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem)):
+            output = target / path.name
+            try:
+                trajectory = extract_trajectory(json.loads(path.read_text(encoding="utf-8")))
+            except Skip as skip:
+                output.unlink(missing_ok=True)
+                skips.append({"id": path.stem, "reason": skip.reason, "detail": skip.detail})
+                counts[skip.reason] += 1
+            else:
+                output.write_text(trajectory.model_dump_json(indent=2), encoding="utf-8")
+                counts[trajectory.fidelity] += 1
+        lines = "".join(json.dumps(skip) + "\n" for skip in skips)
+        (target / "skips.jsonl").write_text(lines, encoding="utf-8")
+    grades = [f"{grade}: {counts.pop(grade, 0)}" for grade in ("exact", "approx")]
+    typer.echo(", ".join(grades))
+    if counts:
+        typer.echo("skipped " + ", ".join(f"{r}: {n}" for r, n in sorted(counts.items())))
+    if grades == ["exact: 0", "approx: 0"]:
+        raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
 
 
 @app.command()
-def inspect() -> None:
+def inspect(execution_id: str) -> None:
     """Show one rebuilt trajectory."""
-    _stub("inspect")
+    for path in TRAJECTORIES.glob("*/*/*.json"):
+        if path.stem == execution_id:
+            _show(Trajectory.model_validate_json(path.read_text(encoding="utf-8")))
+            return
+    for path in TRAJECTORIES.glob("*/*/skips.jsonl"):
+        for line in path.read_text(encoding="utf-8").splitlines():
+            skip = json.loads(line)
+            if skip["id"] == execution_id:
+                typer.echo(f"execution {execution_id} was skipped: {skip['reason']}")
+                typer.echo(skip["detail"])
+                raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
+    raise _fail(f"execution {execution_id} is not in {TRAJECTORIES}, run extract first")
+
+
+def _show(t: Trajectory) -> None:
+    typer.echo(f"execution {t.execution_id}, {t.agent_node} {t.agent_type_version}")
+    typer.echo(f"model {t.recorded_model}, started {t.started_at.isoformat()}")
+    typer.echo(f"fidelity {t.fidelity}")
+    for note in t.fidelity_notes:
+        typer.echo(f"  note: {note}")
+    typer.echo("tools: " + (", ".join(tool.name for tool in t.tools) or "none"))
+    shown = 0
+    for step in t.steps:
+        typer.echo(f"\nstep {step.index}")
+        for message in step.context[shown:]:
+            _show_message(message.role, message)
+        shown = len(step.context)
+        _show_message("answer", step.expected)
+
+
+def _show_message(label: str, message: Message) -> None:
+    if message.content is not None:
+        typer.echo(f"  {label}: {message.content}")
+    for call in message.tool_calls:
+        typer.echo(f"  {label}: {call.name}({json.dumps(call.arguments, ensure_ascii=False)})")
 
 
 @app.command()
