@@ -105,7 +105,11 @@ Example (`S4-1`): model call 0 has index 2, `Look up order` 3, `Calculator` 4, m
 
 ### 11. Chat history
 
-Absent. This workflow has no memory node. Task 6a adds one.
+Absent in `v3-basic`, which has no memory node. In `v3-memory`:
+
+`RUN["Simple Memory"][i].data.ai_memory[0][0].json.chatHistory`
+
+It is a list of serialized LangChain messages. `id[-1]` is the type, for example `HumanMessage`, and `kwargs` holds `content`, `tool_calls`, `tool_call_id` and `name`. The agent loads the history again before each model call, so the last load before a call counts.
 
 ### 12. Tool description and schema in `workflowData`
 
@@ -169,3 +173,26 @@ AI Agent 3, scenario S7. It adds cases that `v3-basic` lacks:
 - Without the option `systemMessage` there is no system message. The flattened prompt starts with `Human: `.
 - With the option `forceToolCallOnFirstIteration`, the first request has `"tool_choice": "required"`. The next one has no `tool_choice`.
 - `tracing["ai.agent.streaming.enabled"]` repeats the node option. It is `true` even if nothing was streamed.
+
+## Observed in `v3-memory`
+
+- The history stands between the system and the user message, also in the flattened prompt.
+- A tool message from the history has a `name`. The flattened prompt shows it as `Tool: Look_up_order, ...`. Tool messages of the current run have no name.
+
+## Observed in `v2-basic`
+
+AI Agent 2.2 runs its tools inside the node.
+
+- The agent run has no `subNodeExecutionData`. Tool call ids are only in the flattened prompt of the next model call.
+- One assistant message holds all calls of a round. Agent 3 sends one message per call.
+- Tool results are sent as they are, for example `85`. Agent 3 sends `[{"response":"85"}]`.
+- A failed tool gives an empty result.
+
+## Observed in `v3-parser`
+
+- The parser is the last tool in the request, with the name `format_final_json_response`. n8n adds instructions for it to the system text.
+- `RUN["Structured Output Parser"][0].inputOverride.ai_outputParser[0][0].json.text` holds the arguments of the final call as JSON. Its id is not recorded.
+
+## Observed in `v3-streaming`
+
+The request differs only in `stream: true` and `stream_options`.

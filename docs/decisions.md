@@ -70,7 +70,11 @@ Paths are in `docs/execution-schema.md`.
 - An independent review of the first version found 48 points, all confirmed, some of them reported twice. The disputed cases were recorded in `v3-edges` before the code changed.
 - An execution with half an emoji in a message is skipped. JSON over HTTP cannot carry it.
 
-Known and left open, because they are unlikely:
+## Wider coverage (Task 6)
 
-- A half-written last line in `index.jsonl` stops `snapshot`. It takes a power loss or a full disk during the write.
-- Two n8n instances on one host under different paths share one snapshot folder.
+- All five items work, so none of them is listed as unsupported. `docs/limits.md` lists what remains.
+- `Message.name` was added to the models of plan section 6.1. Tool messages from a memory node carry it on the wire.
+- Chat memory and Structured Output Parser no longer give `unsupported_feature`.
+- The final call of the output parser has no id in the trajectory, because n8n does not record it.
+- Rules for tool names and parameters that come only from the n8n source keep the grade `approx`.
+- An independent review of the first version found 19 points, all confirmed. Two pairs describe the same defect. The fixes rest on changed copies of the fixtures and on the n8n source. None of these cases was recorded on a live n8n.

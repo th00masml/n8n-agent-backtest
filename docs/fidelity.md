@@ -26,7 +26,8 @@ These parts lower the grade to `approx`:
 - An automatic tool description, except for the HTTP Request tool. The text is in the n8n node type, not in the execution.
 - A Code Tool schema or example in a form that no fixture covers, for example `oneOf`.
 - A default that may not fit its own type. n8n then lists the parameter as required.
-- A streamed execution.
+- A streamed execution of AI Agent 2.x.
+- The cases listed in `docs/limits.md`: other agent versions, memory nodes and parser forms, and tools without a verified definition.
 - The option `forceToolCallOnFirstIteration` as an expression. n8n does not record its value.
 
 ## How the tool history is checked
@@ -37,9 +38,17 @@ The text before the history can differ between model calls, because n8n evaluate
 
 It does not cover the tool definitions, because n8n records them nowhere. They rest on the rules below and on the wire-log fixtures.
 
-## Known limit
+AI Agent 2.x stores no tool history of its own. There the extractor reads the calls and results from the prompt of the next model call, which must continue the last one.
 
-If the model calls a tool that does not exist beside a tool that does, n8n drops the unknown call before it stores anything. The expected answer then lacks that call, and the execution data does not show it.
+The chat history of a memory node is checked in the same way. It must stand between the system and the user text of the prompt.
+
+## How the last answer is read
+
+Some OpenAI-compatible servers may report the finish reason `stop` for a tool call. The extractor therefore looks at the recorded runs too. If a tool ran after the last model call, the execution is skipped, because the call is missing. If the output parser received something other than the text of the answer, the model called the parser tool.
+
+## Known limits
+
+See `docs/limits.md`.
 
 ## Rules for tool definitions
 
@@ -72,7 +81,12 @@ Seen in the wire logs of `v3-tools` and `v3-edges`:
 | The same for S6 | 3 of 3 |
 | The same for S7 (`v3-tools`, AI Agent 3) | 2 of 2 |
 | The same for S8 (`v3-edges`, reasoning model, `$now`) | 3 of 3 |
-| Expected answers equal the script of the fake model | 20 of 20 executions |
+| The same for S9 and S10 (`v3-memory`, two turns) | 8 of 8 |
+| The same for S1 to S6 and S11 (`v2-basic`, AI Agent 2.2) | 14 of 14 |
+| The same for S12 (`v3-parser`) | 2 of 2 |
+| The same for S1 to S4 and S11 (`v3-streaming`) | 11 of 11 |
+| The same for S13 (`v3-noschema`), without the descriptions of 2 inferred tools | 2 of 2 |
+| Expected answers equal the script of the fake model | 38 of 38 executions |
 
 `tests/e2e/test_fidelity.py` runs these checks on the stored fixtures, without Docker. They hold for n8n 3.7.6.
 
