@@ -1,0 +1,563 @@
+{
+  "schema_version": 1,
+  "run": {
+    "run_id": "demo",
+    "started_at": "2026-12-29T16:12:28Z",
+    "tool_version": "0.1.0rc1",
+    "git_commit": "0000000000000000000000000000000000000000",
+    "workflow": "lGppKJ8NCyP0GTl1",
+    "seed": null,
+    "recorded_models": [
+      "fake-1"
+    ],
+    "candidate": {
+      "model": "contrarian",
+      "endpoint_host": "127.0.0.1:8090",
+      "repeats": 1,
+      "system_prompt": "recorded",
+      "temperature_rejected": false
+    },
+    "baseline": {
+      "model": "fake-1",
+      "endpoint_host": "127.0.0.1:8090",
+      "repeats": 2,
+      "temperature_rejected": false
+    }
+  },
+  "args_compare": "strict",
+  "currency": null,
+  "extraction": {
+    "exact": 16,
+    "approx": 1,
+    "skipped": {
+      "multi_item": 1,
+      "redacted": 1
+    }
+  },
+  "grades": {
+    "exact": {
+      "candidate": {
+        "executions": 16,
+        "steps": 32,
+        "answers": 32,
+        "missing": 0,
+        "unstable": 0,
+        "metrics": {
+          "step_agreement": {
+            "count": 25,
+            "total": 32,
+            "executions": 16,
+            "share": 0.78125,
+            "interval": [
+              0.6551724137931034,
+              0.9
+            ]
+          },
+          "type_match": {
+            "count": 29,
+            "total": 32,
+            "executions": 16,
+            "share": 0.90625,
+            "interval": [
+              0.8,
+              1.0
+            ]
+          },
+          "tool_match": {
+            "count": 14,
+            "total": 17,
+            "executions": 13,
+            "share": 0.8235294117647058,
+            "interval": [
+              0.625,
+              1.0
+            ]
+          },
+          "argument_match": {
+            "count": 11,
+            "total": 13,
+            "executions": 11,
+            "share": 0.8461538461538461,
+            "interval": [
+              0.6153846153846154,
+              1.0
+            ]
+          },
+          "trajectory_agreement": {
+            "count": 9,
+            "total": 16,
+            "executions": 16,
+            "share": 0.5625,
+            "interval": [
+              0.3125,
+              0.8125
+            ]
+          }
+        },
+        "first_divergence": {
+          "0": 5,
+          "1": 1,
+          "2": 1
+        },
+        "tools": [
+          {
+            "name": "Calculator",
+            "called": {
+              "count": 2,
+              "total": 3,
+              "executions": 3,
+              "share": 0.6666666666666666,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 2,
+              "total": 3,
+              "executions": 3,
+              "share": 0.6666666666666666,
+              "interval": null
+            },
+            "extra": 1
+          },
+          {
+            "name": "Look_up_order",
+            "called": {
+              "count": 12,
+              "total": 13,
+              "executions": 13,
+              "share": 0.9230769230769231,
+              "interval": [
+                0.7692307692307693,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 10,
+              "total": 13,
+              "executions": 13,
+              "share": 0.7692307692307693,
+              "interval": [
+                0.5384615384615384,
+                1.0
+              ]
+            },
+            "extra": 2
+          },
+          {
+            "name": "Order_label",
+            "called": {
+              "count": 2,
+              "total": 3,
+              "executions": 3,
+              "share": 0.6666666666666666,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 2,
+              "total": 3,
+              "executions": 3,
+              "share": 0.6666666666666666,
+              "interval": null
+            },
+            "extra": 0
+          },
+          {
+            "name": "format_final_json_response",
+            "called": {
+              "count": 1,
+              "total": 1,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 1,
+              "total": 1,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          }
+        ],
+        "cost": {
+          "answers": 32,
+          "left_out": 0,
+          "estimated": 0,
+          "recorded_input": 1614,
+          "recorded_output": 444,
+          "input": 1614,
+          "output": 437,
+          "recorded_price": null,
+          "price": null,
+          "models_without_price": []
+        }
+      },
+      "baseline": {
+        "executions": 16,
+        "steps": 32,
+        "answers": 64,
+        "missing": 0,
+        "unstable": 0,
+        "metrics": {
+          "step_agreement": {
+            "count": 64,
+            "total": 64,
+            "executions": 16,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          },
+          "type_match": {
+            "count": 64,
+            "total": 64,
+            "executions": 16,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          },
+          "tool_match": {
+            "count": 34,
+            "total": 34,
+            "executions": 13,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          },
+          "argument_match": {
+            "count": 32,
+            "total": 32,
+            "executions": 13,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          },
+          "trajectory_agreement": {
+            "count": 32,
+            "total": 32,
+            "executions": 16,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          }
+        },
+        "first_divergence": {},
+        "tools": [
+          {
+            "name": "Calculator",
+            "called": {
+              "count": 6,
+              "total": 6,
+              "executions": 3,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 6,
+              "total": 6,
+              "executions": 3,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          },
+          {
+            "name": "Look_up_order",
+            "called": {
+              "count": 26,
+              "total": 26,
+              "executions": 13,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 26,
+              "total": 26,
+              "executions": 13,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "extra": 0
+          },
+          {
+            "name": "Order_label",
+            "called": {
+              "count": 6,
+              "total": 6,
+              "executions": 3,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 6,
+              "total": 6,
+              "executions": 3,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          },
+          {
+            "name": "format_final_json_response",
+            "called": {
+              "count": 2,
+              "total": 2,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 2,
+              "total": 2,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          }
+        ],
+        "cost": {
+          "answers": 64,
+          "left_out": 0,
+          "estimated": 0,
+          "recorded_input": 3228,
+          "recorded_output": 888,
+          "input": 3228,
+          "output": 888,
+          "recorded_price": null,
+          "price": null,
+          "models_without_price": []
+        }
+      }
+    },
+    "approx": {
+      "candidate": {
+        "executions": 1,
+        "steps": 2,
+        "answers": 2,
+        "missing": 0,
+        "unstable": 0,
+        "metrics": {
+          "step_agreement": {
+            "count": 2,
+            "total": 2,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "type_match": {
+            "count": 2,
+            "total": 2,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "tool_match": {
+            "count": 1,
+            "total": 1,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "argument_match": {
+            "count": 1,
+            "total": 1,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "trajectory_agreement": {
+            "count": 1,
+            "total": 1,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          }
+        },
+        "first_divergence": {},
+        "tools": [
+          {
+            "name": "Think_about_it",
+            "called": {
+              "count": 1,
+              "total": 1,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 1,
+              "total": 1,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          }
+        ],
+        "cost": {
+          "answers": 2,
+          "left_out": 0,
+          "estimated": 0,
+          "recorded_input": 84,
+          "recorded_output": 24,
+          "input": 84,
+          "output": 24,
+          "recorded_price": null,
+          "price": null,
+          "models_without_price": []
+        }
+      },
+      "baseline": {
+        "executions": 1,
+        "steps": 2,
+        "answers": 4,
+        "missing": 0,
+        "unstable": 0,
+        "metrics": {
+          "step_agreement": {
+            "count": 4,
+            "total": 4,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "type_match": {
+            "count": 4,
+            "total": 4,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "tool_match": {
+            "count": 2,
+            "total": 2,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "argument_match": {
+            "count": 2,
+            "total": 2,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          },
+          "trajectory_agreement": {
+            "count": 2,
+            "total": 2,
+            "executions": 1,
+            "share": 1.0,
+            "interval": null
+          }
+        },
+        "first_divergence": {},
+        "tools": [
+          {
+            "name": "Think_about_it",
+            "called": {
+              "count": 2,
+              "total": 2,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 2,
+              "total": 2,
+              "executions": 1,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          }
+        ],
+        "cost": {
+          "answers": 4,
+          "left_out": 0,
+          "estimated": 0,
+          "recorded_input": 168,
+          "recorded_output": 48,
+          "input": 168,
+          "output": 48,
+          "recorded_price": null,
+          "price": null,
+          "models_without_price": []
+        }
+      }
+    }
+  },
+  "changed_steps": [
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/lGppKJ8NCyP0GTl1",
+      "execution_id": "8",
+      "step": 0,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/lGppKJ8NCyP0GTl1",
+      "execution_id": "10",
+      "step": 0,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/lGppKJ8NCyP0GTl1",
+      "execution_id": "12",
+      "step": 0,
+      "repeat": 0,
+      "reason": "arguments"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/lGppKJ8NCyP0GTl1",
+      "execution_id": "13",
+      "step": 1,
+      "repeat": 0,
+      "reason": "tools"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/lGppKJ8NCyP0GTl1",
+      "execution_id": "15",
+      "step": 2,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/lGppKJ8NCyP0GTl1",
+      "execution_id": "17",
+      "step": 0,
+      "repeat": 0,
+      "reason": "tools"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/lGppKJ8NCyP0GTl1",
+      "execution_id": "19",
+      "step": 0,
+      "repeat": 0,
+      "reason": "arguments"
+    }
+  ]
+}

@@ -95,6 +95,14 @@ def load_trajectories(folders: list[Path]) -> Sources:
     return sources
 
 
+def read_skips(folder: Path) -> list[dict[str, str]]:
+    path = folder / "skips.jsonl"
+    if not path.is_file():
+        return []
+    with _reading(path):
+        return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines()]
+
+
 def questions(sources: Sources, targets: list[Target]) -> list[Question]:
     return [
         Question(target, source, trajectory, step, repeat)
@@ -158,19 +166,26 @@ class Run:
         return run
 
     @classmethod
-    def resume(cls, run_id: str, config: dict[str, Any]) -> "Run":
-        """Open a run. Its settings must be the same, or its results would mix two questions."""
+    def open(cls, run_id: str) -> "Run":
         path = RUNS / run_id / "config.json"
         if not path.is_file():
             raise ReplayError(f"there is no run {run_id} in {RUNS}")
         with _reading(path):
             stored = json.loads(path.read_text(encoding="utf-8"))
-            old = {**stored["arguments"], "text of system_prompt": stored["system_prompt"]}
+            _ = stored["arguments"], stored["system_prompt"]
+        return cls(path.parent, stored)
+
+    @classmethod
+    def resume(cls, run_id: str, config: dict[str, Any]) -> "Run":
+        """Open a run. Its settings must be the same, or its results would mix two questions."""
+        run = cls.open(run_id)
+        old = {**run.config["arguments"], "text of system_prompt": run.config["system_prompt"]}
         new = {**config["arguments"], "text of system_prompt": config["system_prompt"]}
         changed = sorted(k for k in new if k not in CHANGEABLE and new[k] != old.get(k))
         if changed:
+            run.close()
             raise ReplayError(f"run {run_id} was started with another value of {changed}")
-        return cls(path.parent, stored)
+        return run
 
     def sources(self) -> Sources:
         path = self.folder / "trajectories.jsonl"
@@ -183,11 +198,11 @@ class Run:
     def answered(self) -> set[tuple]:
         return {
             (r["side"], r["source"], r["execution_id"], r["step"], r["repeat"])
-            for r in self._results()
+            for r in self.results()
             if r["error"] is None
         }
 
-    def _results(self) -> Iterator[dict]:
+    def results(self) -> Iterator[dict]:
         path = self.folder / "results.jsonl"
         if not path.is_file():
             return

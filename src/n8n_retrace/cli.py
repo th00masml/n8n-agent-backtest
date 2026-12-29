@@ -23,7 +23,16 @@ from n8n_retrace.replay import (
     Target,
     load_trajectories,
     questions,
+    read_skips,
     send,
+)
+from n8n_retrace.report.build import (
+    ReportError,
+    build,
+    console_lines,
+    grades_below,
+    read_prices,
+    write,
 )
 from n8n_retrace.schema import Message, Trajectory
 from n8n_retrace.snapshot import SNAPSHOTS, snapshot_dir, take_snapshot
@@ -34,6 +43,7 @@ app = typer.Typer(
     add_completion=False,
 )
 
+EXIT_BELOW = 1
 EXIT_USAGE = 2
 EXIT_NOTHING_TO_REPLAY = 3
 EXIT_INTERRUPTED = 130
@@ -318,7 +328,10 @@ def replay(
     current = None
     try:
         current = found = Run.resume(run_id, config) if run_id else None
-        sources = found.sources() if found else _replayable(workflow, include_approx)
+        if found:
+            sources = found.sources()
+        else:
+            sources, config["extraction"] = _replayable(workflow, include_approx)
         answered = found.answered() if found else set()
         asked = [q for q in questions(sources, targets) if q.key not in answered]
         typer.echo(f"{len(asked)} requests")
@@ -346,7 +359,8 @@ def replay(
             raise typer.Exit(EXIT_USAGE)
 
 
-def _replayable(workflow: str, include_approx: bool) -> Sources:
+def _replayable(workflow: str, include_approx: bool) -> tuple[Sources, dict]:
+    """Return the trajectories to use, and counts of everything that extract found."""
     folders = sorted(f for f in TRAJECTORIES.glob(f"*/{workflow}") if f.is_dir())
     if not folders:
         raise _fail(f"no trajectories of workflow {workflow}, run extract first")
@@ -357,7 +371,13 @@ def _replayable(workflow: str, include_approx: bool) -> Sources:
     if not used:
         typer.echo("nothing to replay", err=True)
         raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
-    return used
+    grades = Counter(t.fidelity for _, t in sources)
+    skips = Counter(skip["reason"] for folder in folders for skip in read_skips(folder))
+    return used, {
+        "exact": grades["exact"],
+        "approx": grades["approx"],
+        "skipped": dict(sorted(skips.items())),
+    }
 
 
 def _key(variable: str | None) -> str | None:
@@ -383,10 +403,46 @@ def _read_prompt(path: Path) -> str:
     return text
 
 
+class ArgsCompare(StrEnum):
+    strict = "strict"
+    loose = "loose"
+
+
 @app.command()
-def report() -> None:
+def report(
+    run_id: Annotated[str, typer.Argument(callback=_run_id, help="Run to report on.")],
+    args_compare: Annotated[
+        ArgsCompare, typer.Option(help="loose ignores case and outer whitespace of texts.")
+    ] = ArgsCompare.strict,
+    fail_under: Annotated[
+        float | None,
+        typer.Option(
+            min=0, max=1, help="Exit with code 1 if step agreement of a grade is below this share."
+        ),
+    ] = None,
+    prices: Annotated[
+        Path | None, typer.Option(metavar="FILE", help="YAML file with prices per million tokens.")
+    ] = None,
+    no_content: Annotated[
+        bool, typer.Option("--no-content", help="Leave texts and argument values out of the HTML.")
+    ] = False,
+) -> None:
     """Count the changed decisions."""
-    _stub("report")
+    try:
+        price_list = read_prices(prices) if prices else None
+        opened = Run.open(run_id)
+        try:
+            built = build(opened, args_compare == ArgsCompare.loose, price_list)
+            paths = write(opened.folder, built, not no_content)
+        finally:
+            opened.close()
+    except (OSError, ReplayError, ReportError) as error:
+        raise _fail(str(error)) from error
+    for line in (*console_lines(built.data), *map(str, paths)):
+        typer.echo(line)
+    if fail_under is not None and (below := grades_below(built.data, fail_under)):
+        typer.echo(f"below --fail-under {fail_under}: {', '.join(below)}", err=True)
+        raise typer.Exit(EXIT_BELOW)
 
 
 @app.command()

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from typing import Any
 
 from n8n_retrace.extract.parser import TOOL_NAME as PARSER_TOOL
-from n8n_retrace.schema import Step, Trajectory
+from n8n_retrace.schema import Step, Trajectory, Usage
 from n8n_retrace.stats import Share, share
 
 MAX_SAFE_INTEGER = 2**53 - 1
@@ -39,7 +39,16 @@ class Answer:
 
     @property
     def agrees(self) -> bool:
-        return self.type_match and self.tool_match is not False and self.argument_match is not False
+        return self.difference is None
+
+    @property
+    def difference(self) -> str | None:
+        """The first check that fails: "type", "tools" or "arguments"."""
+        if not self.type_match:
+            return "type"
+        if self.tool_match is False:
+            return "tools"
+        return "arguments" if self.argument_match is False else None
 
 
 @dataclass(frozen=True)
@@ -47,7 +56,9 @@ class ComparedStep:
     source: str
     execution_id: str
     fidelity: str
+    recorded_model: str | None
     step: Step
+    recorded: Move
     answers: list[Answer]
     missing: int  # repeats without an answer
 
@@ -59,6 +70,14 @@ class ComparedStep:
     def unstable(self) -> bool:
         """The model did not make the same move in every repeat."""
         return len({answer.move for answer in self.answers}) > 1
+
+
+@dataclass(frozen=True)
+class ToolAgreement:
+    name: str
+    called: Share  # answers that call the tool again, of those whose record calls it
+    same_calls: Share  # answers with equal calls of the tool, of the same total
+    extra: int  # answers that call it although the record does not
 
 
 @dataclass(frozen=True)
@@ -104,14 +123,17 @@ def compare(
     compared = []
     for source, trajectory in sources:
         for step in trajectory.steps:
+            recorded = _move(step.expected.model_dump(), loose)
             keys = [(source, trajectory.execution_id, step.index, n) for n in range(repeats)]
-            answers = [_answer(step, answered[key], loose) for key in keys if key in answered]
+            answers = [_answer(recorded, answered[key], loose) for key in keys if key in answered]
             compared.append(
                 ComparedStep(
                     source=source,
                     execution_id=trajectory.execution_id,
                     fidelity=trajectory.fidelity,
+                    recorded_model=trajectory.recorded_model,
                     step=step,
+                    recorded=recorded,
                     answers=answers,
                     missing=repeats - len(answers),
                 )
@@ -124,16 +146,12 @@ def summarize(steps: list[ComparedStep]) -> Summary:
 
     For separate numbers per fidelity grade, call this once with the steps of each grade.
     """
-    executions: dict[tuple[str, str], list[ComparedStep]] = {}
-    for step in steps:
-        executions.setdefault(step.execution, []).append(step)
+    executions = _by_execution(steps)
 
     def count(check: Callable[[Answer], bool | None]) -> Share:
-        return share(
-            _true_of([check(a) for s in group for a in s.answers]) for group in executions.values()
-        )
+        return share(_true_of([check(a) for s in group for a in s.answers]) for group in executions)
 
-    paths = [_divergences(group) for group in executions.values()]
+    paths = [_divergences(group) for group in executions]
     first = Counter(index for path in paths for index in path if index is not None)
     return Summary(
         steps=len(steps),
@@ -147,6 +165,32 @@ def summarize(steps: list[ComparedStep]) -> Summary:
         first_divergence=dict(sorted(first.items())),
         cost=_cost(steps),
     )
+
+
+def per_tool(steps: list[ComparedStep]) -> list[ToolAgreement]:
+    pairs = [[(s.recorded, a.move) for s in g for a in s.answers] for g in _by_execution(steps)]
+    names = {name for group in pairs for moves in group for move in moves for name in move.tools}
+    return [_tool(name, pairs) for name in sorted(names)]
+
+
+def _tool(name: str, executions: list[list[tuple[Move, Move]]]) -> ToolAgreement:
+    def calls(move: Move) -> list[str]:
+        return [arguments for tool, arguments in move.calls if tool == name]
+
+    recorded = [[(calls(r), calls(m)) for r, m in group if calls(r)] for group in executions]
+    return ToolAgreement(
+        name=name,
+        called=share(_true_of([bool(new) for _, new in group]) for group in recorded),
+        same_calls=share(_true_of([old == new for old, new in group]) for group in recorded),
+        extra=sum(bool(calls(m)) and not calls(r) for group in executions for r, m in group),
+    )
+
+
+def _by_execution(steps: list[ComparedStep]) -> list[list[ComparedStep]]:
+    executions: dict[tuple[str, str], list[ComparedStep]] = {}
+    for step in steps:
+        executions.setdefault(step.execution, []).append(step)
+    return list(executions.values())
 
 
 def _true_of(checks: list[bool | None]) -> tuple[int, int]:
@@ -167,12 +211,21 @@ def _divergences(steps: list[ComparedStep]) -> list[int | None]:
     ]
 
 
+def usages(steps: list[ComparedStep]) -> list[tuple[str | None, Usage, dict[str, int]]]:
+    """Return recorded model, recorded usage and new usage of the answers that have both."""
+    return [
+        (s.recorded_model, s.step.usage, a.result["usage"])
+        for s in steps
+        for a in s.answers
+        if s.step.usage and a.result["usage"]
+    ]
+
+
 def _cost(steps: list[ComparedStep]) -> Cost:
-    pairs = [(s.step.usage, a.result["usage"]) for s in steps for a in s.answers]
-    known = [(recorded, new) for recorded, new in pairs if recorded and new]
+    known = [(recorded, new) for _, recorded, new in usages(steps)]
     return Cost(
         answers=len(known),
-        left_out=len(pairs) - len(known),
+        left_out=sum(len(s.answers) for s in steps) - len(known),
         estimated=sum(recorded.estimated for recorded, _ in known),
         recorded_input=sum(recorded.input_tokens for recorded, _ in known),
         recorded_output=sum(recorded.output_tokens for recorded, _ in known),
@@ -181,8 +234,7 @@ def _cost(steps: list[ComparedStep]) -> Cost:
     )
 
 
-def _answer(step: Step, result: dict[str, Any], loose: bool) -> Answer:
-    recorded = _move(step.expected.model_dump(), loose)
+def _answer(recorded: Move, result: dict[str, Any], loose: bool) -> Answer:
     got = _move(result["message"], loose)
     tool_match = argument_match = None
     if recorded.calls:

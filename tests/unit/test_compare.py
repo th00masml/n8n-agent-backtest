@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from n8n_retrace.compare import compare, summarize
+from n8n_retrace.compare import compare, per_tool, summarize
 from n8n_retrace.extract.parser import TOOL_NAME
 from n8n_retrace.schema import Message, Step, Trajectory, Usage
 
@@ -333,6 +333,36 @@ def test_repeats_of_one_execution_stay_together_in_the_interval():
     agreement = summarize(compare(record, answers, repeats=3)).trajectory_agreement
     assert (agreement.total, agreement.executions) == (30, 10)
     assert agreement.interval == (0.2, 0.8)
+
+
+# Tools
+
+
+def test_example_per_tool():
+    rows = {t.name: t for t in per_tool(compare(RECORD, ANSWERS))}
+    # Answers to recorded calls, called again, same calls, called without a record.
+    assert {
+        name: (t.called.total, t.called.count, t.same_calls.count, t.extra)
+        for name, t in rows.items()
+    } == {
+        "calc": (1, 1, 1, 1),  # recorded in 2/0, extra in 4/1
+        "label": (1, 0, 0, 0),
+        "look": (3, 3, 2, 1),  # 2/0 has other arguments, 3/0 is extra
+    }
+    assert list(rows) == sorted(rows)
+
+
+def test_number_of_calls_per_tool():
+    a, b = call("t", x=1), call("t", x=2)
+    record = [("h/w1", trajectory("1", move(a, b)))]
+    (row,) = per_tool(compare(record, [answer("1", 0, move(a))]))
+    assert (row.called.count, row.same_calls.count, row.same_calls.total) == (1, 0, 1)
+
+
+def test_parser_in_the_list_of_tools():
+    record = [("h/w1", trajectory("1", PARSED))]
+    (row,) = per_tool(compare(record, [answer("1", 0, PARSED)]))
+    assert (row.name, row.called.count, row.same_calls.count) == (TOOL_NAME, 1, 1)
 
 
 # Cost

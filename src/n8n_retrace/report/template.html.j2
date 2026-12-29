@@ -1,0 +1,179 @@
+{% macro calls(message) %}
+  {% if message.text %}
+  <div class="text">{{ message.text }}</div>
+  {% endif %}
+  {% for call in message.calls %}
+  <div class="call"><b>{{ call.name }}</b><pre>{{ call.arguments }}</pre></div>
+  {% endfor %}
+  {% if not message.text and not message.calls %}
+  <p class="muted">{{ "no text and no call" if content else "no call" }}</p>
+  {% endif %}
+{% endmacro %}
+{% macro pair(step, class) %}
+  <article class="{{ class }}">
+    <h3>Execution {{ step.execution_id }}, step {{ step.index }}</h3>
+    <p class="muted">{{ step.source }}, {{ step.grade }}{% if step.unstable %}, unstable: the repeats differ{% endif %}</p>
+    {% for answer in step.answers %}
+    <div class="pair">
+      <section><h4>Recorded</h4>{{ calls(step.recorded) }}</section>
+      <section>
+        <h4>Candidate{% if run.candidate.repeats > 1 %}, repeats {{ answer.repeats }}{% endif %}</h4>
+        {% if answer.reason %}
+        <p class="reason">{{ {"type": "Another type of move", "tools": "Other tools", "arguments": "Other arguments"}[answer.reason] }}</p>
+        {% endif %}
+        {{ calls(answer) }}
+      </section>
+    </div>
+    {% endfor %}
+  </article>
+{% endmacro %}
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay report {{ run.run_id }}</title>
+<style>
+:root { color-scheme: light dark; --page: #fff; --ink: #191919; --muted: #666; --line: #e7e7e7; --fill: #f6f6f6; --mark: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --page: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030; --fill: #222; --mark: #ff8a80; } }
+body { margin: 0 auto; max-width: 70rem; padding: 2rem 1rem 4rem; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; margin-top: 2.5rem; } h3 { font-size: 1rem; margin-bottom: 0; } h4 { font-size: .875rem; margin: 0 0 .5rem; color: var(--muted); }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; margin: .5rem 0 1rem; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; padding: .5rem 0; }
+th, td { text-align: left; vertical-align: top; padding: .375rem 1.5rem .375rem 0; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: 500; } tbody th { font-weight: 500; }
+.number { text-align: right; }
+.muted { color: var(--muted); font-size: .875rem; margin: 0 0 .5rem; }
+.headline { margin: 1rem 0; } .headline strong { font-size: 2rem; line-height: 1.2; font-weight: 600; }
+.note { border-left: 3px solid var(--mark); padding-left: .75rem; }
+.reason { color: var(--mark); font-weight: 600; margin: 0 0 .5rem; }
+.step, .final { border-top: 1px solid var(--line); padding: .5rem 0 1rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; } .pair section { min-width: 0; background: var(--fill); border-radius: .5rem; padding: .75rem; }
+@media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } }
+.text, pre { white-space: pre-wrap; overflow-wrap: anywhere; } pre { margin: .25rem 0 .75rem; font: .875rem/1.5 ui-monospace, Consolas, monospace; }
+summary { cursor: pointer; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>Replay report {{ run.run_id }}</h1>
+{% for note in notes %}
+<p class="note">{{ note }}</p>
+{% endfor %}
+
+<h2>Run</h2>
+<div class="wide"><table>
+<tbody>
+<tr><th scope="row">Workflow</th><td>{{ run.workflow }}</td></tr>
+<tr><th scope="row">Recorded model</th><td>{{ run.recorded_models | join(", ") }}</td></tr>
+<tr><th scope="row">Candidate</th><td>{{ run.candidate.model }} at {{ run.candidate.endpoint_host }}, repeats: {{ run.candidate.repeats }}</td></tr>
+<tr><th scope="row">System prompt</th><td>{{ run.candidate.system_prompt }}</td></tr>
+<tr><th scope="row">Baseline</th><td>{% if run.baseline %}{{ run.baseline.model }} at {{ run.baseline.endpoint_host }}, repeats: {{ run.baseline.repeats }}{% else %}none{% endif %}</td></tr>
+<tr><th scope="row">Seed</th><td>{{ "not set" if run.seed is none else run.seed }}</td></tr>
+<tr><th scope="row">Arguments compared</th><td>{{ args_compare }}</td></tr>
+<tr><th scope="row">Started</th><td>{{ run.started_at }}</td></tr>
+<tr><th scope="row">Tool version</th><td>{{ run.tool_version }}{% if run.git_commit %}, commit {{ run.git_commit }}{% endif %}</td></tr>
+</tbody>
+</table></div>
+
+<h2>Executions</h2>
+<div class="wide"><table>
+<thead><tr><th scope="col">Group</th><th scope="col" class="number">Extracted</th><th scope="col" class="number">Replayed</th></tr></thead>
+<tbody>
+{% for grade in ("exact", "approx") %}
+<tr><th scope="row">{{ grade }}</th><td class="number">{{ extraction[grade] if extraction else "not recorded" }}</td><td class="number">{{ grades[grade].candidate.executions if grade in grades else 0 }}</td></tr>
+{% endfor %}
+{% for reason, count in (extraction.skipped.items() if extraction else ()) %}
+<tr><th scope="row">skipped: {{ reason }}</th><td class="number">{{ count }}</td><td class="number">0</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+<p class="muted">exact: every part of the request comes from recorded data. approx: at least one part was inferred.</p>
+
+<h2>Agreement</h2>
+{% for grade, sides in grades.items() %}
+{% set agreement = sides.candidate.metrics.step_agreement %}
+<div class="headline">
+  <div>Step agreement, {{ grade }}</div>
+  <strong>{{ agreement | share }}</strong>
+  <div>{% if sides.baseline %}noise floor: {{ sides.baseline.metrics.step_agreement | share }}{% else %}{{ not_measured }}{% endif %}</div>
+</div>
+<div class="wide"><table>
+<caption>All metrics, {{ grade }}</caption>
+<thead><tr><th scope="col">Metric</th><th scope="col">Candidate</th><th scope="col">Noise floor</th></tr></thead>
+<tbody>
+{% for name, title in metric_titles.items() %}
+<tr><th scope="row">{{ title }}</th><td>{{ sides.candidate.metrics[name] | share }}</td><td>{% if sides.baseline %}{{ sides.baseline.metrics[name] | share }}{% else %}not measured{% endif %}</td></tr>
+{% endfor %}
+<tr><th scope="row">Unstable steps</th><td>{{ sides.candidate.unstable }} of {{ sides.candidate.steps }}</td><td>{% if sides.baseline %}{{ sides.baseline.unstable }} of {{ sides.baseline.steps }}{% else %}not measured{% endif %}</td></tr>
+</tbody>
+</table></div>
+{% endfor %}
+<p class="muted">Each answer counts once. Tool match covers recorded calls, argument match covers answers with the same tools. The interval comes from a bootstrap over executions. Below 10 executions, only counts are given. The report counts changes. It does not say which side is right.</p>
+
+<h2>Agreement per tool</h2>
+{% for grade, sides in grades.items() %}
+<div class="wide"><table>
+<caption>Candidate, {{ grade }}</caption>
+<thead><tr><th scope="col">Tool</th><th scope="col">Called again</th><th scope="col">Same calls</th><th scope="col" class="number">Called without a record</th></tr></thead>
+<tbody>
+{% for tool in sides.candidate.tools %}
+<tr><th scope="row">{{ tool.name }}</th><td>{{ tool.called | share }}</td><td>{{ tool.same_calls | share }}</td><td class="number">{{ tool.extra }}</td></tr>
+{% else %}
+<tr><td colspan="4">no tool was called</td></tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% endfor %}
+
+<h2>First divergence</h2>
+{% for grade, sides in grades.items() %}
+{% set paths = sides.candidate.metrics.trajectory_agreement %}
+<div class="wide"><table>
+<caption>Candidate, {{ grade }}</caption>
+<thead><tr><th scope="col">First step that differs</th><th scope="col" class="number">Replayed executions</th></tr></thead>
+<tbody>
+{% for index, count in sides.candidate.first_divergence.items() %}
+<tr><th scope="row">step {{ index }}</th><td class="number">{{ count }} of {{ paths.total }}</td></tr>
+{% endfor %}
+<tr><th scope="row">none</th><td class="number">{{ paths.count }} of {{ paths.total }}</td></tr>
+</tbody>
+</table></div>
+{% endfor %}
+<p class="muted">Steps are counted from 0. Each repeat of an execution counts once. Repeats with a missing answer are left out.</p>
+
+<h2>Cost</h2>
+{% for grade, sides in grades.items() %}
+<div class="wide"><table>
+<caption>{{ grade }}</caption>
+<thead><tr><th scope="col">Side</th><th scope="col" class="number">Answers</th><th scope="col" class="number">Recorded input</th><th scope="col" class="number">New input</th><th scope="col" class="number">Recorded output</th><th scope="col" class="number">New output</th>{% if currency %}<th scope="col" class="number">Recorded {{ currency }}</th><th scope="col" class="number">New {{ currency }}</th>{% endif %}</tr></thead>
+<tbody>
+{% for name, side in sides.items() if side %}
+{% set cost = side.cost %}
+<tr><th scope="row">{{ name }}</th><td class="number">{{ cost.answers }} of {{ side.answers }}</td><td class="number">{{ cost.recorded_input }}</td><td class="number">{{ cost.input }}</td><td class="number">{{ cost.recorded_output }}</td><td class="number">{{ cost.output }}</td>{% if currency %}{% for price in (cost.recorded_price, cost.price) %}<td class="number">{{ "no price" if price is none else "%.6f" % price }}</td>{% endfor %}{% endif %}</tr>
+{% endfor %}
+</tbody>
+</table></div>
+{% endfor %}
+<p class="muted">Tokens of the answers with a token count on both sides. The recorded tokens of a step count once for each answer.{% for grade, sides in grades.items() if sides.candidate.cost.estimated %} {{ grade }}: n8n estimated {{ sides.candidate.cost.estimated }} of the recorded counts.{% endfor %}</p>
+
+<h2>Changed steps</h2>
+{% if not content %}
+<p class="muted">Texts and argument values are left out. The names of the arguments are shown.</p>
+{% endif %}
+{% for step in steps %}
+{{ pair(step, "step") }}
+{% else %}
+<p>No decision changed.</p>
+{% endfor %}
+{% if final_answers %}
+<details>
+<summary>Final answers with another text: {{ final_answers | length }}. Texts are not scored.</summary>
+{% for step in final_answers %}
+{{ pair(step, "final") }}
+{% endfor %}
+</details>
+{% endif %}
+</body>
+</html>

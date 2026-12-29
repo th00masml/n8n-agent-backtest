@@ -410,6 +410,15 @@ def test_config(fake):
     assert c["without_temperature"] == []
 
 
+def test_config_counts_what_extract_found(fake):
+    store("S1-1", "S2-1")
+    store("S3-1", fidelity="approx")
+    skips = '{"id": "1", "reason": "redacted", "detail": ""}\n' * 2
+    Path(".retrace/trajectories/host/w1/skips.jsonl").write_text(skips, encoding="utf-8")
+    invoke(fake)
+    assert config()["extraction"] == {"exact": 2, "approx": 1, "skipped": {"redacted": 2}}
+
+
 def test_run_keeps_the_trajectories_it_used(fake):
     store("S1-1")
     invoke(fake)
