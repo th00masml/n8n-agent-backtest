@@ -273,6 +273,7 @@ def test_baseline_replays_the_recorded_prompt(fake):
     systems = {(b["model"], b["messages"][0]["content"] == "Be brief.") for b, _ in fake.requests}
     assert systems == {("contrarian", True), ("fake-1", False)}
     assert disagreements([r for r in results() if r["side"] == "baseline"]) == []
+    assert config()["baseline_endpoint_host"] == f"127.0.0.1:{fake.server_port}"
 
 
 @pytest.mark.parametrize(
@@ -318,6 +319,7 @@ def test_key_is_not_sent_to_another_baseline_endpoint(fake, monkeypatch, tmp_pat
     baseline = (*keys, "--baseline-model", "base", "--baseline-base-url")
 
     def sent():
+        assert {b["model"] for b, _ in other.requests} <= {"base"}
         requests = fake.requests + other.requests
         fake.requests.clear()
         other.requests.clear()
@@ -401,6 +403,7 @@ def test_config(fake):
     assert c["run_id"] == run_folder().name
     assert c["arguments"]["model"] == "fake-1"
     assert c["endpoint_host"] == f"127.0.0.1:{fake.server_port}"
+    assert c["baseline_endpoint_host"] is None
     assert c["tool_version"]
     assert len(c["git_commit"].removesuffix("-dirty")) == 40
     assert c["started_at"].endswith("Z")
@@ -535,6 +538,49 @@ def test_retries(fake, status):
     assert len(fake.requests) == 4 and results()[0]["error"] is None
 
 
+def test_retry_after_is_honoured(fake, monkeypatch):
+    pauses = []
+    monkeypatch.setattr(replay, "_sleep", lambda stopped, seconds: pauses.append(seconds))
+    store("S1-1")
+
+    def busy(handler):
+        handler.send_response(429)
+        handler.send_header("Retry-After", ["7", "9999"][len(pauses)])
+        handler.send_header("Content-Length", "0")
+        handler.end_headers()
+
+    fake.fault = lambda body, count: busy if count <= 2 else None
+    assert invoke(fake).exit_code == 0
+    assert pauses == [7, 120]
+
+
+def test_lost_connection_is_retried(fake):
+    store("S1-1")
+
+    def hang_up(handler):
+        handler.close_connection = True
+
+    fake.fault = lambda body, count: hang_up if count == 1 else None
+    assert invoke(fake).exit_code == 0
+    assert len(fake.requests) == 2 and results()[0]["error"] is None
+
+
+def test_latency_is_the_time_of_the_last_try(fake):
+    store("S2-1")
+
+    def fault(body, count):
+        if count == 1:
+            time.sleep(0.5)
+            return 503, {}
+        if count == 3:
+            time.sleep(0.3)
+
+    fake.fault = fault
+    invoke(fake, "--concurrency", "1")
+    first, second = (r["latency_s"] for r in results())
+    assert first < 0.3 <= second < 0.6
+
+
 def test_retries_end_after_three(fake):
     store("S1-1")
     fake.fault = lambda body, count: (503, {})
@@ -542,7 +588,7 @@ def test_retries_end_after_three(fake):
     assert len(fake.requests) == 4 and "503" in results()[0]["error"]
 
 
-@pytest.mark.parametrize("status", [401, 404])
+@pytest.mark.parametrize("status", [401, 402, 404])
 def test_wrong_key_or_model_stops_the_run(fake, status):
     store(*BASIC)
     fake.fault = lambda body, count: (status, {"error": "model not found"})
@@ -660,6 +706,41 @@ def test_resume_sends_failed_and_missing_steps_only(fake):
     assert len(done) == 5 and set(done.values()) == {1}
 
 
+def test_resume_tells_all_requests_apart(fake):
+    store("S2-1")
+    store("S2-1", host="other")
+    baseline = ("--baseline-model", "fake-1", "--baseline-base-url", fake.url)
+    options = ("--repeats", "2", *baseline, "--baseline-repeats", "2")
+    invoke(fake, *options)
+    path = run_folder() / "results.jsonl"
+    lines = path.read_text("utf-8").splitlines(keepends=True)
+    assert len(lines) == 16
+    path.write_text("".join(lines[1:]), encoding="utf-8")
+    assert "1 requests" in invoke(fake, "--run-id", run_folder().name, *options).output
+    keys = ("side", "source", "execution_id", "step", "repeat")
+    assert sorted([r[k] for k in keys] for r in results()) == sorted(
+        [json.loads(line)[k] for k in keys] for line in lines
+    )
+
+
+def test_max_steps_applies_to_a_resumed_run(fake):
+    store("S2-1")
+    invoke(fake)
+    (run_folder() / "results.jsonl").write_text("", encoding="utf-8")
+    fake.requests.clear()
+    assert invoke(fake, "--run-id", run_folder().name, "--max-steps", "1").exit_code == 2
+    assert not fake.requests
+
+
+def test_resume_with_another_prompt_text_is_refused(fake):
+    store("S1-1")
+    Path("prompt.txt").write_text("Be brief.", encoding="utf-8")
+    invoke(fake, "--system-prompt", "prompt.txt")
+    Path("prompt.txt").write_text("Be long.", encoding="utf-8")
+    result = invoke(fake, "--run-id", run_folder().name, "--system-prompt", "prompt.txt")
+    assert result.exit_code == 2 and "system_prompt" in result.output
+
+
 def test_resume_of_a_complete_run_sends_nothing(fake):
     store("S1-1")
     invoke(fake)
@@ -684,9 +765,9 @@ def test_resume_with_other_settings_is_refused(fake):
     store("S1-1")
     invoke(fake)
     name = run_folder().name
-    for args in (["--repeats", "2"], ["--seed", "1"]):
+    for args in (["--repeats", "2"], ["--seed", "1"], ["--include-approx"]):
         result = invoke(fake, "--run-id", name, *args)
-        assert result.exit_code == 2 and args[0].strip("-") in result.output
+        assert result.exit_code == 2 and args[0].strip("-").replace("-", "_") in result.output
     assert invoke(fake, "--run-id", name, model="other").exit_code == 2
     assert invoke(fake, "--run-id", name, "--concurrency", "2").exit_code == 0
     assert len(fake.requests) == 1
