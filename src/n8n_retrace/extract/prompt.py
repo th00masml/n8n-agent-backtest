@@ -24,7 +24,8 @@ def split_head(prompt: str, template: str | None, history: str = "") -> tuple[st
     body, boundary = prompt.removeprefix(SYSTEM), "\n" + boundary
     splits = [
         (body[: m.start()], body[m.start() + len(boundary) :])
-        for m in re.finditer(re.escape(boundary), body)
+        # Boundaries can overlap if the system text ends with an example equal to the history.
+        for m in re.finditer(f"(?={re.escape(boundary)})", body)
     ]
     if history and not splits:
         raise Skip("missing_run_data", "the chat history does not match the recorded prompt")

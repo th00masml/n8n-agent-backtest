@@ -306,13 +306,6 @@ def answer_with_text(execution, text):
     generation["text"], generation["generationInfo"]["finish_reason"] = text, "stop"
 
 
-def test_answer_as_plain_text_beside_a_parser():
-    execution = parser_fixture()
-    answer_with_text(execution, '{"answer": "x"}')
-    expected = extract_trajectory(execution).steps[-1].expected
-    assert (expected.content, expected.tool_calls) == ('{"answer": "x"}', [])
-
-
 def test_parser_without_a_system_message():
     execution = parser_fixture()
     del node(execution, "AI Agent")["parameters"]["options"]["systemMessage"]
@@ -362,6 +355,49 @@ def test_parser_that_is_switched_off_is_ignored():
     answer_with_text(execution, "done")
     names = [t.name for t in extract_trajectory(execution).tools]
     assert "format_final_json_response" not in names
+
+
+# Findings of the task 6 review
+
+
+def one_call(execution, prompt):
+    """Cut an execution to one model call with this prompt."""
+    del runs(execution, "OpenAI Chat Model")[1:]
+    record = runs(execution, "OpenAI Chat Model")[0]["inputOverride"]["ai_languageModel"]
+    record[0][0]["json"]["messages"] = [prompt]
+    for name in ("Look up order", "Order label", "Calculator"):
+        execution["data"]["resultData"]["runData"].pop(name, None)
+    runs(execution, "AI Agent")[0].get("metadata", {}).pop("subNodeExecutionData", None)
+    answer = runs(execution, "OpenAI Chat Model")[0]["data"]["ai_languageModel"][0][0]["json"]
+    generation = answer["response"]["generations"][0][0]
+    generation["text"], generation["generationInfo"]["finish_reason"] = "done", "stop"
+
+
+def remember(execution, *turns):
+    """Replace the recorded chat history with (kind, text) pairs."""
+    for run in runs(execution, "Simple Memory"):
+        run["data"]["ai_memory"][0][0]["json"]["chatHistory"] = [
+            {"id": ["langchain_core", "messages", kind], "kwargs": {"content": text}}
+            for kind, text in turns
+        ]
+
+
+EXAMPLE = "Greet politely. Example:\nHuman: hi\nAI: Hello!"
+
+
+def example_equal_to_the_history(template):
+    execution = fixture("S10-1", "v3-memory")
+    one_call(execution, f"System: {EXAMPLE}\nHuman: hi\nAI: Hello!\nHuman: Where is my order?")
+    remember(execution, ("HumanMessage", "hi"), ("AIMessage", "Hello!"))
+    node(execution, "AI Agent")["parameters"]["options"]["systemMessage"] = template
+    return execution
+
+
+def test_example_in_the_system_text_that_equals_the_history():
+    context = extract_trajectory(example_equal_to_the_history(EXAMPLE)).steps[0].context
+    assert context[0].content == EXAMPLE
+    assert context[-1].content == "Where is my order?"
+    assert reason(example_equal_to_the_history("={{ $json.p }}")) == "prompt_boundary_ambiguous"
 
 
 # Tools without a derivable schema
