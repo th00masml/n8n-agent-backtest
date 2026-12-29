@@ -174,6 +174,23 @@ def test_history_comes_before_the_user_text():
     assert context[-1].content.endswith("And its label?")
 
 
+def test_history_of_a_call_is_the_last_load_of_the_agent_before_it():
+    execution = fixture("S10-1", "v3-memory")
+    memory = runs(execution, "Simple Memory")
+    first_call = runs(execution, "OpenAI Chat Model")[0]["executionIndex"]
+
+    def load(index, source="AI Agent"):
+        run = deepcopy(memory[0])
+        run["executionIndex"], run["source"][0]["previousNode"] = index, source
+        run["data"]["ai_memory"][0][0]["json"]["chatHistory"][0]["kwargs"]["content"] = "other"
+        return run
+
+    expected = extract_trajectory(execution)
+    memory[:0] = [load(-1), load(first_call - 0.1, "Another agent")]
+    memory.append(load(10_000))
+    assert extract_trajectory(execution) == expected
+
+
 def test_history_that_is_not_in_the_prompt_is_not_used():
     execution = fixture("S10-1", "v3-memory")
     for history in memory_records(execution):
@@ -462,6 +479,16 @@ def test_parser_call_beside_other_tools_in_an_earlier_round():
     assert extract_trajectory(execution).fidelity == "exact"
 
 
+def test_other_records_of_the_parser_are_not_the_answer():
+    execution = parser_fixture()
+    expected = extract_trajectory(execution)
+    parser = runs(execution, "Structured Output Parser")
+    other = deepcopy(parser[0])
+    other["inputOverride"]["ai_outputParser"][0][0]["json"] = {"action": "getFormat", "text": "{}"}
+    parser.insert(0, other)
+    assert extract_trajectory(execution) == expected
+
+
 def test_deepseek_reasoning_that_agent_2_does_not_record():
     def with_model(name):
         execution = fixture(name, "v2-basic")
@@ -649,6 +676,13 @@ QUESTION = {"question": {"type": "string", "description": "What to ask"}}
 def test_schema_that_the_parameters_declare(type, parameters, expected):
     execution = retype(noschema(), "Wikipedia", LANGCHAIN + type, 2.2, **parameters)
     assert properties(extract_trajectory(execution), "Wikipedia") == expected
+
+
+def test_vector_store_has_its_tool_description():
+    parameters = {"mode": "retrieve-as-tool", "toolDescription": "Finds documents."}
+    kind = LANGCHAIN + "vectorStoreQdrant"
+    execution = retype(noschema(), "Wikipedia", kind, 1.3, **parameters)
+    assert extract_trajectory(execution).tools[0].description == "Finds documents."
 
 
 @pytest.mark.parametrize("recorded", ["orders/1042", {"path": "orders/1042"}])
@@ -847,6 +881,18 @@ def test_streaming_is_verified_for_agent_3_only():
     assert extract_trajectory(old).fidelity == "exact"  # the agent has streaming off
     del node(old, "AI Agent")["parameters"]["options"]["enableStreaming"]
     assert extract_trajectory(old).fidelity == "approx"
+
+
+@pytest.mark.parametrize(
+    "parameters", [{"options": {"responseMode": "streaming"}}, {"availableInChat": True}]
+)
+def test_chat_trigger_can_stream(parameters):
+    execution = fixture("S2-1", "v2-basic")
+    node(execution, "Webhook")["parameters"].update(parameters)
+    options = node(execution, "AI Agent")["parameters"]["options"]
+    assert extract_trajectory(execution).fidelity == "exact"  # the agent has streaming off
+    options["enableStreaming"] = "={{ $json.stream }}"
+    assert extract_trajectory(execution).fidelity == "approx"
 
 
 def test_forced_tool_call_from_an_expression_is_not_assumed():
@@ -1218,3 +1264,23 @@ def test_extract_finds_the_calls_of_a_renamed_tool(snapshots, tmp_path):
     seen, notes = extracted(tmp_path, "999")
     assert seen.keys() == {"input"}
     assert any("other versions" in note for note in notes)
+
+
+def test_extract_keeps_hosts_apart(snapshots, tmp_path):
+    snapshots(unknown_tool())
+    other = tmp_path / ".retrace" / "snapshots" / "other" / "w1"
+    other.mkdir(parents=True)
+    execution = with_argument(unknown_tool(), "999", "email")
+    (other / "999.json").write_text(json.dumps(execution), encoding="utf-8")
+    invoke("extract", "--workflow", "w1")
+    assert extracted(tmp_path, "999", "other")[0].keys() == {"email"}
+
+
+def test_broken_tool_record_does_not_stop_the_others(snapshots):
+    broken = unknown_tool()
+    broken["id"] = "999"
+    runs(broken, "Think about it")[0]["inputOverride"] = {}
+    snapshots(unknown_tool(), broken)
+    result = invoke("extract", "--workflow", "w1")
+    assert result.exit_code == 0, result.output
+    assert "approx: " in result.output
