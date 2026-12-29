@@ -139,3 +139,14 @@ currency: USD
 models:
   model-name: {input: 0.25, output: 2.00}
 ```
+
+## Run, packaging and docs (Task 10)
+
+- `run` takes its options from the signatures of `snapshot`, `extract`, `replay` and `report`. A new option of a stage is then also an option of `run`.
+- `run` checks the options of `replay` and `report` before the download. A missing key or a wrong prices file would otherwise show up after the paid requests.
+- `run` accepts `--run-id`. The hint that `replay` prints after a failure is then also correct for `run`. A new execution does not join a run that was started before.
+- `run` stops at the first stage that fails, with the exit code of that stage. Single failed questions do not stop it. The report counts them.
+- `run` uses every stored execution of the workflow, like `replay`. `--since`, `--until` and `--limit` only choose what is downloaded.
+- `scripts/check_readme.py` runs every line of the README that starts with `n8n-retrace`. `tests/unit/test_readme.py` checks the options of these lines without Docker, so CI covers them too.
+- The image has no fixed user. The files in the mounted folder must belong to the user who starts the container, and `--user` does that on Linux.
+- `.dockerignore` lists what goes into the image. Snapshots and keys cannot get in by accident.

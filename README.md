@@ -1,7 +1,153 @@
 # n8n-retrace
 
-n8n-retrace replays the recorded model decisions of an n8n AI Agent workflow against a new prompt or a different model, and reports which decisions changed.
+n8n-retrace reads past executions of an n8n AI Agent workflow and rebuilds each request that the model received. It sends the same requests to another model, or to the same model with another system prompt. It reports which decisions changed: the tools called, their arguments, and whether the agent answered or went on.
 
-Status: in development. See `PLAN.md`.
+No tool of the workflow runs again. The replay uses the recorded tool results.
 
-This project is unofficial and has no affiliation with n8n GmbH.
+This project is unofficial. It has no affiliation with n8n GmbH.
+
+## Install
+
+Python 3.12 or later is required. In a clone of this repository:
+
+```sh
+python -m pip install .
+```
+
+Or with Docker:
+
+```sh
+docker build -t n8n-retrace .
+docker run --rm n8n-retrace --help
+```
+
+## Quickstart
+
+Create an API key in n8n with the scopes `execution:list` and `execution:read`. Put it into the environment variable `N8N_API_KEY`.
+
+PowerShell:
+
+```powershell
+$env:N8N_API_KEY = "your key"
+```
+
+Linux and macOS:
+
+```sh
+export N8N_API_KEY="your key"
+```
+
+Then replace the words in capitals and run:
+
+```sh
+n8n-retrace snapshot --url N8N_URL --workflow WORKFLOW_ID
+n8n-retrace extract --workflow WORKFLOW_ID
+n8n-retrace inspect EXECUTION_ID
+n8n-retrace replay --workflow WORKFLOW_ID --model MODEL --base-url MODEL_URL --baseline-model RECORDED_MODEL --baseline-base-url RECORDED_MODEL_URL
+n8n-retrace report RUN_ID
+```
+
+| Word | Value |
+|---|---|
+| `N8N_URL` | Address of n8n, for example `http://localhost:5678` |
+| `WORKFLOW_ID` | The last part of the address of the workflow in the n8n editor |
+| `EXECUTION_ID` | The number of an execution. `inspect` shows what was rebuilt from it. |
+| `MODEL` | The model to test |
+| `MODEL_URL` | An OpenAI-compatible address, for example `http://localhost:11434/v1` |
+| `RECORDED_MODEL`, `RECORDED_MODEL_URL` | The model that n8n used, and its address. They measure the noise floor. You can leave both options out. |
+| `RUN_ID` | `replay` prints it |
+
+`run` does the work of `snapshot`, `extract`, `replay` and `report` in one call. It takes the options of all four:
+
+```sh
+n8n-retrace run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MODEL_URL
+```
+
+### Costs and data
+
+- `replay` sends the recorded prompts and tool results to the address you give. They can contain personal data.
+- `replay` sends one request for each step and repeat. It sends nothing if there are more than 500, see `--max-steps`.
+- A model that needs an API key gets it from an environment variable. `--api-key-env OPENAI_API_KEY` names the variable. No option takes a key as its value.
+- All files stay in `.retrace` in the current folder. Keep this folder out of version control.
+- `replay` and `run` use every stored execution of the workflow, also those of an earlier `snapshot`.
+
+### Other options
+
+| Task | Option |
+|---|---|
+| Test another system prompt | `--system-prompt FILE`, with the recorded model as `--model` |
+| Ask each question several times | `--repeats 3` and `--baseline-repeats 3` |
+| Use executions with an uncertain part | `--include-approx` |
+| Continue an interrupted run | the same command with `--run-id RUN_ID` |
+| Fail a CI job below 90% step agreement | `--fail-under 0.90` |
+| Add prices to the report | `--prices FILE`, see `docs/decisions.md` |
+| Leave texts out of the HTML report | `--no-content` |
+
+`n8n-retrace COMMAND --help` lists all options.
+
+| Exit code | Meaning |
+|---|---|
+| 0 | Success |
+| 1 | Agreement is below `--fail-under` |
+| 2 | Wrong option or configuration, or a server that does not answer |
+| 3 | No execution can be replayed |
+| 130 | Interrupted. The answers so far are stored. |
+
+### With Docker
+
+The image keeps its files in `/data`. On Linux and macOS:
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -e N8N_API_KEY -v "$PWD:/data" n8n-retrace snapshot --url N8N_URL --workflow WORKFLOW_ID
+```
+
+In PowerShell:
+
+```powershell
+docker run --rm -e N8N_API_KEY -v "${PWD}:/data" n8n-retrace snapshot --url N8N_URL --workflow WORKFLOW_ID
+```
+
+Inside a container, `localhost` is the container. For a server on your own machine, use `host.docker.internal`. On Linux, also add `--add-host host.docker.internal:host-gateway`.
+
+## How to read the report
+
+`report` writes `report.html`, `report.md` and `report.json` into `.retrace/runs/RUN_ID`. Open the HTML file first.
+
+1. **Executions.** How many were rebuilt, how many were skipped, and why. `exact` and `approx` have separate numbers in the whole report.
+2. **Step agreement.** The share of model calls with the same decision as the record. A final answer agrees with any other final answer. The report does not score texts.
+3. **Noise floor.** The step agreement of the recorded model with its own record. Compare the candidate with this number and not with 100%.
+4. **Trajectory agreement.** The share of executions in which every step agrees.
+5. **Changed steps.** The recorded decision and the new one side by side.
+
+Each percentage has its count and a 95% interval. Below 10 executions the report gives counts only.
+
+The report counts changes. It does not say which side is right.
+
+## Limits
+
+- Checked with n8n 3.7.6 and the AI Agent versions 2.2, 3 and 3.1. Other 2.x versions are graded `approx`, 1.x is skipped.
+- One input item per execution, text only.
+- Sub-agents, tools with human approval and MCP tools are skipped.
+- The replay judges each step with the recorded history. It does not show where an agent would end up after a changed step.
+- n8n deletes executions after 14 days by default. Take a snapshot before that.
+
+`docs/limits.md` has the full list. `docs/how-it-works.md` explains the method.
+
+## Development
+
+```sh
+python -m pip install -e ".[dev]"
+ruff check .
+pytest
+```
+
+The tests need no Docker. `scripts/check_readme.py` runs the commands above against n8n and a fake model:
+
+```sh
+docker compose -f dev/compose.yaml up -d --build
+python scripts/check_readme.py
+```
+
+## Licence
+
+Apache-2.0, see `LICENSE`.

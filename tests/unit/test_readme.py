@@ -1,0 +1,56 @@
+"""The README and the CLI must agree. scripts/check_readme.py runs the commands for real."""
+
+import re
+import shlex
+import sys
+from pathlib import Path
+
+import typer
+
+from n8n_retrace.cli import app
+
+ROOT = Path(__file__).parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from check_readme import commands, fill  # noqa: E402
+
+README = (ROOT / "README.md").read_text("utf-8")
+
+
+def test_quickstart_has_five_commands_in_order_and_then_run():
+    section = README.split("## Quickstart")[1].split("\n## ")[0]
+    names = [shlex.split(line)[1] for line in commands(section)]
+    assert names == ["snapshot", "extract", "inspect", "replay", "report", "run"]
+
+
+def test_readme_uses_only_options_that_exist():
+    known = typer.main.get_command(app).commands
+    lines = commands(README)
+    assert any(line.startswith("n8n-retrace run ") for line in lines)
+    for line in lines:
+        _, name, *rest = shlex.split(line)
+        options = {opt for param in known[name].params for opt in param.opts}
+        required = {p.opts[0] for p in known[name].params if p.required and p.opts[0][0] == "-"}
+        used = {word for word in rest if word.startswith("--")}
+        assert required <= used <= options, line
+
+
+def test_every_placeholder_is_filled():
+    values = {
+        name: "x"
+        for name in ("N8N_URL", "WORKFLOW_ID", "EXECUTION_ID", "RUN_ID", "MODEL", "MODEL_URL")
+        + ("RECORDED_MODEL", "RECORDED_MODEL_URL")
+    }
+    for line in commands(README):
+        assert not re.search(r"\b[A-Z][A-Z0-9]*(_[A-Z0-9]+)+\b", fill(line, values)), line
+
+
+def test_a_longer_placeholder_is_not_cut():
+    assert fill("a MODEL MODEL_URL", {"MODEL": "m", "MODEL_URL": "u"}) == "a m u"
+
+
+def test_docs_follow_the_writing_rules():
+    for path in (ROOT / "README.md", *(ROOT / "docs").glob("*.md")):
+        text = path.read_text("utf-8")
+        assert "\u2014" not in text, path
+        assert not re.search("[\U0001f300-\U0001faff\u2600-\u27bf]", text), path
