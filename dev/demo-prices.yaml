@@ -1,0 +1,6 @@
+# https://platform.claude.com/docs/en/about-claude/pricing, read on 2026-12-29.
+# Haiku 5.5 costs more for prompts above 100,000 tokens. The demo has none.
+currency: USD
+models:
+  claude-sonnet-5-6: {input: 2, output: 10}
+  claude-haiku-5-5: {input: 0.10, output: 0.50}
