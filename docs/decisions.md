@@ -26,3 +26,19 @@
 - The API key also gets `workflow:read`. `provision.py` needs it to wait until n8n has activated the webhook.
 - Workflows are published with `POST /workflows/{id}/publish`. `/activate` is deprecated in 3.7.6.
 - The owner password in `dev/provision.py` belongs to the local test instance only. Both ports listen on 127.0.0.1.
+
+## Sources for rebuilding a request (Task 2)
+
+Paths are in `docs/execution-schema.md`.
+
+| Part | Source |
+|---|---|
+| System text | Flattened prompt of model call 0, between `System: ` and the `Human: ` boundary |
+| User text | Flattened prompt of model call 0, after the `Human: ` boundary |
+| Assistant tool call | Agent metadata: `actions` for the last tool round, `previousRequests` for earlier rounds |
+| Tool message | `observation` for earlier rounds, the tool node run for the last round |
+
+- `executionIndex` groups the tool calls into rounds.
+- The flattened prompt of a later model call repeats all earlier tool calls and results. It serves as a cross-check.
+- The boundary between system and user text is ambiguous if either text contains a line that starts with `Human: `. S6 covers this case, and Task 5 decides between a rule and a skip.
+- Fixture run ids contain a timestamp. A new capture therefore changes the ids in the fixtures.

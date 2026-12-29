@@ -1,0 +1,724 @@
+{
+  "id": "11",
+  "finished": true,
+  "mode": "webhook",
+  "retryOf": null,
+  "retrySuccessId": null,
+  "status": "success",
+  "createdAt": "2026-12-29T14:05:52.878Z",
+  "startedAt": "2026-12-29T14:05:52.887Z",
+  "stoppedAt": "2026-12-29T14:05:52.954Z",
+  "deletedAt": null,
+  "workflowId": "lGppKJ8NCyP0GTl1",
+  "waitTill": null,
+  "storedAt": "db",
+  "tracingContext": null,
+  "deduplicationKey": null,
+  "jsonSizeBytes": 10470,
+  "binaryDataSizeBytes": 0,
+  "workflowVersionId": "ea6e5857-612d-4aab-a384-9bbe2881543b",
+  "usedPrivateCredentials": false,
+  "data": {
+    "version": 1,
+    "startData": {
+      "triggerNodeType": "n8n-nodes-base.webhook"
+    },
+    "resultData": {
+      "runData": {
+        "Webhook": [
+          {
+            "startTime": 1798553152899,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 0,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "headers": {
+                        "host": "127.0.0.1:5678",
+                        "accept": "*/*",
+                        "accept-encoding": "gzip, deflate",
+                        "connection": "keep-alive",
+                        "user-agent": "python-httpx/0.29.0",
+                        "content-length": "87",
+                        "content-type": "application/json"
+                      },
+                      "params": {},
+                      "query": {},
+                      "body": {
+                        "message": "[S2:S2-2-1798553152] What is the status of order 1042?",
+                        "shop": "Test Shop"
+                      },
+                      "webhookUrl": "http://localhost:5678/webhook/agent-v3-basic",
+                      "executionMode": "production"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "OpenAI Chat Model": [
+          {
+            "startTime": 1798553152911,
+            "executionTime": 13,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "",
+                              "generationInfo": {
+                                "finish_reason": "tool_calls",
+                                "model_name": "fake-1"
+                              }
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsage": {
+                        "completionTokens": 15,
+                        "promptTokens": 31,
+                        "totalTokens": 46
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "System: You are the order assistant of Test Shop.\nUse the tools for order data. Answer in one sentence.\nHuman: [S2:S2-2-1798553152] What is the status of order 1042?"
+                      ],
+                      "estimatedTokens": 48,
+                      "options": {
+                        "openai_api_key": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_API_KEY"
+                          ]
+                        },
+                        "model": "fake-1",
+                        "max_retries": 2,
+                        "configuration": {
+                          "defaultHeaders": {
+                            "openai-platform": "org-qkmJQuJ2WnvoIKMr2UJwIJkZ"
+                          },
+                          "organization": "",
+                          "project": null,
+                          "adminAPIKey": null,
+                          "baseURL": "http://fakellm:8080/v1",
+                          "fetchOptions": {
+                            "dispatcher": {
+                              "_events": {},
+                              "_eventsCount": 0
+                            }
+                          }
+                        },
+                        "model_kwargs": {},
+                        "supports_strict_tool_calling": false,
+                        "organization": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_ORGANIZATION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": "fake-1",
+                "gen_ai.response.model": "fake-1",
+                "gen_ai.usage.input_tokens": 31,
+                "gen_ai.usage.output_tokens": 15
+              },
+              "subRun": [
+                {
+                  "node": "OpenAI Chat Model",
+                  "runIndex": 0
+                }
+              ]
+            }
+          },
+          {
+            "startTime": 1798553152941,
+            "executionTime": 10,
+            "executionIndex": 5,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "Order 1042 has shipped.",
+                              "generationInfo": {
+                                "finish_reason": "stop",
+                                "model_name": "fake-1"
+                              }
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsage": {
+                        "completionTokens": 7,
+                        "promptTokens": 51,
+                        "totalTokens": 58
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "System: You are the order assistant of Test Shop.\nUse the tools for order data. Answer in one sentence.\nHuman: [S2:S2-2-1798553152] What is the status of order 1042?\nAI: [{\"id\":\"call_S2-2-1798553152_0_0\",\"name\":\"Look_up_order\",\"args\":{\"path\":\"orders/1042\"},\"type\":\"tool_call\"}]\nTool: [{\"id\":\"1042\",\"status\":\"shipped\",\"total\":42.5}]"
+                      ],
+                      "estimatedTokens": 109,
+                      "options": {
+                        "openai_api_key": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_API_KEY"
+                          ]
+                        },
+                        "model": "fake-1",
+                        "max_retries": 2,
+                        "configuration": {
+                          "defaultHeaders": {
+                            "openai-platform": "org-qkmJQuJ2WnvoIKMr2UJwIJkZ"
+                          },
+                          "organization": "",
+                          "project": null,
+                          "adminAPIKey": null,
+                          "baseURL": "http://fakellm:8080/v1",
+                          "fetchOptions": {
+                            "dispatcher": {
+                              "_events": {},
+                              "_eventsCount": 0
+                            }
+                          }
+                        },
+                        "model_kwargs": {},
+                        "supports_strict_tool_calling": false,
+                        "organization": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_ORGANIZATION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": "fake-1",
+                "gen_ai.response.model": "fake-1",
+                "gen_ai.usage.input_tokens": 51,
+                "gen_ai.usage.output_tokens": 7
+              },
+              "subRun": [
+                {
+                  "node": "OpenAI Chat Model",
+                  "runIndex": 1
+                }
+              ]
+            }
+          }
+        ],
+        "Look up order": [
+          {
+            "inputOverride": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "path": "orders/1042"
+                    },
+                    "pairedItem": {
+                      "item": 0,
+                      "input": 0,
+                      "sourceOverwrite": {
+                        "previousNode": "Webhook",
+                        "previousNodeOutput": 0,
+                        "previousNodeRun": 0
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "executionIndex": 3,
+            "executionTime": 8,
+            "startTime": 1798553152925,
+            "hints": [],
+            "metadata": {
+              "preserveSourceOverwrite": true,
+              "preservedSourceOverwrite": {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "id": "1042",
+                      "status": "shipped",
+                      "total": 42.5
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "AI Agent": [
+          {
+            "startTime": 1798553152933,
+            "executionIndex": 4,
+            "source": [
+              {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 19,
+            "metadata": {
+              "nodeWasResumed": true,
+              "subNodeExecutionData": {
+                "actions": [
+                  {
+                    "action": {
+                      "actionType": "ExecutionNodeAction",
+                      "nodeName": "Look up order",
+                      "input": {
+                        "path": "orders/1042"
+                      },
+                      "type": "ai_tool",
+                      "id": "call_S2-2-1798553152_0_0",
+                      "metadata": {
+                        "itemIndex": 0,
+                        "toolName": "Look_up_order"
+                      }
+                    },
+                    "nodeName": "Look up order",
+                    "runIndex": 0
+                  }
+                ],
+                "metadata": {
+                  "previousRequests": [],
+                  "itemIndex": 0,
+                  "iterationCount": 1,
+                  "tracingTotals": {
+                    "toolCallsRequested": 1,
+                    "toolCallsCompleted": 0,
+                    "iterations": 1,
+                    "memoryLoads": 0,
+                    "memorySaves": 0
+                  }
+                }
+              },
+              "tracing": {
+                "llm.tokens.in": 51,
+                "llm.tokens.out": 7,
+                "llm.tokens.total": 58,
+                "llm.tokens.estimated": false,
+                "ai.agent.version": "v3",
+                "ai.agent.streaming.enabled": false,
+                "ai.agent.items.total": 1,
+                "ai.agent.items.failed": 0,
+                "ai.agent.tool_calls.requested": 1,
+                "ai.agent.tool_calls.completed": 1,
+                "ai.agent.iteration.count": 1,
+                "ai.agent.memory.loads": 0,
+                "ai.agent.memory.saves": 0,
+                "ai.agent.execution.succeeded": true
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "output": "Order 1042 has shipped."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Respond to Webhook": [
+          {
+            "startTime": 1798553152952,
+            "executionIndex": 6,
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 2,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "output": "Order 1042 has shipped."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Respond to Webhook",
+      "metadata": {
+        "response_ai_agent": "Order 1042 has shipped."
+      }
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "OpenAI Chat Model": [
+          {
+            "subRun": [
+              {
+                "node": "OpenAI Chat Model",
+                "runIndex": 0
+              }
+            ]
+          },
+          {
+            "subRun": [
+              {
+                "node": "OpenAI Chat Model",
+                "runIndex": 1
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1798553152876,
+        "source": "webhook",
+        "triggerNode": {
+          "name": "Webhook",
+          "type": "n8n-nodes-base.webhook"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "binaryDataAccess": [],
+    "resumeToken": "fce08e50bac6d80840721296a12e2bf4bf9cf4145cd8f4984614a059c48bfad0"
+  },
+  "customData": {},
+  "workflowData": {
+    "id": "lGppKJ8NCyP0GTl1",
+    "name": "retrace agent_v3_basic",
+    "nodes": [
+      {
+        "id": "webhook",
+        "name": "Webhook",
+        "webhookId": "7c1f0a52-3d0e-4c1b-9b57-0d5a3c1e3a01",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.3,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "multipleMethods": false,
+          "httpMethod": "POST",
+          "path": "agent-v3-basic",
+          "authentication": "none",
+          "responseMode": "responseNode",
+          "webhookNotice": "",
+          "options": {}
+        }
+      },
+      {
+        "id": "agent",
+        "name": "AI Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          260,
+          0
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.body.message }}",
+          "hasOutputParser": false,
+          "needsFallback": false,
+          "options": {
+            "systemMessage": "=You are the order assistant of {{ $json.body.shop }}.\nUse the tools for order data. Answer in one sentence.",
+            "enableStreaming": false
+          }
+        }
+      },
+      {
+        "id": "respond",
+        "name": "Respond to Webhook",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          600,
+          0
+        ],
+        "parameters": {
+          "enableResponseOutput": false,
+          "generalNotice": "",
+          "respondWith": "json",
+          "webhookNotice": "",
+          "responseBody": "={{ { output: $json.output, executionId: $execution.id } }}",
+          "options": {}
+        }
+      },
+      {
+        "id": "model",
+        "name": "OpenAI Chat Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          100,
+          260
+        ],
+        "parameters": {
+          "notice": "",
+          "model": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fake-1"
+          },
+          "responsesApiEnabled": false,
+          "options": {}
+        },
+        "credentials": {
+          "openAiApi": {
+            "id": "JExbFywf22RnO6Ut",
+            "name": "retrace fakellm"
+          }
+        }
+      },
+      {
+        "id": "calculator",
+        "name": "Calculator",
+        "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+        "typeVersion": 1,
+        "position": [
+          260,
+          260
+        ],
+        "parameters": {
+          "notice": ""
+        }
+      },
+      {
+        "id": "lookup",
+        "name": "Look up order",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          420,
+          260
+        ],
+        "parameters": {
+          "toolDescription": "Reads one record from the order system.",
+          "curlImport": "",
+          "method": "GET",
+          "url": "=http://fakellm:8080/stub/{{ $fromAI('path', 'Record path, for example orders/1042', 'string') }}",
+          "authentication": "none",
+          "provideSslCertificates": false,
+          "sendQuery": false,
+          "sendHeaders": false,
+          "sendBody": false,
+          "options": {},
+          "optimizeResponse": false,
+          "infoMessage": ""
+        },
+        "rewireOutputLogTo": "ai_tool"
+      },
+      {
+        "id": "label",
+        "name": "Order label",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          580,
+          260
+        ],
+        "parameters": {
+          "notice": "",
+          "noticeTemplateExample": "",
+          "description": "Builds the printed label of an order.",
+          "language": "javaScript",
+          "jsCode": "return `#${query.order_id} ${query.status.toUpperCase()}`;",
+          "specifyInputSchema": true,
+          "schemaType": "manual",
+          "inputSchema": "{\"type\": \"object\", \"properties\": {\"order_id\": {\"type\": \"string\", \"description\": \"Order number\"}, \"status\": {\"type\": \"string\"}}, \"required\": [\"order_id\", \"status\"]}"
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Calculator": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Look up order": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Order label": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "saveDataErrorExecution": "all",
+      "saveDataSuccessExecution": "all",
+      "executionOrder": "v1"
+    },
+    "nodeGroups": []
+  }
+}

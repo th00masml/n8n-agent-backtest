@@ -303,8 +303,8 @@ n8n-retrace/
 
 **Files:** `dev/capture.py`, `tests/fixtures/n8n-<tag>/v3-basic/`, `docs/execution-schema.md`
 
-- [ ] Write `capture.py`. It triggers each scenario three times and waits for the executions to finish. It downloads each one with `GET /executions/{id}?includeData=true` and copies its wire log beside it.
-- [ ] Write `docs/execution-schema.md`. For each item below, give the JSON path you observed and one example. If the data lacks an item, write "absent".
+- [x] Write `capture.py`. It triggers each scenario three times and waits for the executions to finish. It downloads each one with `GET /executions/{id}?includeData=true` and copies its wire log beside it.
+- [x] Write `docs/execution-schema.md`. For each item below, give the JSON path you observed and one example. If the data lacks an item, write "absent".
   1. Run data root.
   2. Model call input.
   3. Model call output text.
@@ -317,7 +317,7 @@ n8n-retrace/
   10. Round order, with parallel calls.
   11. Chat history.
   12. Tool description and schema in `workflowData`.
-- [ ] Answer in `docs/decisions.md`: which source rebuilds the system text, the user text, each assistant tool call and each tool message?
+- [x] Answer in `docs/decisions.md`: which source rebuilds the system text, the user text, each assistant tool call and each tool message?
 
 **Check:** 18 fixture directories exist. Each holds `execution.json` and one wire file or more. The schema document covers all 12 items.
 
