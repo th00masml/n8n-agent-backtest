@@ -77,7 +77,7 @@ def _message(message: dict) -> Message:
     fields = message["kwargs"]
     return Message(
         role=ROLES[_kind(message)][0],
-        content=fields["content"] or None,
+        content=fields["content"] or (None if fields.get("tool_calls") else ""),
         tool_calls=[
             ToolCall(id=call.get("id"), name=call["name"], arguments=call["args"])
             for call in fields.get("tool_calls") or []

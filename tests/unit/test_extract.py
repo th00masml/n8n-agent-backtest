@@ -400,6 +400,15 @@ def test_example_in_the_system_text_that_equals_the_history():
     assert reason(example_equal_to_the_history("={{ $json.p }}")) == "prompt_boundary_ambiguous"
 
 
+def test_empty_answer_in_the_history_stays_empty_text():
+    execution = fixture("S10-1", "v3-memory")
+    node(execution, "AI Agent")["typeVersion"] = 2.2
+    node(execution, "AI Agent")["parameters"]["options"]["systemMessage"] = "You help."
+    one_call(execution, "System: You help.\nHuman: q1\nAI: \nHuman: q2")
+    remember(execution, ("HumanMessage", "q1"), ("AIMessage", ""))
+    assert extract_trajectory(execution).steps[0].context[2].content == ""
+
+
 # Tools without a derivable schema
 
 
