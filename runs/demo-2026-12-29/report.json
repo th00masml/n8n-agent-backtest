@@ -1,0 +1,510 @@
+{
+  "schema_version": 1,
+  "run": {
+    "run_id": "20261229-213211",
+    "started_at": "2026-12-29T21:32:11Z",
+    "tool_version": "0.1.0rc1",
+    "git_commit": "2dd29765cb0b505ac5b7049b9de816410e761233",
+    "workflow": "eeYsCUBYPbE2JOHm",
+    "seed": null,
+    "recorded_models": [
+      "claude-sonnet-5-6"
+    ],
+    "candidate": {
+      "model": "claude-haiku-5-5",
+      "endpoint_host": "api.anthropic.com",
+      "repeats": 3,
+      "system_prompt": "recorded",
+      "temperature_rejected": true
+    },
+    "baseline": {
+      "model": "claude-sonnet-5-6",
+      "endpoint_host": "api.anthropic.com",
+      "repeats": 3,
+      "temperature_rejected": true
+    }
+  },
+  "args_compare": "strict",
+  "currency": "USD",
+  "extraction": {
+    "exact": 60,
+    "approx": 0,
+    "skipped": {}
+  },
+  "grades": {
+    "exact": {
+      "candidate": {
+        "executions": 60,
+        "steps": 152,
+        "answers": 456,
+        "missing": 0,
+        "repeated_steps": 152,
+        "unstable": 9,
+        "metrics": {
+          "step_agreement": {
+            "count": 439,
+            "total": 456,
+            "executions": 60,
+            "share": 0.9627192982456141,
+            "interval": [
+              0.9373601789709173,
+              0.9827984560242624
+            ]
+          },
+          "type_match": {
+            "count": 439,
+            "total": 456,
+            "executions": 60,
+            "share": 0.9627192982456141,
+            "interval": [
+              0.9373601789709173,
+              0.9827984560242624
+            ]
+          },
+          "tool_match": {
+            "count": 275,
+            "total": 276,
+            "executions": 55,
+            "share": 0.9963768115942029,
+            "interval": [
+              0.9888888888888889,
+              1.0
+            ]
+          },
+          "argument_match": {
+            "count": 275,
+            "total": 275,
+            "executions": 55,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          },
+          "trajectory_agreement": {
+            "count": 163,
+            "total": 180,
+            "executions": 60,
+            "share": 0.9055555555555556,
+            "interval": [
+              0.8444444444444444,
+              0.9555555555555556
+            ]
+          }
+        },
+        "first_divergence": {
+          "1": 17
+        },
+        "tools": [
+          {
+            "name": "escalate",
+            "called": {
+              "count": 45,
+              "total": 45,
+              "executions": 15,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 45,
+              "total": 45,
+              "executions": 15,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "extra": 0
+          },
+          {
+            "name": "lookup_customer",
+            "called": {
+              "count": 15,
+              "total": 15,
+              "executions": 5,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 15,
+              "total": 15,
+              "executions": 5,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          },
+          {
+            "name": "lookup_order",
+            "called": {
+              "count": 165,
+              "total": 165,
+              "executions": 55,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 165,
+              "total": 165,
+              "executions": 55,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "extra": 12
+          },
+          {
+            "name": "refund_order",
+            "called": {
+              "count": 50,
+              "total": 51,
+              "executions": 17,
+              "share": 0.9803921568627451,
+              "interval": [
+                0.9411764705882353,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 50,
+              "total": 51,
+              "executions": 17,
+              "share": 0.9803921568627451,
+              "interval": [
+                0.9411764705882353,
+                1.0
+              ]
+            },
+            "extra": 4
+          }
+        ],
+        "cost": {
+          "answers": 456,
+          "left_out": 0,
+          "estimated": 0,
+          "recorded_input": 617574,
+          "recorded_output": 40575,
+          "input": 618030,
+          "output": 53226,
+          "recorded_price": 1.640898,
+          "price": 0.088416,
+          "models_without_price": []
+        }
+      },
+      "baseline": {
+        "executions": 60,
+        "steps": 152,
+        "answers": 456,
+        "missing": 0,
+        "repeated_steps": 152,
+        "unstable": 1,
+        "metrics": {
+          "step_agreement": {
+            "count": 455,
+            "total": 456,
+            "executions": 60,
+            "share": 0.9978070175438597,
+            "interval": [
+              0.9932432432432432,
+              1.0
+            ]
+          },
+          "type_match": {
+            "count": 455,
+            "total": 456,
+            "executions": 60,
+            "share": 0.9978070175438597,
+            "interval": [
+              0.9932432432432432,
+              1.0
+            ]
+          },
+          "tool_match": {
+            "count": 276,
+            "total": 276,
+            "executions": 55,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          },
+          "argument_match": {
+            "count": 276,
+            "total": 276,
+            "executions": 55,
+            "share": 1.0,
+            "interval": [
+              1.0,
+              1.0
+            ]
+          },
+          "trajectory_agreement": {
+            "count": 179,
+            "total": 180,
+            "executions": 60,
+            "share": 0.9944444444444445,
+            "interval": [
+              0.9833333333333333,
+              1.0
+            ]
+          }
+        },
+        "first_divergence": {
+          "1": 1
+        },
+        "tools": [
+          {
+            "name": "escalate",
+            "called": {
+              "count": 45,
+              "total": 45,
+              "executions": 15,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 45,
+              "total": 45,
+              "executions": 15,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "extra": 0
+          },
+          {
+            "name": "lookup_customer",
+            "called": {
+              "count": 15,
+              "total": 15,
+              "executions": 5,
+              "share": 1.0,
+              "interval": null
+            },
+            "same_calls": {
+              "count": 15,
+              "total": 15,
+              "executions": 5,
+              "share": 1.0,
+              "interval": null
+            },
+            "extra": 0
+          },
+          {
+            "name": "lookup_order",
+            "called": {
+              "count": 165,
+              "total": 165,
+              "executions": 55,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 165,
+              "total": 165,
+              "executions": 55,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "extra": 0
+          },
+          {
+            "name": "refund_order",
+            "called": {
+              "count": 51,
+              "total": 51,
+              "executions": 17,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "same_calls": {
+              "count": 51,
+              "total": 51,
+              "executions": 17,
+              "share": 1.0,
+              "interval": [
+                1.0,
+                1.0
+              ]
+            },
+            "extra": 1
+          }
+        ],
+        "cost": {
+          "answers": 456,
+          "left_out": 0,
+          "estimated": 0,
+          "recorded_input": 617574,
+          "recorded_output": 40575,
+          "input": 617574,
+          "output": 39666,
+          "recorded_price": 1.640898,
+          "price": 1.631808,
+          "models_without_price": []
+        }
+      }
+    }
+  },
+  "changed_steps": [
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "105",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "107",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "119",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "120",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "120",
+      "step": 1,
+      "repeat": 1,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "120",
+      "step": 1,
+      "repeat": 2,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "121",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "122",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "122",
+      "step": 1,
+      "repeat": 1,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "122",
+      "step": 1,
+      "repeat": 2,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "139",
+      "step": 1,
+      "repeat": 1,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "140",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "141",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "141",
+      "step": 1,
+      "repeat": 1,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "142",
+      "step": 1,
+      "repeat": 0,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "142",
+      "step": 1,
+      "repeat": 1,
+      "reason": "type"
+    },
+    {
+      "grade": "exact",
+      "source": "127.0.0.1_5678/eeYsCUBYPbE2JOHm",
+      "execution_id": "160",
+      "step": 1,
+      "repeat": 1,
+      "reason": "type"
+    }
+  ]
+}

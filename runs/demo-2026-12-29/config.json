@@ -1,0 +1,34 @@
+{
+  "run_id": "20261229-213211",
+  "started_at": "2026-12-29T21:32:11Z",
+  "tool_version": "0.1.0rc1",
+  "git_commit": "2dd29765cb0b505ac5b7049b9de816410e761233",
+  "endpoint_host": "api.anthropic.com",
+  "baseline_endpoint_host": "api.anthropic.com",
+  "arguments": {
+    "workflow": "eeYsCUBYPbE2JOHm",
+    "model": "claude-haiku-5-5",
+    "base_url": "https://api.anthropic.com/v1",
+    "api_key_env": "RETRACE_DEMO_KEY",
+    "system_prompt": null,
+    "repeats": 3,
+    "seed": null,
+    "include_approx": false,
+    "baseline_model": "claude-sonnet-5-6",
+    "baseline_base_url": "https://api.anthropic.com/v1",
+    "baseline_repeats": 3,
+    "baseline_api_key_env": null,
+    "max_steps": 3000,
+    "concurrency": 4
+  },
+  "system_prompt": null,
+  "extraction": {
+    "exact": 60,
+    "approx": 0,
+    "skipped": {}
+  },
+  "without_temperature": [
+    "candidate",
+    "baseline"
+  ]
+}

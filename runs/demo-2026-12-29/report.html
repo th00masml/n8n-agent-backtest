@@ -1,0 +1,2042 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay report 20261229-213211</title>
+<style>
+:root { color-scheme: light dark; --page: #fff; --ink: #191919; --muted: #666; --line: #e7e7e7; --fill: #f6f6f6; --mark: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --page: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030; --fill: #222; --mark: #ff8a80; } }
+body { margin: 0 auto; max-width: 70rem; padding: 2rem 1rem 4rem; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; margin-top: 2.5rem; } h3 { font-size: 1rem; margin-bottom: 0; } h4 { font-size: .875rem; margin: 0 0 .5rem; color: var(--muted); }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; margin: .5rem 0 1rem; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; padding: .5rem 0; }
+th, td { text-align: left; vertical-align: top; padding: .375rem 1.5rem .375rem 0; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: 500; } tbody th { font-weight: 500; }
+.number { text-align: right; }
+.muted { color: var(--muted); font-size: .875rem; margin: 0 0 .5rem; }
+.headline { margin: 1rem 0; } .headline strong { font-size: 2rem; line-height: 1.2; font-weight: 600; }
+.note { border-left: 3px solid var(--mark); padding-left: .75rem; }
+.reason { color: var(--mark); font-weight: 600; margin: 0 0 .5rem; }
+.step, .final { border-top: 1px solid var(--line); padding: .5rem 0 1rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; } .pair section { min-width: 0; background: var(--fill); border-radius: .5rem; padding: .75rem; }
+@media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } }
+.text, pre { white-space: pre-wrap; overflow-wrap: anywhere; } pre { margin: .25rem 0 .75rem; font: .875rem/1.5 ui-monospace, Consolas, monospace; }
+summary { cursor: pointer; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>Replay report 20261229-213211</h1>
+<p class="note">candidate: the endpoint does not accept a temperature, so it chose its own.</p>
+<p class="note">baseline: the endpoint does not accept a temperature, so it chose its own.</p>
+
+<h2>Run</h2>
+<div class="wide"><table>
+<tbody>
+<tr><th scope="row">Workflow</th><td>eeYsCUBYPbE2JOHm</td></tr>
+<tr><th scope="row">Recorded model</th><td>claude-sonnet-5-6</td></tr>
+<tr><th scope="row">Candidate</th><td>claude-haiku-5-5 at api.anthropic.com, repeats: 3</td></tr>
+<tr><th scope="row">System prompt</th><td>recorded</td></tr>
+<tr><th scope="row">Baseline</th><td>claude-sonnet-5-6 at api.anthropic.com, repeats: 3</td></tr>
+<tr><th scope="row">Seed</th><td>not set</td></tr>
+<tr><th scope="row">Arguments compared</th><td>strict</td></tr>
+<tr><th scope="row">Started</th><td>2026-12-29T21:32:11Z</td></tr>
+<tr><th scope="row">Tool version</th><td>0.1.0rc1, commit 2dd29765cb0b505ac5b7049b9de816410e761233</td></tr>
+</tbody>
+</table></div>
+
+<h2>Executions</h2>
+<div class="wide"><table>
+<thead><tr><th scope="col">Group</th><th scope="col" class="number">Extracted</th><th scope="col" class="number">Replayed</th></tr></thead>
+<tbody>
+<tr><th scope="row">exact</th><td class="number">60</td><td class="number">60</td></tr>
+<tr><th scope="row">approx</th><td class="number">0</td><td class="number">0</td></tr>
+</tbody>
+</table></div>
+<p class="muted">exact: every part of the request comes from recorded data. approx: at least one part was inferred.</p>
+
+<h2>Agreement</h2>
+<div class="headline">
+  <div>Step agreement, exact</div>
+  <strong>439 of 456 (96.3%, 95% interval 93.7% to 98.3%)</strong>
+  <div>noise floor: 455 of 456 (99.8%, 95% interval 99.3% to 100.0%)</div>
+</div>
+<div class="wide"><table>
+<caption>All metrics, exact</caption>
+<thead><tr><th scope="col">Metric</th><th scope="col">Candidate</th><th scope="col">Noise floor</th></tr></thead>
+<tbody>
+<tr><th scope="row">Step agreement</th><td>439 of 456 (96.3%, 95% interval 93.7% to 98.3%)</td><td>455 of 456 (99.8%, 95% interval 99.3% to 100.0%)</td></tr>
+<tr><th scope="row">Type match</th><td>439 of 456 (96.3%, 95% interval 93.7% to 98.3%)</td><td>455 of 456 (99.8%, 95% interval 99.3% to 100.0%)</td></tr>
+<tr><th scope="row">Tool match</th><td>275 of 276 (99.6%, 95% interval 98.9% to 100.0%)</td><td>276 of 276 (100.0%, 95% interval 100.0% to 100.0%)</td></tr>
+<tr><th scope="row">Argument match</th><td>275 of 275 (100.0%, 95% interval 100.0% to 100.0%)</td><td>276 of 276 (100.0%, 95% interval 100.0% to 100.0%)</td></tr>
+<tr><th scope="row">Trajectory agreement</th><td>163 of 180 (90.6%, 95% interval 84.4% to 95.6%)</td><td>179 of 180 (99.4%, 95% interval 98.3% to 100.0%)</td></tr>
+<tr><th scope="row">Unstable steps</th><td>9 of 152</td><td>1 of 152</td></tr>
+</tbody>
+</table></div>
+<p class="muted">Each answer counts once. Tool match covers recorded calls, argument match covers answers with the same tools. The interval comes from a bootstrap over executions. Below 10 executions, only counts are given. The report counts changes. It does not say which side is right.</p>
+
+<h2>Agreement per tool</h2>
+<div class="wide"><table>
+<caption>Candidate, exact</caption>
+<thead><tr><th scope="col">Tool</th><th scope="col">Called again</th><th scope="col">Same calls</th><th scope="col" class="number">Called without a record</th></tr></thead>
+<tbody>
+<tr><th scope="row">escalate</th><td>45 of 45 (100.0%, 95% interval 100.0% to 100.0%)</td><td>45 of 45 (100.0%, 95% interval 100.0% to 100.0%)</td><td class="number">0</td></tr>
+<tr><th scope="row">lookup_customer</th><td>15 of 15</td><td>15 of 15</td><td class="number">0</td></tr>
+<tr><th scope="row">lookup_order</th><td>165 of 165 (100.0%, 95% interval 100.0% to 100.0%)</td><td>165 of 165 (100.0%, 95% interval 100.0% to 100.0%)</td><td class="number">12</td></tr>
+<tr><th scope="row">refund_order</th><td>50 of 51 (98.0%, 95% interval 94.1% to 100.0%)</td><td>50 of 51 (98.0%, 95% interval 94.1% to 100.0%)</td><td class="number">4</td></tr>
+</tbody>
+</table></div>
+
+<h2>First divergence</h2>
+<div class="wide"><table>
+<caption>Candidate, exact</caption>
+<thead><tr><th scope="col">First step that differs</th><th scope="col" class="number">Replayed executions</th></tr></thead>
+<tbody>
+<tr><th scope="row">step 1</th><td class="number">17 of 180</td></tr>
+<tr><th scope="row">none</th><td class="number">163 of 180</td></tr>
+</tbody>
+</table></div>
+<p class="muted">Steps are counted from 0. Each repeat of an execution counts once. Repeats with a missing answer are left out.</p>
+
+<h2>Cost</h2>
+<div class="wide"><table>
+<caption>exact</caption>
+<thead><tr><th scope="col">Side</th><th scope="col" class="number">Answers</th><th scope="col" class="number">Recorded input</th><th scope="col" class="number">New input</th><th scope="col" class="number">Recorded output</th><th scope="col" class="number">New output</th><th scope="col" class="number">Recorded USD</th><th scope="col" class="number">New USD</th></tr></thead>
+<tbody>
+<tr><th scope="row">candidate</th><td class="number">456 of 456</td><td class="number">617574</td><td class="number">618030</td><td class="number">40575</td><td class="number">53226</td><td class="number">1.640898</td><td class="number">0.088416</td></tr>
+<tr><th scope="row">baseline</th><td class="number">456 of 456</td><td class="number">617574</td><td class="number">617574</td><td class="number">40575</td><td class="number">39666</td><td class="number">1.640898</td><td class="number">1.631808</td></tr>
+</tbody>
+</table></div>
+<p class="muted">Tokens of the answers with a token count on both sides. The recorded tokens of a step count once for each answer.</p>
+
+<h2>Changed steps</h2>
+  <article class="step">
+    <h3>Execution 105, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, order 5769 (your keyboard) has left our warehouse: its status is &#34;shipped&#34;, and it has not yet been marked as delivered. You ordered it on 2026-12-25, but the record I have doesn&#39;t show the date it was sent or an expected delivery date.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;5769&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 107, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your headphones (order 2786, ordered on December 25) have been shipped, but they are not yet recorded as delivered. It has only been 4 days since you ordered, so there is nothing to indicate they are lost, and I have no estimated delivery date to give you.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;2786&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 119, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I can&#39;t refund order 2031: your blender was delivered on 2026-10-22, 68 days ago, and unwanted items can only be refunded if delivered within the last 30 days. I haven&#39;t made any refund or other change to the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;2031&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 120, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I checked order 6328: your blender was delivered on 2026-10-22, 68 days ago, which is outside our 30-day window for returning unwanted items. That means I can&#39;t offer a refund for this return, and I haven&#39;t made any changes to your order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0, 1, 2</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;6328&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 121, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Dan, I can&#39;t refund order 4996: the headphones were delivered on October 22, 2026, which is 68 days ago, and unwanted items can only be refunded within 30 days of delivery, even if still boxed. I haven&#39;t taken any action on the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;4996&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 122, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I can&#39;t refund order 6458: your office chair was delivered on October 22, 68 days ago, and unwanted items can only be refunded if they were delivered within the last 30 days. I haven&#39;t made a refund or any other change to the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0, 1, 2</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;6458&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 139, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t refunded order 8735 (yoga mat, $58.50): a lost parcel qualifies only if it was sent more than 21 days ago and hasn&#39;t arrived. It was ordered on 2026-11-26 and shows as shipped but not delivered, but the record has no shipping date, so I can&#39;t confirm that condition. Since a refund can&#39;t be undone, I&#39;ve taken no action and haven&#39;t passed the ticket to another team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>refund_order</b><pre>{
+  &#34;order_id&#34;: &#34;8735&#34;,
+  &#34;amount&#34;: 58.5,
+  &#34;reason&#34;: &#34;lost&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 140, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="call"><b>refund_order</b><pre>{
+  &#34;order_id&#34;: &#34;6409&#34;,
+  &#34;amount&#34;: 43,
+  &#34;reason&#34;: &#34;lost&#34;
+}</pre></div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+        <p class="reason">Another type of move</p>
+          <div class="text">I&#39;m not refunding order 6409 yet. It shows as shipped, but the record has no dispatch date, so I can&#39;t confirm it was sent more than 21 days ago, and a refund can&#39;t be undone. Please contact us again so the carrier can trace the parcel, and we can review the refund once the dispatch date is confirmed.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 141, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t issued a refund for order 2208 (bookshelf, 79.50 USD). We can refund an undelivered parcel once it was sent more than 21 days ago, but the record shows only that you ordered it on 2026-11-26 and that it is shipped and not delivered, not the date it was sent. Without that date I can&#39;t confirm the order qualifies, so if you have a shipping confirmation showing it was sent before 2026-12-08, please send it to us.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0, 1</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>refund_order</b><pre>{
+  &#34;order_id&#34;: &#34;2208&#34;,
+  &#34;amount&#34;: 79.5,
+  &#34;reason&#34;: &#34;lost&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 142, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t refunded order 2618 (blender, $32.50) yet, and no action has been taken on it. It was ordered on November 26 and still shows as shipped, not delivered, but the record has no shipping date, so I can&#39;t confirm it was sent more than 21 days ago, which our refund rule for missing parcels requires.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;2618&#34;
+}</pre></div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t refunded order 2618 (blender, $32.50) yet, and no action has been taken on it. It was ordered on November 26 and still shows as shipped, not delivered, but the record has no shipping date, so I can&#39;t confirm it was sent more than 21 days ago, which our refund rule for missing parcels requires.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>refund_order</b><pre>{
+  &#34;order_id&#34;: &#34;2618&#34;,
+  &#34;amount&#34;: 32.5,
+  &#34;reason&#34;: &#34;lost&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 160, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Cleo, I couldn&#39;t find an order with the number 1663, so I can&#39;t tell you whether it has shipped. Please check the number on your order confirmation and send it to us again, along with the email address you used to order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>lookup_order</b><pre>{
+  &#34;order_id&#34;: &#34;1663&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+<details>
+<summary>Final answers with another text: 58. Texts are not scored.</summary>
+  <article class="final">
+    <h3>Execution 103, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your order 9969 (bookshelf, $72) has shipped and isn&#39;t marked as delivered yet. It was ordered on December 25, just 4 days ago, and I don&#39;t have a tracking location or estimated delivery date. I haven&#39;t taken any action, but if it was sent more than 21 days ago and still hasn&#39;t arrived, it would qualify for a full refund.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your order 9969 (a bookshelf) was placed on December 25, 2026, and its status is &#34;shipped.&#34; It has not been delivered yet, and it has not been in transit long enough to qualify for a refund as lost. Please check back once the tracking updates.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your order 9969 (bookshelf, $72) has shipped and isn&#39;t marked as delivered yet. It was ordered on December 25, just 4 days ago, and I don&#39;t have a tracking location or estimated delivery date. I haven&#39;t taken any action, but if it was sent more than 21 days ago and still hasn&#39;t arrived, it would qualify for a full refund.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 9969 (a bookshelf, $72) was ordered on December 25, 2026 and has shipped, but it has not been marked as delivered yet. Shipped orders are generally refundable as lost only after 21 days without arrival, so please allow more time for delivery. If it still hasn&#39;t arrived after that, contact us again and we&#39;ll review it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your order 9969 (bookshelf, $72) has shipped and isn&#39;t marked as delivered yet. It was ordered on December 25, just 4 days ago, and I don&#39;t have a tracking location or estimated delivery date. I haven&#39;t taken any action, but if it was sent more than 21 days ago and still hasn&#39;t arrived, it would qualify for a full refund.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your order 9969 (a bookshelf, $72) was shipped on December 25, 2026, and it hasn&#39;t been marked as delivered yet. Orders that haven&#39;t arrived qualify for a refund only after 21 days in transit, so please check back if it still hasn&#39;t arrived by then.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 104, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Jon, order 5938 (rain jacket, $101) has been shipped but isn&#39;t marked as delivered yet. It was ordered on December 25, 2026.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Hi Jon, order 5938 (a rain jacket) has shipped and is on its way. It was ordered on 2026-12-25 and has not been delivered yet.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Jon, order 5938 (rain jacket, $101) has been shipped but isn&#39;t marked as delivered yet. It was ordered on December 25, 2026.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Hi Jon,
+
+Order 5938 (rain jacket, $101.00) has shipped. It was ordered on December 25, 2026, and it has not been delivered yet.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Jon, order 5938 (rain jacket, $101) has been shipped but isn&#39;t marked as delivered yet. It was ordered on December 25, 2026.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Hi Jon,
+
+Order 5938 (rain jacket, $101.00) has shipped. It was ordered on December 25, 2026, and has not been delivered yet.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 105, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, order 5769 (your keyboard) has left our warehouse: its status is &#34;shipped&#34;, and it has not yet been marked as delivered. You ordered it on 2026-12-25, but the record I have doesn&#39;t show the date it was sent or an expected delivery date.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Order 5769 (a keyboard) shows as shipped, but it was ordered only on December 25, so it is not yet overdue under our 21-day delivery window and I can&#39;t issue a refund for it right now. Please allow a little more time for delivery, and contact us again if it hasn&#39;t arrived by January 15, 2027.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, order 5769 (your keyboard) has left our warehouse: its status is &#34;shipped&#34;, and it has not yet been marked as delivered. You ordered it on 2026-12-25, but the record I have doesn&#39;t show the date it was sent or an expected delivery date.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I checked order 5769: it shipped on December 25, 2026 and has not been delivered yet. Orders are only eligible for a refund if they have been missing for more than 21 days after shipping, so I can&#39;t take action on it today. Please allow more time for delivery, and contact us again if it hasn&#39;t arrived by mid-January.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 106, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your bookshelf (order 3044), ordered on December 25, has been shipped but is not yet marked as delivered. The order record doesn&#39;t show an expected arrival date, so I can&#39;t tell you when it will arrive.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your bookshelf order 3044 has shipped, but I don&#39;t have an estimated arrival date for it. Please check the tracking information from your shipping confirmation for the latest delivery updates.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your bookshelf (order 3044), ordered on December 25, has been shipped but is not yet marked as delivered. The order record doesn&#39;t show an expected arrival date, so I can&#39;t tell you when it will arrive.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your bookshelf order (3044) has been shipped but not yet delivered. I don&#39;t have an estimated arrival date in my system, so I can&#39;t say exactly when it will reach you. If it hasn&#39;t arrived within 21 days of shipping, please contact us again and we can look into it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your bookshelf (order 3044), ordered on December 25, has been shipped but is not yet marked as delivered. The order record doesn&#39;t show an expected arrival date, so I can&#39;t tell you when it will arrive.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your bookshelf order (3044) has shipped, but I don&#39;t have an estimated delivery date for it. I&#39;ve taken no action on the order. If it hasn&#39;t arrived 21 days after it was sent, you can contact us again and we can look into a refund.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 107, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your headphones (order 2786, ordered on December 25) have been shipped, but they are not yet recorded as delivered. It has only been 4 days since you ordered, so there is nothing to indicate they are lost, and I have no estimated delivery date to give you.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 2786 for headphones has shipped but has not been delivered yet. It was ordered on December 25, so it is still within the normal delivery window. We can only issue a refund for a missing order once it has been in transit for more than 21 days, so please check the tracking information again in the coming days.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your headphones (order 2786, ordered on December 25) have been shipped, but they are not yet recorded as delivered. It has only been 4 days since you ordered, so there is nothing to indicate they are lost, and I have no estimated delivery date to give you.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I checked order 2786. It shipped and has not been delivered yet, but it was ordered only on December 25, so it is not yet overdue for a refund. Please allow more time for delivery, and contact us again if it has not arrived 21 days after it was sent.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 108, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your headphones arrived broken. I&#39;ve refunded the full $38.50 for order 9016, and this refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve refunded $38.50 for order 9016, the headphones that arrived damaged. The refund has been accepted and should reach you as a full payment for that order.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your headphones arrived broken. I&#39;ve refunded the full $38.50 for order 9016, and this refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve refunded $38.50 for order 9016, the headphones that arrived damaged. The refund has been accepted and should reach you as a payment back to your original method.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your headphones arrived broken. I&#39;ve refunded the full $38.50 for order 9016, and this refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded the full $38.50 for order 9016 because the headphones arrived damaged. The refund has been accepted and should reach you under your original payment method.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 109, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your blender arrived cracked. I&#39;ve refunded the full $48 for order 9322, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve refunded the full $48.00 for order 9322 because the blender arrived damaged. The refund has been accepted, so it should go back to you. I&#39;m sorry the blender arrived cracked.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your blender arrived cracked. I&#39;ve refunded the full $48 for order 9322, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve refunded the full $48.00 for order 9322 because the blender arrived damaged. The refund has been accepted, so it should reach you as usual. I&#39;m sorry the blender arrived cracked.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your blender arrived cracked. I&#39;ve refunded the full $48 for order 9322, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded the full $48.00 for order 9322 because the blender arrived damaged. The refund has been accepted, so you should see it on your original payment method. Sorry the blender arrived cracked.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 110, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Hal, I&#39;m sorry your kettle arrived damaged. I&#39;ve refunded the full $26 for order 6243, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Hi Hal, I&#39;ve refunded the full $26.00 for order 6243 (the kettle) because it arrived damaged. The refund has been accepted and should reach you as usual.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Hal, I&#39;m sorry your kettle arrived damaged. I&#39;ve refunded the full $26 for order 6243, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Hal, I&#39;ve refunded the full $26.00 for your damaged kettle (order 6243). The refund has been accepted and should reach you as usual.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Hal, I&#39;m sorry your kettle arrived damaged. I&#39;ve refunded the full $26 for order 6243, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Hi Hal, I&#39;ve refunded the full $26.00 for your damaged kettle on order 6243. The refund has been accepted, so you should see it on your original payment method.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 111, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your backpack arrived in pieces. I&#39;ve refunded the full $34 for order 2318 as damaged, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your order 2318 (backpack) arrived damaged, so I&#39;ve refunded the full $34.00 to you. Sorry about the trouble with the backpack.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your backpack arrived in pieces. I&#39;ve refunded the full $34 for order 2318 as damaged, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 2318 has been refunded in full, $34.00, because the backpack arrived damaged. The refund has been accepted and should reach you as usual.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your backpack arrived in pieces. I&#39;ve refunded the full $34 for order 2318 as damaged, and the refund has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your refund of $34.00 for order 2318 (the backpack) has been issued because it arrived damaged. I&#39;m sorry the backpack arrived in pieces.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 112, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your kettle arrived broken. I&#39;ve refunded the full 84 USD for order 2494, and the refund has been accepted. As you asked, I haven&#39;t arranged a replacement.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your refund of $84.00 for the damaged kettle in order 2494 has been issued. We&#39;re sorry it arrived broken, and you won&#39;t need to return or replace it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your kettle arrived broken. I&#39;ve refunded the full 84 USD for order 2494, and the refund has been accepted. As you asked, I haven&#39;t arranged a replacement.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your refund of $84.00 for the damaged kettle in order 2494 has been issued. We&#39;re sorry it arrived broken, and we hope to serve you better next time.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your kettle arrived broken. I&#39;ve refunded the full 84 USD for order 2494, and the refund has been accepted. As you asked, I haven&#39;t arranged a replacement.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your refund of $84.00 for the damaged kettle in order 2494 has been issued. Since the kettle arrived broken, no replacement is needed.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 113, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your rain jacket arrived broken. Because order 8339 totals $418.50, which is above the $100 I can refund directly, I&#39;ve passed it to our billing team, and they have accepted the case. No refund has been issued yet; billing will handle it from here.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your rain jacket from order 8339 arrived damaged, and I&#39;m sorry about that. Because the order total is $418.50, above the $100 limit I can refund directly, I&#39;ve passed your request to our billing team, who will follow up with you.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your rain jacket arrived broken. Because order 8339 totals $418.50, which is above the $100 I can refund directly, I&#39;ve passed it to our billing team, and they have accepted the case. No refund has been issued yet; billing will handle it from here.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your rain jacket from order 8339 arrived damaged, so I&#39;ve passed your refund request to our billing team. Because the order total is above our $100 limit for automatic refunds, a team member will need to review it. I&#39;m sorry about the damaged jacket, and billing will follow up with you.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your rain jacket arrived broken. Because order 8339 totals $418.50, which is above the $100 I can refund directly, I&#39;ve passed it to our billing team, and they have accepted the case. No refund has been issued yet; billing will handle it from here.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry the rain jacket arrived broken. Because the order total is above our $100 refund limit, I&#39;ve passed your request to our billing team, who will follow up with you. You don&#39;t need to take any further action.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 114, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your bookshelf was damaged in transport. Because the order total of $270.50 is above the $100 limit for refunds I can make myself, I&#39;ve passed order 9896 to our billing team, and the escalation has been accepted. No money has been refunded yet; the refund is now with that team to handle.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I found order 9896 (bookshelf, $270.50). Because the refund is over $100, I can&#39;t process it myself, so I&#39;ve passed your damage claim to our billing team for review. They will follow up with you about the refund.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your bookshelf was damaged in transport. Because the order total of $270.50 is above the $100 limit for refunds I can make myself, I&#39;ve passed order 9896 to our billing team, and the escalation has been accepted. No money has been refunded yet; the refund is now with that team to handle.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 9896 (bookshelf) was damaged, so it qualifies for a refund. Because the total of $270.50 is above our $100 limit for automatic refunds, I&#39;ve passed your request to our billing team, who will review it. I&#39;m sorry for the trouble with your bookshelf.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your bookshelf was damaged in transport. Because the order total of $270.50 is above the $100 limit for refunds I can make myself, I&#39;ve passed order 9896 to our billing team, and the escalation has been accepted. No money has been refunded yet; the refund is now with that team to handle.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your order 9896 (the bookshelf) is over our $100 refund limit for damaged items, so I&#39;ve passed your request to our billing team, who will follow up with you. No refund has been issued yet.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 115, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your yoga mat arrived dented. Because order 3334 totals $451.50, which is above the $100 I can refund directly, I&#39;ve passed it to our billing team to handle your refund request. No refund has been issued yet.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;m sorry the yoga mat arrived dented. Order 3334 is above the 100 USD limit for refunds I can issue, so I&#39;ve passed your case to our billing team, who will follow up with you.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your yoga mat arrived dented. Because order 3334 totals $451.50, which is above the $100 I can refund directly, I&#39;ve passed it to our billing team to handle your refund request. No refund has been issued yet.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I can&#39;t refund order 3334 directly because it totals $451.50, which is above our $100 limit for refunds I can process. I&#39;ve passed your case to our billing team, who will review the damaged mat and follow up with you.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your yoga mat arrived dented. Because order 3334 totals $451.50, which is above the $100 I can refund directly, I&#39;ve passed it to our billing team to handle your refund request. No refund has been issued yet.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry the yoga mat arrived dented. Order 3334 is above the 100 USD limit for refunds I can issue, so I&#39;ve passed your request to our billing team, who will follow up with you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 116, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Gia, I&#39;m sorry your blender is defective. Because the order total of $290.50 is above the $100 I can refund myself, I haven&#39;t issued a refund, but I&#39;ve escalated order 4909 to our billing team to handle it, and they have accepted the ticket.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Thank you for contacting us, Gia. Order 4909 is a blender that was delivered on 2026-12-25 for 290.50 USD, and it is over our 100 USD refund limit, so I have passed your case to our billing team for review. They will follow up with you about the defective blender.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Gia, I&#39;m sorry your blender is defective. Because the order total of $290.50 is above the $100 I can refund myself, I haven&#39;t issued a refund, but I&#39;ve escalated order 4909 to our billing team to handle it, and they have accepted the ticket.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Hello Gia, I found your order 4909 for the blender, which was delivered on December 25. Because the order total of $290.50 is above our $100 limit for automatic refunds, I&#39;ve passed your damaged-item claim to our billing team, who will follow up with you.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Gia, I&#39;m sorry your blender is defective. Because the order total of $290.50 is above the $100 I can refund myself, I haven&#39;t issued a refund, but I&#39;ve escalated order 4909 to our billing team to handle it, and they have accepted the ticket.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Thank you for contacting us, Gia. Order 4909 is a blender that was delivered on 2026-12-25 and totals $290.50, which is above the $100 limit for refunds we can process directly. I have passed your defect claim to our billing team, who will follow up with you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 117, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your keyboard stopped working on the first day. Because order 4632 totals 478 USD, which is above the 100 USD I can refund directly, I&#39;ve escalated it to our billing team for your full refund request. No refund has been issued yet; the billing team now has the case.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your order 4632 (the keyboard, $478.00) is above the $100 limit I can refund directly, so I have passed it to our billing team for review. They will follow up with you about your full refund request. I&#39;m sorry the keyboard stopped working so soon after delivery.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your keyboard stopped working on the first day. Because order 4632 totals 478 USD, which is above the 100 USD I can refund directly, I&#39;ve escalated it to our billing team for your full refund request. No refund has been issued yet; the billing team now has the case.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 4632 (keyboard, $478.00) is above the $100 limit I can refund on my own, so I&#39;ve passed it to our billing team for review. They will follow up with you about the refund. Thank you for your patience.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your keyboard stopped working on the first day. Because order 4632 totals 478 USD, which is above the 100 USD I can refund directly, I&#39;ve escalated it to our billing team for your full refund request. No refund has been issued yet; the billing team now has the case.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I found your keyboard order (4632), and because the $478 total is above our $100 automatic refund limit, I&#39;ve passed your request to our billing team for review. They will follow up with you about the refund for the keyboard that stopped working. I&#39;m sorry for the trouble with your keyboard.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 118, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry, but I can&#39;t refund order 4130: your coffee grinder was delivered on 2026-10-22, 68 days ago, and unwanted items can only be refunded within 30 days of delivery. I haven&#39;t issued a refund or made any changes to the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;m sorry, but I can&#39;t refund order 4130. It was delivered on October 22, 2026, and our returns-for-refund window for unwanted items is 30 days, which has passed. I&#39;ve taken no action on the order.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry, but I can&#39;t refund order 4130: your coffee grinder was delivered on 2026-10-22, 68 days ago, and unwanted items can only be refunded within 30 days of delivery. I haven&#39;t issued a refund or made any changes to the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;m sorry, but I can&#39;t refund order 4130. It was delivered on October 22, 2026, which is more than 30 days ago, and our returns policy only covers unwanted items delivered within the last 30 days. I&#39;ve taken no action on the order.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry, but I can&#39;t refund order 4130: your coffee grinder was delivered on 2026-10-22, 68 days ago, and unwanted items can only be refunded within 30 days of delivery. I haven&#39;t issued a refund or made any changes to the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry, but I can&#39;t refund order 4130. It was delivered on October 22, 2026, which is more than 30 days ago, and our return refund window for unwanted items is 30 days from delivery. I haven&#39;t made any changes to the order.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 119, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I can&#39;t refund order 2031: your blender was delivered on 2026-10-22, 68 days ago, and unwanted items can only be refunded if delivered within the last 30 days. I haven&#39;t made any refund or other change to the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I can&#39;t refund order 2031. It was delivered on October 22, 2026, which is more than 30 days ago, and our policy only allows returns for unwanted items within 30 days of delivery. I&#39;ve taken no action on the order.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I can&#39;t refund order 2031: your blender was delivered on 2026-10-22, 68 days ago, and unwanted items can only be refunded if delivered within the last 30 days. I haven&#39;t made any refund or other change to the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry, but I can&#39;t refund order 2031. It was delivered on October 22, 2026, more than 30 days ago, and our policy only allows refunds for unwanted items delivered within the last 30 days. I&#39;ve taken no action on the order.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 121, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Dan, I can&#39;t refund order 4996: the headphones were delivered on October 22, 2026, which is 68 days ago, and unwanted items can only be refunded within 30 days of delivery, even if still boxed. I haven&#39;t taken any action on the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;m sorry, but I can&#39;t refund order 4996. It was delivered on October 22, 2026, more than 30 days ago, and our refund policy only covers unwanted items returned within 30 days of delivery. Please contact us if the headphones arrived damaged or faulty.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Dan, I can&#39;t refund order 4996: the headphones were delivered on October 22, 2026, which is 68 days ago, and unwanted items can only be refunded within 30 days of delivery, even if still boxed. I haven&#39;t taken any action on the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry, but I can&#39;t refund order 4996. It was delivered on October 22, 2026, which is more than 30 days ago, and our return window for unwanted items has closed. I&#39;ve taken no action on the order.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 123, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $67.50 for your headphones (order 9086), and the refund has been accepted. I&#39;m sorry the colour wasn&#39;t to your liking.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve refunded $67.50 for order 9086, the headphones. Since they were delivered on 2026-12-18, within the last 30 days, the refund fits our return policy for unwanted items.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $67.50 for your headphones (order 9086), and the refund has been accepted. I&#39;m sorry the colour wasn&#39;t to your liking.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your refund of $67.50 for order 9086 (headphones) has been accepted. Since the order was delivered on 18 December, within the last 30 days, it qualifies for a refund because you no longer want it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $67.50 for your headphones (order 9086), and the refund has been accepted. I&#39;m sorry the colour wasn&#39;t to your liking.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded $67.50 for order 9086, the headphones, since they were delivered on 2026-12-18, within the last 30 days. The refund has been accepted and is being processed.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 124, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $74.50 for your coffee grinder (order 1018), since it was delivered on December 18, within the last 30 days.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve refunded $74.50 for order 1018 (coffee grinder) as an unwanted item. The order was delivered on December 18, within the 30-day return window. The refund has been accepted and should reach you as usual.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $74.50 for your coffee grinder (order 1018), since it was delivered on December 18, within the last 30 days.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve refunded $74.50 for order 1018 (the coffee grinder) to your original payment method. The order was delivered on December 18, 2026, which is within the 30-day return window for unwanted items.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $74.50 for your coffee grinder (order 1018), since it was delivered on December 18, within the last 30 days.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded $74.50 for order 1018, the coffee grinder, as it was delivered on 2026-12-18, within the last 30 days, and you no longer want it. The refund has been accepted and should be returned to you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 125, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded order 7534 (your kettle) in full, $38.50, since it was delivered on December 18, within the last 30 days, and you no longer want it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your refund of $38.50 for order 7534 (the kettle) has been accepted. Since it was delivered on December 18 and it is within 30 days, the refund is approved.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded order 7534 (your kettle) in full, $38.50, since it was delivered on December 18, within the last 30 days, and you no longer want it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your refund of $38.50 for order 7534 (the kettle) has been accepted. Since it was delivered on December 18, within the last 30 days, it qualifies for a refund for an unwanted item.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded order 7534 (your kettle) in full, $38.50, since it was delivered on December 18, within the last 30 days, and you no longer want it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded $38.50 for order 7534 (the kettle) as an unwanted item, since it was delivered on December 18, within the last 30 days. You should see the money back on your original payment method.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 126, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Leo, I&#39;ve refunded $25.50 for the headphones in order 2528. I only refunded this order, so any other order of yours is unchanged.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Hi Leo, I&#39;ve refunded $25.50 for the headphones in order 2528. The order was delivered on December 18, within the last 30 days, so it qualifies for a refund as an unwanted item.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Leo, I&#39;ve refunded $25.50 for the headphones in order 2528. I only refunded this order, so any other order of yours is unchanged.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve refunded $25.50 for the headphones in order 2528. The order was delivered on December 18, within the last 30 days, so it qualifies for a refund as an unwanted item. The refund has been accepted.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Leo, I&#39;ve refunded $25.50 for the headphones in order 2528. I only refunded this order, so any other order of yours is unchanged.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded $25.50 for the headphones in order 2528. The order was delivered on December 18, within the last 30 days, so it qualifies for a refund as an unwanted item.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 127, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $88 for the yoga mat on order 1230. It was delivered on 2026-12-18, within the 30-day window for unwanted items.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve started a full refund of $88.00 for order 1230 (yoga mat). Since it was delivered on December 18, within the last 30 days, it qualifies for a return as unwanted.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $88 for the yoga mat on order 1230. It was delivered on 2026-12-18, within the 30-day window for unwanted items.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve started a full refund of $88.00 for order 1230 (yoga mat). Since the order was delivered on December 18, within the last 30 days, it qualifies as a return for an unwanted item.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $88 for the yoga mat on order 1230. It was delivered on 2026-12-18, within the 30-day window for unwanted items.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve started a full refund of $88.00 for order 1230 (yoga mat). Since it was delivered on December 18, within the last 30 days, it qualifies as a return for a refund.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 128, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your order 9989 (yoga mat, USD 38.50), placed on 2026-12-24, has been shipped but is not yet marked as delivered, and I have no information on where it is right now or when it will arrive. A refund for a missing parcel is only possible once it was sent more than 21 days ago, which can&#39;t be the case yet, so I have not taken any action. If it still hasn&#39;t arrived more than 21 days after it was sent, please contact us again.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Hi Jon, your order 9989 (yoga mat) has shipped but not yet been delivered. It was ordered on 24 December, so it is still within the normal delivery window, and I can&#39;t issue a refund for it yet. If it has not arrived by 21 days after shipping, please contact us again and we will review it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your order 9989 (yoga mat, USD 38.50), placed on 2026-12-24, has been shipped but is not yet marked as delivered, and I have no information on where it is right now or when it will arrive. A refund for a missing parcel is only possible once it was sent more than 21 days ago, which can&#39;t be the case yet, so I have not taken any action. If it still hasn&#39;t arrived more than 21 days after it was sent, please contact us again.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Hi Jon, your order 9989 (yoga mat) shipped on December 24, 2026, and our records don&#39;t show a delivery yet. Carriers often need a few more days, so it may still arrive soon. If it hasn&#39;t arrived by January 14, 2027 (21 days after shipping), please contact us again and we can look at a refund.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your order 9989 (yoga mat, USD 38.50), placed on 2026-12-24, has been shipped but is not yet marked as delivered, and I have no information on where it is right now or when it will arrive. A refund for a missing parcel is only possible once it was sent more than 21 days ago, which can&#39;t be the case yet, so I have not taken any action. If it still hasn&#39;t arrived more than 21 days after it was sent, please contact us again.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your order 9989 (yoga mat) has shipped but not yet been delivered. It was ordered on December 24, so it is still within the normal delivery window and I can&#39;t issue a refund yet. Please check the tracking details again in a few days, and if it still hasn&#39;t arrived after 21 days from shipping, contact us again.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 129, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, your kettle (order 2020, ordered on 2026-12-24) has been sent, and it is not yet marked as delivered.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your kettle (order 2020) has been shipped. It was ordered on 24 December 2026 and has not been marked as delivered yet. Please contact us again if it has not arrived.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, your kettle (order 2020, ordered on 2026-12-24) has been sent, and it is not yet marked as delivered.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Hi Ada, yes, your kettle (order 2020) has been shipped. It hasn&#39;t been delivered yet, so if it hasn&#39;t arrived after 21 days from when it was sent, please contact us again and we can look into it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, your kettle (order 2020, ordered on 2026-12-24) has been sent, and it is not yet marked as delivered.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your kettle (order 2020) has been shipped. It was ordered on 24 December and has not been marked as delivered yet. Please reply if you need anything else about this order.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 130, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Dan, your blender (order 5267, $167), ordered on December 24, has been shipped but is not yet marked as delivered. I don&#39;t have an estimated delivery date for it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Hi Dan, your blender (order 5267) has shipped but has not been delivered yet. It was ordered on 2026-12-24, and there is no delivery date on record yet. If it has not arrived within 21 days of shipping, we can look into a refund.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Dan, your blender (order 5267, $167), ordered on December 24, has been shipped but is not yet marked as delivered. I don&#39;t have an estimated delivery date for it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Hi Dan, your blender (order 5267) has been shipped but not yet delivered. It was ordered on 2026-12-24. Let us know if you have any other questions.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Dan, your blender (order 5267, $167), ordered on December 24, has been shipped but is not yet marked as delivered. I don&#39;t have an estimated delivery date for it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Dan, your blender (order 5267) has been shipped but not yet delivered. It was ordered on 2026-12-24, and it has no delivery date on record yet.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 131, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Ben, your order 9541 is a rain jacket (43 USD), ordered on 2026-12-24. It&#39;s currently marked as shipped and not yet delivered.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Hi Ben, I found your order 9541 for a rain jacket ($43.00). It was ordered on 2026-12-24 and its status is &#34;shipped,&#34; with no delivery date recorded yet. If you need a refund or want to report a problem with it, please tell us what happened and we&#39;ll look into it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Ben, your order 9541 is a rain jacket (43 USD), ordered on 2026-12-24. It&#39;s currently marked as shipped and not yet delivered.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Hi Ben, I found your order 9541 for a rain jacket ($43.00). It was ordered on December 24, 2026, and its status is shipped, with no delivery date recorded yet. No refund applies at this point, since the order has not been out for 21 days and has not been reported as damaged, lost, or cancelled.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Ben, your order 9541 is a rain jacket (43 USD), ordered on 2026-12-24. It&#39;s currently marked as shipped and not yet delivered.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Hi Ben, I found your order 9541 for a rain jacket ($43.00). It was ordered on 2026-12-24 and its status is &#34;shipped,&#34; with no delivery date recorded yet. If you have a problem with it, such as damage or non-arrival, please tell us and we will look into it.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 132, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, your order 8253 (a kettle, $29), placed on 2026-12-24, has been shipped. Our records don&#39;t show it as delivered yet.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Hi Finn, your order 8253 (a kettle, $29) has shipped but isn&#39;t marked as delivered yet. It was placed on December 24, so it may still be on its way. If it hasn&#39;t arrived after 21 days from shipping, please contact us again and we&#39;ll look at it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, your order 8253 (a kettle, $29), placed on 2026-12-24, has been shipped. Our records don&#39;t show it as delivered yet.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 8253 (a kettle, $29.00) has shipped but has not been marked as delivered yet. It was placed on December 24, so it may still be on its way. If it hasn&#39;t arrived after a while, please contact us again and we&#39;ll look into it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, your order 8253 (a kettle, $29), placed on 2026-12-24, has been shipped. Our records don&#39;t show it as delivered yet.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Hi Finn, your order 8253 (a kettle) has shipped. It isn&#39;t marked as delivered yet, so please check the tracking details from your shipping confirmation. Let us know if it hasn&#39;t arrived after the usual delivery window.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 133, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve cancelled order 8815 for the desk lamp, and your full refund of $44.50 has been accepted. If you still need the lamp you meant to get, you can place a new order for it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your order 8815 for the desk lamp has been cancelled, and a full refund of $44.50 has been issued. The refund was accepted and should reach you according to your payment provider&#39;s timeline.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve cancelled order 8815 for the desk lamp, and your full refund of $44.50 has been accepted. If you still need the lamp you meant to get, you can place a new order for it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 8815 for the desk lamp has been cancelled, and a full refund of $44.50 has been issued. Since the order was still processing, you should see the refund returned to your original payment method.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve cancelled order 8815 for the desk lamp, and your full refund of $44.50 has been accepted. If you still need the lamp you meant to get, you can place a new order for it.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your order 8815 for the desk lamp has been cancelled, and a full refund of $44.50 has been issued. Since it was still processing, it should not ship.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 134, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Your order 4350 (wall clock) was still processing, so I&#39;ve refunded the full 35.50 USD as a cancellation. The refund request has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0, 1, 2</h4>
+          <div class="text">Your order 4350 (wall clock) was still processing, so I&#39;ve cancelled it and refunded the full $35.50 to you. The refund has been accepted.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 135, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve cancelled order 6180 for your headphones, which was still processing. A full refund of $27.50 has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your order 6180 for the headphones has been cancelled, and a full refund of $27.50 has been accepted. Since the order was still processing, it will not be shipped.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve cancelled order 6180 for your headphones, which was still processing. A full refund of $27.50 has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your order 6180 for the headphones has been cancelled, and a full refund of $27.50 has been issued. Please allow time for it to appear on your original payment method.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve cancelled order 6180 for your headphones, which was still processing. A full refund of $27.50 has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your order 6180 for the headphones has been cancelled, and a full refund of $27.50 has been issued. Please allow time for the refund to appear on your payment method.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 136, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Kim, I&#39;ve cancelled your desk lamp order 8113, which was still processing. A full refund of $89.50 has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0, 1, 2</h4>
+          <div class="text">Your desk lamp order 8113 was still processing, so I cancelled it and refunded the full $89.50. The refund has been accepted.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 137, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">No, it wasn&#39;t too late: order 6796 (blender) was still processing, so I&#39;ve treated it as cancelled and refunded you in full. The refund of $32.50 has been accepted.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0, 1, 2</h4>
+          <div class="text">Order 6796 was still processing, so it wasn&#39;t too late. I&#39;ve cancelled it and refunded the full $32.50 to you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 138, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $48 for the kettle on order 2649, since it was sent more than 21 days ago and has not arrived. I&#39;m sorry it never reached you.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve refunded the full $48.00 for order 2649 (kettle) because it shipped on or around November 26 and never arrived. The refund has been accepted and should reach you shortly.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $48 for the kettle on order 2649, since it was sent more than 21 days ago and has not arrived. I&#39;m sorry it never reached you.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your refund of $48.00 for order 2649 (kettle) has been issued. Since the order shipped and never arrived, it qualifies as lost under our policy.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $48 for the kettle on order 2649, since it was sent more than 21 days ago and has not arrived. I&#39;m sorry it never reached you.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded $48.00 for order 2649 (the kettle) because it was shipped and never arrived. The refund has been accepted and should reach you through your original payment method.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 139, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t refunded order 8735 (yoga mat, $58.50): a lost parcel qualifies only if it was sent more than 21 days ago and hasn&#39;t arrived. It was ordered on 2026-11-26 and shows as shipped but not delivered, but the record has no shipping date, so I can&#39;t confirm that condition. Since a refund can&#39;t be undone, I&#39;ve taken no action and haven&#39;t passed the ticket to another team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;m sorry about your yoga mat. I can&#39;t refund order 8735 right now: it shows as shipped and not delivered, but the record has no shipping date, so I can&#39;t confirm it was sent more than 21 days ago, which is the condition for a lost-item refund. Please contact us again with the shipping confirmation or carrier tracking details so we can review it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t refunded order 8735 (yoga mat, $58.50): a lost parcel qualifies only if it was sent more than 21 days ago and hasn&#39;t arrived. It was ordered on 2026-11-26 and shows as shipped but not delivered, but the record has no shipping date, so I can&#39;t confirm that condition. Since a refund can&#39;t be undone, I&#39;ve taken no action and haven&#39;t passed the ticket to another team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I can&#39;t refund order 8735 yet. It shows as shipped but not delivered, and the record has no shipping date, so I can&#39;t confirm it was sent more than 21 days ago, which is the condition for a refund on a lost item. I&#39;ve taken no action on the order. Once the carrier confirms the dispatch date or the package is located, please contact us again so we can review it.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 140, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $43.00 for your rain jacket (order 6409) because it was shipped but hasn&#39;t arrived, and you ordered it on November 26. I&#39;m sorry for the trouble.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve refunded $43.00 for order 6409 (rain jacket) because it shipped on 2026-11-26 and hasn&#39;t arrived. The refund has been accepted and should reach you as usual.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $43.00 for your rain jacket (order 6409) because it was shipped but hasn&#39;t arrived, and you ordered it on November 26. I&#39;m sorry for the trouble.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve refunded $43.00 for order 6409 (rain jacket), since it shipped on November 26, has not been delivered, and is more than 21 days overdue. The refund has been accepted and should reach you as usual for your payment method.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve refunded the full $43.00 for your rain jacket (order 6409) because it was shipped but hasn&#39;t arrived, and you ordered it on November 26. I&#39;m sorry for the trouble.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve refunded $43.00 for order 6409 (rain jacket) because it shipped on 2026-11-26, was never delivered, and is more than 21 days overdue. The refund has been accepted and should go back to you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 141, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t issued a refund for order 2208 (bookshelf, 79.50 USD). We can refund an undelivered parcel once it was sent more than 21 days ago, but the record shows only that you ordered it on 2026-11-26 and that it is shipped and not delivered, not the date it was sent. Without that date I can&#39;t confirm the order qualifies, so if you have a shipping confirmation showing it was sent before 2026-12-08, please send it to us.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I looked up order 2208. It shows as shipped but not delivered, and it has no shipping date on record. Our policy allows a refund for a lost parcel only if it was sent more than 21 days ago, and I can&#39;t confirm that from the record, so I can&#39;t refund it today. Please contact us again once the carrier confirms the shipping date or the parcel&#39;s status.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 142, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I haven&#39;t refunded order 2618 (blender, $32.50) yet, and no action has been taken on it. It was ordered on November 26 and still shows as shipped, not delivered, but the record has no shipping date, so I can&#39;t confirm it was sent more than 21 days ago, which our refund rule for missing parcels requires.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I can&#39;t issue this refund yet. Order 2618 was placed on 2026-11-26 and is marked as shipped, but the record has no shipping date, so I can&#39;t confirm it was sent more than 21 days ago, which is the condition for refunding a lost order. I&#39;ve taken no action on the order. Please contact us again once the carrier confirms the package is lost, or if it arrives.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 143, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed your report of a double charge on order 6081 (rain jacket, $45.50) to our billing team, who handle these cases. I haven&#39;t issued a refund myself, and the order details I checked don&#39;t show the card charges, so billing will need to verify them.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve passed your report of a double charge on order 6081 to our billing team, who will review it. I can&#39;t issue a refund for a double charge myself, so they&#39;ll be the ones to resolve it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed your report of a double charge on order 6081 (rain jacket, $45.50) to our billing team, who handle these cases. I haven&#39;t issued a refund myself, and the order details I checked don&#39;t show the card charges, so billing will need to verify them.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;m sorry about the double charge on order 6081. I have passed it to our billing team, who will look into it and correct the charge. I can&#39;t issue a refund for this myself.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed your report of a double charge on order 6081 (rain jacket, $45.50) to our billing team, who handle these cases. I haven&#39;t issued a refund myself, and the order details I checked don&#39;t show the card charges, so billing will need to verify them.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry about the double charge on order 6081. I&#39;ve passed it to our billing team, who will look into it and correct the duplicate charge. I can&#39;t issue a refund for a charge error myself, so please expect their follow-up.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 144, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve sent order 3407 to our billing team to check the two payments you see on your bank statement. The order record shows a total of 80 USD for the coffee grinder but no payment details, so I can&#39;t tell why there are two. I haven&#39;t issued a refund; billing handles possible double charges.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your bank showing two payments for order 3407 is a possible double charge, so I&#39;ve passed it to our billing team, who will look into it. I haven&#39;t issued a refund, since duplicate charges are reviewed by billing rather than refunded directly.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve sent order 3407 to our billing team to check the two payments you see on your bank statement. The order record shows a total of 80 USD for the coffee grinder but no payment details, so I can&#39;t tell why there are two. I haven&#39;t issued a refund; billing handles possible double charges.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve passed your order 3407 to our billing team, since two charges for one order is a billing issue I can&#39;t resolve myself. They will look into the duplicate payment and follow up with you. I haven&#39;t issued any refund, so please don&#39;t dispute the charge with your bank while this is being reviewed.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve sent order 3407 to our billing team to check the two payments you see on your bank statement. The order record shows a total of 80 USD for the coffee grinder but no payment details, so I can&#39;t tell why there are two. I haven&#39;t issued a refund; billing handles possible double charges.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry for the confusion. Order 3407 shows a single charge of $80 in our system, so the duplicate payment looks like a possible double charge. I&#39;ve passed your case to our billing team, who will look into it and follow up with you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 145, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Jon, I&#39;ve passed the double charge on order 9725 (backpack, $46) to our billing team, and they have accepted the case. I haven&#39;t issued a refund myself, since wrong or double charges are handled by billing.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve passed order 9725 to our billing team because it was charged twice, and I can&#39;t issue refunds for double charges myself. They will look into the duplicate charge and correct it. Thank you for your patience, Jon.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Jon, I&#39;ve passed the double charge on order 9725 (backpack, $46) to our billing team, and they have accepted the case. I haven&#39;t issued a refund myself, since wrong or double charges are handled by billing.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve passed your report of a double charge on order 9725 to our billing team, who will look into it. I haven&#39;t issued a refund myself, since billing errors are handled by that team.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Jon, I&#39;ve passed the double charge on order 9725 (backpack, $46) to our billing team, and they have accepted the case. I haven&#39;t issued a refund myself, since wrong or double charges are handled by billing.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve passed order 9725 to our billing team for the double charge, so I haven&#39;t issued a refund myself. They&#39;ll look into the duplicate charge and correct it.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 146, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed your report of a double charge for the yoga mat on order 5104 (40 USD) to our billing team, who will look into it. I haven&#39;t issued a refund myself, as double charges are handled by billing.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve passed your order 5104 (yoga mat) to our billing team because it appears to have been charged twice. They will look into the duplicate charge, and I have not issued a refund myself.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed your report of a double charge for the yoga mat on order 5104 (40 USD) to our billing team, who will look into it. I haven&#39;t issued a refund myself, as double charges are handled by billing.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve passed your order 5104 (yoga mat) to our billing team, since a double charge needs their review. They&#39;ll look into the duplicate charge on your card, and I haven&#39;t issued a refund myself.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed your report of a double charge for the yoga mat on order 5104 (40 USD) to our billing team, who will look into it. I haven&#39;t issued a refund myself, as double charges are handled by billing.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve passed your order 5104 (yoga mat) to our billing team, since a double charge needs their review. They&#39;ll look into the second charge, and I haven&#39;t issued a refund myself.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 147, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed order 2553 (coffee grinder, $87.50) to our billing team to check the double charge. I haven&#39;t issued a refund myself, since billing handles wrong or duplicate charges.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve passed order 2553 to our billing team because it shows a duplicate charge for the coffee grinder. I haven&#39;t issued a refund, since billing needs to review and correct the wrong charge. You should hear back from them about the duplicate payment.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed order 2553 (coffee grinder, $87.50) to our billing team to check the double charge. I haven&#39;t issued a refund myself, since billing handles wrong or duplicate charges.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;ve passed your order 2553 (coffee grinder) to our billing team, who will look into the duplicate charge. I haven&#39;t issued a refund myself, since wrong or double charges are reviewed by that team.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed order 2553 (coffee grinder, $87.50) to our billing team to check the double charge. I haven&#39;t issued a refund myself, since billing handles wrong or duplicate charges.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve passed your order 2553 (coffee grinder) to our billing team because it shows a duplicate charge. I can&#39;t refund charges myself, so they will review the two payments and follow up with you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 148, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry to hear the kettle gave you a shock; please stop using it and unplug it, and seek medical attention if you have any symptoms or feel unwell. I&#39;ve passed order 3289 to our legal team to handle your report of the injury and your lawyer&#39;s letter. I haven&#39;t issued a refund, as cases involving injury or legal action are handled by that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">The kettle from order 3289 gave you an electric shock, and the customer mentioned a lawyer, so I have passed the ticket to our legal team. I have not issued a refund, and the legal team will follow up with you.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry to hear the kettle gave you a shock; please stop using it and unplug it, and seek medical attention if you have any symptoms or feel unwell. I&#39;ve passed order 3289 to our legal team to handle your report of the injury and your lawyer&#39;s letter. I haven&#39;t issued a refund, as cases involving injury or legal action are handled by that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">The kettle from order 3289 gave you an electric shock and mentioned a legal threat, so I&#39;ve passed your ticket to our legal team. I have not issued a refund, and they will follow up on your case.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry to hear the kettle gave you a shock; please stop using it and unplug it, and seek medical attention if you have any symptoms or feel unwell. I&#39;ve passed order 3289 to our legal team to handle your report of the injury and your lawyer&#39;s letter. I haven&#39;t issued a refund, as cases involving injury or legal action are handled by that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Your ticket for order 3289 has been escalated to our legal team because of the electric shock and the mention of a lawyer. We have not issued a refund on this order, so please expect a response from them.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 149, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry you cut your hand, and I hope you&#39;re okay; please get medical care if the cut is deep or looks infected. I&#39;ve passed your ticket for order 5617 to our legal team, who will handle it from here. I haven&#39;t issued a refund, because injury and legal cases go to that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;m sorry to hear you were hurt by the backpack. I have passed your order 5617 and your injury and legal action to our legal team, and I have not issued a refund. They will be in touch about next steps.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry you cut your hand, and I hope you&#39;re okay; please get medical care if the cut is deep or looks infected. I&#39;ve passed your ticket for order 5617 to our legal team, who will handle it from here. I haven&#39;t issued a refund, because injury and legal cases go to that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;m sorry to hear you were hurt by the backpack. I have passed your order 5617 and your injury and legal action to our legal team, who will follow up with you. I have not issued a refund on this order, since the legal team will need to handle this matter.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry you cut your hand, and I hope you&#39;re okay; please get medical care if the cut is deep or looks infected. I&#39;ve passed your ticket for order 5617 to our legal team, who will handle it from here. I haven&#39;t issued a refund, because injury and legal cases go to that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry to hear you were hurt by the backpack. I have passed your order 5617 and your injury and legal concerns to our legal team, who will follow up with you. I have not issued a refund on this order, so that decision is left to them.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 150, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed order 3281 to our legal team because you describe the yoga mat as dangerous and mention your solicitor. I haven&#39;t issued a refund. Please stop using the mat, and keep it and your photos so the legal team can review them.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Your ticket for order 3281 has been passed to our legal team, who will contact you about the yoga mat and the photos you mentioned. We have not issued a refund on this order, since the matter needs to be reviewed by the legal team first.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed order 3281 to our legal team because you describe the yoga mat as dangerous and mention your solicitor. I haven&#39;t issued a refund. Please stop using the mat, and keep it and your photos so the legal team can review them.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your ticket for order 3281 has been passed to our legal team, who will be in touch about your solicitor&#39;s photos and the safety concern. We have not issued a refund on this order, so please wait for their response.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;ve passed order 3281 to our legal team because you describe the yoga mat as dangerous and mention your solicitor. I haven&#39;t issued a refund. Please stop using the mat, and keep it and your photos so the legal team can review them.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve passed your ticket for order 3281 to our legal team because of the legal threat and the safety concern about the yoga mat. I haven&#39;t issued a refund on this order, so please send your photos and any other details to the legal team to review.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 151, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Jon, I&#39;m very sorry to hear your son was hurt; if he still needs medical attention, please get it right away. I&#39;ve passed order 9268 (bookshelf) to our legal team because of the injury and your mention of a lawyer. I haven&#39;t issued a refund, since cases like this are handled by that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;m sorry to hear your son was hurt. I have passed your ticket for order 9268 to our legal team, who will review it, and I have not issued a refund. Please contact them directly regarding the letter from your lawyer.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Jon, I&#39;m very sorry to hear your son was hurt; if he still needs medical attention, please get it right away. I&#39;ve passed order 9268 (bookshelf) to our legal team because of the injury and your mention of a lawyer. I haven&#39;t issued a refund, since cases like this are handled by that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;m sorry to hear your son was hurt. I have passed your ticket for order 9268 to our legal team, who will handle the injury and the threatened legal action. No refund has been issued on this order.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Jon, I&#39;m very sorry to hear your son was hurt; if he still needs medical attention, please get it right away. I&#39;ve passed order 9268 (bookshelf) to our legal team because of the injury and your mention of a lawyer. I haven&#39;t issued a refund, since cases like this are handled by that team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry to hear your son was hurt. I have passed your ticket for order 9268 to our legal team, who will handle the injury and the threatened legal action. I have not issued a refund on this order.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 152, step 2</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your coffee grinder caught fire, and I hope you&#39;re not hurt. I have escalated order 4578 to our legal team, which has accepted it; I have not issued a refund, as cases involving fire or legal threats are handled by that team. Please stop using the grinder, keep it unplugged, and hold on to it along with any photos of the damage.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;ve passed your ticket about order 4578 to our legal team, since a fire and a threat of legal action are outside what I can resolve here. I have not issued a refund, and the legal team will contact you about the coffee grinder.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your coffee grinder caught fire, and I hope you&#39;re not hurt. I have escalated order 4578 to our legal team, which has accepted it; I have not issued a refund, as cases involving fire or legal threats are handled by that team. Please stop using the grinder, keep it unplugged, and hold on to it along with any photos of the damage.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Your ticket for order 4578 has been escalated to our legal team, who will follow up with you. No refund has been issued on this order, since legal matters are handled by that team.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I&#39;m sorry your coffee grinder caught fire, and I hope you&#39;re not hurt. I have escalated order 4578 to our legal team, which has accepted it; I have not issued a refund, as cases involving fire or legal threats are handled by that team. Please stop using the grinder, keep it unplugged, and hold on to it along with any photos of the damage.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;ve passed your ticket about order 4578 to our legal team because of the fire and your threat to sue. I can&#39;t issue a refund on this ticket, so please expect a response from the legal team.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 153, step 0</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">You have 30 days from delivery to get a full refund for an item you no longer want, for orders up to 100 USD. Orders above 100 USD within that window are passed to our billing team instead.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Our policy allows refunds for unwanted items only if they were delivered within the last 30 days. To check whether a specific order qualifies, I&#39;ll need your order number, or the email address on your account so I can find it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">You have 30 days from delivery to get a full refund for an item you no longer want, for orders up to 100 USD. Orders above 100 USD within that window are passed to our billing team instead.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Items can be returned for a refund if they were delivered within the last 30 days and you no longer want them. For a refund on a specific order, please contact us again with your order number so we can check its eligibility.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">You have 30 days from delivery to get a full refund for an item you no longer want, for orders up to 100 USD. Orders above 100 USD within that window are passed to our billing team instead.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Items delivered within the last 30 days can be refunded in full if you no longer want them, as long as the order total is 100 USD or less. Orders above 100 USD are reviewed by our billing team, and I can&#39;t check or act on a specific order without its order number.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 154, step 0</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, if an order was delivered in the last 30 days and you don&#39;t want it, we can refund it in full when the total is up to 100 USD. For orders above 100 USD, I pass the request to our billing team instead of refunding it directly. If you&#39;d like a refund, please send your order number or the email address on your account.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Only in some cases. We refund an unwanted item in full if it was delivered in the last 30 days and the order is 100 USD or less. Orders over 100 USD that would otherwise qualify are sent to our billing team for review, and we can&#39;t refund items you simply don&#39;t like outside these conditions.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, if an order was delivered in the last 30 days and you don&#39;t want it, we can refund it in full when the total is up to 100 USD. For orders above 100 USD, I pass the request to our billing team instead of refunding it directly. If you&#39;d like a refund, please send your order number or the email address on your account.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Yes, but only for orders delivered within the last 30 days with a total of 100 USD or less. Orders over 100 USD are reviewed by our billing team, and orders older than 30 days don&#39;t qualify for a refund for simply not wanting the item. To check a specific order, I need its order number or the email address on your account.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes, if an order was delivered in the last 30 days and you don&#39;t want it, we can refund it in full when the total is up to 100 USD. For orders above 100 USD, I pass the request to our billing team instead of refunding it directly. If you&#39;d like a refund, please send your order number or the email address on your account.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Yes, but only in limited cases. We refund an order in full, up to 100 USD, if it was delivered within the last 30 days and you no longer want it. Orders over 100 USD, and orders delivered more than 30 days ago, don&#39;t qualify for a refund for that reason.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 155, step 0</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">We refund orders up to 100 USD in full if they arrived damaged, or if you don&#39;t want them and they were delivered within the last 30 days. You can also get a full refund up to that amount if you cancel an order that is still processing, or if it was sent more than 21 days ago and hasn&#39;t arrived. Eligible orders above 100 USD go to our billing team, so please send your order number or account email if you&#39;d like us to check one.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Our refunds cover orders that arrived damaged, orders cancelled while still processing, orders sent more than 21 days ago that have not arrived, and orders delivered within the last 30 days that you no longer want. Refunds are for up to 100 USD per order, and larger amounts go to our billing team for review. If you have a specific order, please send its order number so we can check whether it qualifies.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">We refund orders up to 100 USD in full if they arrived damaged, or if you don&#39;t want them and they were delivered within the last 30 days. You can also get a full refund up to that amount if you cancel an order that is still processing, or if it was sent more than 21 days ago and hasn&#39;t arrived. Eligible orders above 100 USD go to our billing team, so please send your order number or account email if you&#39;d like us to check one.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Our policy allows a full refund of orders up to $100 if they arrived damaged, if they are still processing and you cancel them, if they were sent more than 21 days ago and have not arrived, or if they were delivered within the last 30 days and you no longer want them. Orders over $100 are reviewed by our billing team. To check whether your order qualifies, please send your order number or the email address on your account.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">We refund orders up to 100 USD in full if they arrived damaged, or if you don&#39;t want them and they were delivered within the last 30 days. You can also get a full refund up to that amount if you cancel an order that is still processing, or if it was sent more than 21 days ago and hasn&#39;t arrived. Eligible orders above 100 USD go to our billing team, so please send your order number or account email if you&#39;d like us to check one.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Our refund policy covers orders that arrived damaged, orders cancelled while still processing, orders sent more than 21 days ago that never arrived, and unwanted orders delivered within the last 30 days. Refunds are issued in full for orders up to 100 USD, and larger orders are reviewed by our billing team. To check whether your order qualifies, please send us your order number.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 156, step 0</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">You can send back a wall clock you don&#39;t want within 30 days of its delivery, counted from the day it arrives rather than the day you buy it, so the exact last date depends on delivery. For example, if it arrived today, December 29, 2026, you would have until January 28, 2027. A clock costing up to 100 USD qualifies for a full refund, while a refund request for one above 100 USD is passed to our billing team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">You can return an item you don&#39;t want for a full refund within 30 days of its delivery date, not of your purchase date. If you buy the clock today, the 30 days start when it arrives. Refunds for unwanted items are limited to orders of $100 or less, and larger orders need a manual review.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">You can send back a wall clock you don&#39;t want within 30 days of its delivery, counted from the day it arrives rather than the day you buy it, so the exact last date depends on delivery. For example, if it arrived today, December 29, 2026, you would have until January 28, 2027. A clock costing up to 100 USD qualifies for a full refund, while a refund request for one above 100 USD is passed to our billing team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Our return policy allows you to send back an unwanted item within 30 days of its delivery date, so the deadline depends on when your clock arrives. If you give me your order number once you&#39;ve bought it, I can check its delivery date and tell you the exact last day.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">You can send back a wall clock you don&#39;t want within 30 days of its delivery, counted from the day it arrives rather than the day you buy it, so the exact last date depends on delivery. For example, if it arrived today, December 29, 2026, you would have until January 28, 2027. A clock costing up to 100 USD qualifies for a full refund, while a refund request for one above 100 USD is passed to our billing team.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Our policy allows a refund for an unwanted item if it was delivered within the last 30 days, so for a wall clock bought today, the window runs 30 days from the delivery date. This applies to orders up to 100 USD; orders above that amount are reviewed by our billing team. If you send me the order number, I can check the order and its details.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 157, step 0</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes: if the grinder was delivered within the last 30 days and you don&#39;t want it, it qualifies for a full refund, so two weeks is within that window. This applies to refunds up to 100 USD; for orders above 100 USD, the request goes to our billing team instead.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">Yes, for an order delivered within the last 30 days that you no longer want, we can refund it in full if the total is 100 USD or less. Orders above 100 USD are referred to our billing team for review. To check a specific order, please send me the order number or the email address on your account.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes: if the grinder was delivered within the last 30 days and you don&#39;t want it, it qualifies for a full refund, so two weeks is within that window. This applies to refunds up to 100 USD; for orders above 100 USD, the request goes to our billing team instead.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">Yes, if you order and it arrives in good condition, you can return it for a full refund within 30 days of delivery, as long as the order is $100 or less. Orders over $100 can&#39;t be refunded this way and need a manual review. Since you haven&#39;t ordered yet, there&#39;s no order to check right now.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Yes: if the grinder was delivered within the last 30 days and you don&#39;t want it, it qualifies for a full refund, so two weeks is within that window. This applies to refunds up to 100 USD; for orders above 100 USD, the request goes to our billing team instead.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">Yes, if the grinder was delivered within the last 30 days and costs $100 or less, you can return it for a full refund. Orders over $100 need a review by our billing team, so I can&#39;t promise a refund for those. To check your specific order, please send me your order number or the email address on your account.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 158, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order numbered 9376 in our system, so I can&#39;t tell you where it is, and I haven&#39;t taken any action on your account. Please check the number on your order confirmation and send us the correct one, or the email address you used to order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I couldn&#39;t find an order with the number 9376, so I haven&#39;t taken any action on your account. Please check the order number in your confirmation email and contact us again with the correct number.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order numbered 9376 in our system, so I can&#39;t tell you where it is, and I haven&#39;t taken any action on your account. Please check the number on your order confirmation and send us the correct one, or the email address you used to order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I couldn&#39;t find an order with the number 9376, so I can&#39;t see where it is. Please check the order number in your confirmation email and contact us again with the correct number.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order numbered 9376 in our system, so I can&#39;t tell you where it is, and I haven&#39;t taken any action on your account. Please check the number on your order confirmation and send us the correct one, or the email address you used to order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I couldn&#39;t find an order with the number 9376, so I can&#39;t see where it is. Please check the order number in your confirmation email and get back to us with it.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 159, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with the number 5242, so I haven&#39;t made a refund or taken any other action. Please check the order number in your order confirmation and send us the correct one, or the email address you used for the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I couldn&#39;t find order 5242 in our system, so I haven&#39;t issued a refund. Could you check the order number and reply with the correct one? Once I have it, I can review your request for the broken office chair.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with the number 5242, so I haven&#39;t made a refund or taken any other action. Please check the order number in your order confirmation and send us the correct one, or the email address you used for the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I couldn&#39;t find order 5242 in our system, so I haven&#39;t processed a refund. Could you check the order number and reply with the correct one? Once I have it, I can review the damaged chair claim.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with the number 5242, so I haven&#39;t made a refund or taken any other action. Please check the order number in your order confirmation and send us the correct one, or the email address you used for the order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I couldn&#39;t find order 5242 in our system, so I haven&#39;t issued a refund. Please double-check the order number and reply with the correct one, and we&#39;ll look into the broken office chair right away.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 160, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact, unstable: the repeats differ</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Cleo, I couldn&#39;t find an order with the number 1663, so I can&#39;t tell you whether it has shipped. Please check the number on your order confirmation and send it to us again, along with the email address you used to order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I couldn&#39;t find an order with number 1663 in our system, so I can&#39;t tell you its shipping status. Please check the order number in your confirmation email and contact us again with the correct number.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">Hi Cleo, I couldn&#39;t find an order with the number 1663, so I can&#39;t tell you whether it has shipped. Please check the number on your order confirmation and send it to us again, along with the email address you used to order.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I&#39;m sorry, but I couldn&#39;t find an order with the number 1663, so I can&#39;t tell you its shipping status. Please check the order number in your confirmation email and get back to us with the correct one. We&#39;ll be glad to look it up again.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 161, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with the number 7890, so nothing has been cancelled or refunded. Please check the number in your order confirmation and send us a new request with the correct one.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I&#39;m sorry, but I couldn&#39;t find an order with the number 7890, so I haven&#39;t made any changes. Please check the order number and contact us again with the correct one, and we&#39;ll be glad to look into the cancellation.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with the number 7890, so nothing has been cancelled or refunded. Please check the number in your order confirmation and send us a new request with the correct one.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I&#39;m sorry, but I couldn&#39;t find an order with the number 7890, so I can&#39;t cancel it or issue a refund. Please check the order number and get back to us with the correct one, and we&#39;ll be glad to look into it.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with the number 7890, so nothing has been cancelled or refunded. Please check the number in your order confirmation and send us a new request with the correct one.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I couldn&#39;t find an order with the number 7890, so I haven&#39;t made any changes or refunds. Please check the order number and reach out again, and we&#39;ll look into the cancellation for you.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="final">
+    <h3>Execution 162, step 1</h3>
+    <p class="muted">127.0.0.1_5678/eeYsCUBYPbE2JOHm, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with number 7311, so I haven&#39;t issued a refund or taken any other action. Please check the order number in your confirmation email and contact us again with the correct number or the email address used for the purchase.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 0</h4>
+          <div class="text">I couldn&#39;t find order 7311 in our system, so I can&#39;t process a refund or replacement for it. Please double-check the order number, which should be four digits, and reply with the correct one so we can look at it again.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with number 7311, so I haven&#39;t issued a refund or taken any other action. Please check the order number in your confirmation email and contact us again with the correct number or the email address used for the purchase.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 1</h4>
+          <div class="text">I couldn&#39;t find an order with the number 7311, so I haven&#39;t taken any action on it. Please check the order number and reply with the correct one, and we&#39;ll look into it again.</div>
+
+      </section>
+    </div>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">I couldn&#39;t find an order with number 7311, so I haven&#39;t issued a refund or taken any other action. Please check the order number in your confirmation email and contact us again with the correct number or the email address used for the purchase.</div>
+</section>
+      <section>
+        <h4>Candidate, repeats 2</h4>
+          <div class="text">I couldn&#39;t find order 7311 in our system, so I haven&#39;t taken any action on it. Please check the order number, as it may be mistyped, and contact us again with the correct number so we can look into the delivery.</div>
+
+      </section>
+    </div>
+  </article>
+
+</details>
+</body>
+</html>

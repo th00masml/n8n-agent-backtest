@@ -154,7 +154,7 @@ models:
 ## Release candidate (Task 12)
 
 - The source package holds `src`, the README and the licence only. The default of `hatchling` takes every file that Git does not ignore in `.gitignore`, and that included hidden folders of local tools.
-- Task 12 was done before Task 11, on the decision of the owner. The full demo is open.
+- Task 12 was done before Task 11, on the decision of the owner. The demo followed on the same day, see `docs/demo-results.md`.
 - One short test with a real model came before the demo: `qwen2.5:7b` in Ollama 0.40.24 answered 33 of 33 recorded steps without an error. The record came from the fake model, so its agreement says nothing about the model and is not published. `docs/demo-protocol.md` must name this test, because it came before the protocol.
 
 ## Demo (Task 11)

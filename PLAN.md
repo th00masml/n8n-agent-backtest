@@ -462,13 +462,13 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
 
 **Files:** `docs/demo-protocol.md`, `dev/workflows/support_triage.json`, `dev/tickets.py`, `runs/demo-<date>/`, `docs/demo-results.md`
 
-- [ ] Probe `http://localhost:8000/v1/models` and `http://localhost:11434/v1/models`. Send each listed model one request with one tool. If a model returns a `tool_calls` entry, it qualifies. If fewer than two models qualify, stop and ask the owner for endpoints.
+- [x] Probe `http://localhost:8000/v1/models` and `http://localhost:11434/v1/models`. Send each listed model one request with one tool. If a model returns a `tool_calls` entry, it qualifies. If fewer than two models qualify, stop and ask the owner for endpoints.
 - [x] Write `docs/demo-protocol.md` and commit it before the first real model call. It fixes the workflow, the recorded model, the candidate model, the 60 tickets, both repeat counts, the metrics and the exclusion rules.
 - [x] Build `support_triage.json`: one agent with four tools backed by `fakellm` stubs: `lookup_order`, `lookup_customer`, `refund_order`, `escalate`.
-- [ ] Point the n8n credential at `http://host.docker.internal:<port>/v1`. On Linux, add `extra_hosts: ["host.docker.internal:host-gateway"]` to the `n8n` service.
+- [x] Point the n8n credential at `http://host.docker.internal:<port>/v1`. On Linux, add `extra_hosts: ["host.docker.internal:host-gateway"]` to the `n8n` service.
 - [x] Write `tickets.py`: 12 templates with 5 variants each, seed 0.
-- [ ] Run the 60 tickets through n8n with the recorded model. Then run `snapshot`, `extract`, `replay` with 3 baseline repeats and 3 candidate repeats, and `report`.
-- [ ] Copy the run into `runs/demo-<date>/`. Write `docs/demo-results.md`: the numbers, their N and the exact commands. Add no interpretation.
+- [x] Run the 60 tickets through n8n with the recorded model. Then run `snapshot`, `extract`, `replay` with 3 baseline repeats and 3 candidate repeats, and `report`.
+- [x] Copy the run into `runs/demo-<date>/`. Write `docs/demo-results.md`: the numbers, their N and the exact commands. Add no interpretation.
 
 **Check:** the report covers 50 executions or more after skips. It shows the noise floor and the candidate agreement, each with an interval.
 
