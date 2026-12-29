@@ -52,3 +52,9 @@ Paths are in `docs/execution-schema.md`.
 - `index.jsonl` gets one line per execution. An execution that was skipped and later stored with `--reveal` or `--allow-large` gets a second line, and the last line counts.
 - Skipped executions are not requested again until the matching option is given.
 - Snapshot folders replace the `:` before a port with `_`, because Windows does not allow `:` in names.
+
+## Request builder (Task 4)
+
+- `Step.context` holds the messages as n8n sends them. Parallel tool calls of one round are therefore separate assistant and tool pairs in the context. `Step.expected` holds all calls of the round in one message, as the model answered.
+- `build_request` sends `"strict": false` for each tool, because n8n does.
+- `overrides` sets top-level fields of the body, such as `temperature`. A new system prompt is not an override. The replay command changes the context for that.

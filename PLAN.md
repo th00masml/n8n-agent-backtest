@@ -342,9 +342,9 @@ n8n-retrace/
 
 **Files:** `src/n8n_retrace/schema.py`, `src/n8n_retrace/wire.py`, `tests/unit/test_wire.py`
 
-- [ ] Write the models from section 6.1.
-- [ ] Write `build_request(step, tools, model, overrides)`. It returns an OpenAI chat-completions body.
-- [ ] Write `canonicalize(body)`. It parses `function.arguments` strings, sorts keys, and drops `model`, `stream` and sampling parameters. If a wire log forces another rule, add it and give the reason in `docs/fidelity.md`.
+- [x] Write the models from section 6.1.
+- [x] Write `build_request(step, tools, model, overrides)`. It returns an OpenAI chat-completions body.
+- [x] Write `canonicalize(body)`. It parses `function.arguments` strings, sorts keys, and drops `model`, `stream` and sampling parameters. If a wire log forces another rule, add it and give the reason in `docs/fidelity.md`.
 
 **Check:** unit tests pass. They include one hand-written request for each of S1 to S4.
 
