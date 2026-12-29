@@ -5,10 +5,12 @@ import os
 import re
 import sys
 from collections import Counter
+from collections.abc import Callable
 from datetime import UTC, datetime
 from enum import StrEnum
+from inspect import Parameter, Signature, signature
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Any
 
 import httpx
 import typer
@@ -54,11 +56,6 @@ TRAJECTORIES = Path(".retrace") / "trajectories"
 def main() -> None:
     # A Windows console or pipe may lack characters such as emoji.
     sys.stdout.reconfigure(errors="backslashreplace")
-
-
-def _stub(name: str) -> None:
-    typer.echo(f"{name}: not implemented", err=True)
-    raise typer.Exit(EXIT_USAGE)
 
 
 class Status(StrEnum):
@@ -310,32 +307,12 @@ def replay(
         str | None,
         typer.Option(callback=_run_id, help="Resume this run. Repeat its other options."),
     ] = None,
-) -> None:
+) -> str:
     """Ask another model the same questions."""
-    arguments = {k: str(v) if isinstance(v, Path) else v for k, v in locals().items()}
-    del arguments["run_id"]
-    if (baseline_model is None) != (baseline_base_url is None):
-        raise _fail("give --baseline-model and --baseline-base-url together")
-    if baseline_model is None and (baseline_repeats or baseline_api_key_env):
-        raise _fail("the baseline options need --baseline-model")
-    prompt = _read_prompt(system_prompt) if system_prompt else None
-    key = _key(api_key_env)
-    targets = [Target("candidate", model, base_url, repeats, key, prompt)]
-    config = {
-        "endpoint_host": httpx.URL(base_url).netloc.decode(),
-        "baseline_endpoint_host": None,
-        "arguments": arguments,
-        "system_prompt": prompt,
-    }
-    if baseline_model and baseline_base_url:
-        baseline_key = _key(baseline_api_key_env)
-        if baseline_api_key_env is None and baseline_base_url == base_url:
-            baseline_key = key
-        repeated = baseline_repeats or 1
-        targets.append(
-            Target("baseline", baseline_model, baseline_base_url, repeated, baseline_key)
-        )
-        config["baseline_endpoint_host"] = httpx.URL(baseline_base_url).netloc.decode()
+    arguments = _stored(locals())
+    targets, config = _plan(arguments)
+    if config["system_prompt"] and "{{" in config["system_prompt"]:
+        typer.echo(f"note: {{{{ }}}} in {system_prompt} is sent as it is, n8n does not evaluate it")
     current = None
     try:
         current = found = Run.resume(run_id, config) if run_id else None
@@ -368,6 +345,40 @@ def replay(
         typer.echo(f"see results.jsonl for the errors, or {again}", err=True)
         if not counts["answered"] and not answered:
             raise typer.Exit(EXIT_USAGE)
+    return current.folder.name
+
+
+def _stored(options: dict[str, Any]) -> dict[str, Any]:
+    """Return the options of replay in the form that config.json has."""
+    return {k: str(v) if isinstance(v, Path) else v for k, v in options.items() if k != "run_id"}
+
+
+def _plan(arguments: dict[str, Any]) -> tuple[list[Target], dict[str, Any]]:
+    """Check the options of replay. Return the models to ask, and what the run stores."""
+    a = arguments
+    if (a["baseline_model"] is None) != (a["baseline_base_url"] is None):
+        raise _fail("give --baseline-model and --baseline-base-url together")
+    if a["baseline_model"] is None and (a["baseline_repeats"] or a["baseline_api_key_env"]):
+        raise _fail("the baseline options need --baseline-model")
+    prompt = _read_prompt(Path(a["system_prompt"])) if a["system_prompt"] else None
+    key = _key(a["api_key_env"])
+    targets = [Target("candidate", a["model"], a["base_url"], a["repeats"], key, prompt)]
+    config = {
+        "endpoint_host": httpx.URL(a["base_url"]).netloc.decode(),
+        "baseline_endpoint_host": None,
+        "arguments": arguments,
+        "system_prompt": prompt,
+    }
+    if a["baseline_model"]:
+        baseline_key = _key(a["baseline_api_key_env"])
+        if a["baseline_api_key_env"] is None and a["baseline_base_url"] == a["base_url"]:
+            baseline_key = key
+        repeats = a["baseline_repeats"] or 1
+        targets.append(
+            Target("baseline", a["baseline_model"], a["baseline_base_url"], repeats, baseline_key)
+        )
+        config["baseline_endpoint_host"] = httpx.URL(a["baseline_base_url"]).netloc.decode()
+    return targets, config
 
 
 def _replayable(workflow: str, include_approx: bool) -> tuple[Sources, dict]:
@@ -409,8 +420,6 @@ def _read_prompt(path: Path) -> str:
         raise _fail(f"cannot read {path}: {error}") from error
     if not text.strip():
         raise _fail(f"{path} is empty")
-    if "{{" in text:
-        typer.echo(f"note: {{{{ }}}} in {path} is sent as it is, n8n does not evaluate it")
     return text
 
 
@@ -456,10 +465,43 @@ def report(
         raise typer.Exit(EXIT_BELOW)
 
 
+def _with_options_of(*commands: Callable) -> Callable[[Callable], Callable]:
+    """Give a command the options of others. Of two with the same name, the first one counts."""
+
+    def decorate(function: Callable) -> Callable:
+        options: dict[str, Parameter] = {}
+        for command in commands:
+            for name, option in signature(command).parameters.items():
+                options.setdefault(name, option.replace(kind=Parameter.KEYWORD_ONLY))
+        function.__signature__ = Signature(list(options.values()))
+        function.__annotations__ = {name: o.annotation for name, o in options.items()}
+        return function
+
+    return decorate
+
+
 @app.command()
-def run() -> None:
+@_with_options_of(snapshot, extract, replay, report)
+def run(**options: Any) -> None:
     """Snapshot, extract, replay and report in one call."""
-    _stub("run")
+
+    def of(command: Callable) -> dict[str, Any]:
+        return {name: options[name] for name in signature(command).parameters}
+
+    # Find mistakes before the download and before the first request to a model.
+    _, config = _plan(_stored(of(replay)))
+    try:
+        if options["prices"]:
+            read_prices(options["prices"])
+        if options["run_id"]:
+            Run.resume(options["run_id"], config).close()
+    except (OSError, ReplayError, ReportError) as error:
+        raise _fail(str(error)) from error
+
+    snapshot(**of(snapshot))
+    extract(**of(extract))
+    run_id = replay(**of(replay))
+    report(**{**of(report), "run_id": run_id})
 
 
 if __name__ == "__main__":

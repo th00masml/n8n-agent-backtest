@@ -238,7 +238,7 @@ def notes(data: dict[str, Any]) -> list[str]:
             if side and side["missing"]:
                 found.append(
                     f"{grade}, {name}: {side['missing']} questions without an answer. "
-                    f"They are not in the numbers. Repeat the replay command with --run-id "
+                    f"They are not in the numbers. Repeat the command with --run-id "
                     f"{data['run']['run_id']} to ask them. results.jsonl has the errors."
                 )
     for name in ("candidate", "baseline"):
