@@ -78,3 +78,24 @@ Paths are in `docs/execution-schema.md`.
 - The final call of the output parser has no id in the trajectory, because n8n does not record it.
 - Rules for tool names and parameters that come only from the n8n source keep the grade `approx`.
 - An independent review of the first version found 19 points, all confirmed. Three defects were reported twice. The fixes rest on changed copies of the fixtures and on the n8n source. None of these cases was recorded on a live n8n.
+
+## Replay (Task 7)
+
+- `contrarian` is a model name of the fake server. `contrarian.yaml` lists the 7 changed steps by scenario, run and model call.
+- `--baseline-api-key-env` was added to the options of plan section 6.4. The baseline can be at another provider, and the key of the candidate must not go there. Without the option, the baseline gets the key of the candidate only if both addresses are equal.
+- A run keeps its own copy of the trajectories in `trajectories.jsonl`. A later `extract` replaces the originals, and the results would then have nothing to be compared with.
+- `--run-id` resumes a run and refuses an unknown id. The other options must be repeated and must be equal, except `--max-steps`, `--concurrency` and the names of the key variables.
+- `--system-prompt` applies to the candidate only, because the baseline measures the recorded model against its own record. If the workflow has an output parser, the instructions that n8n adds for it stay in the system text.
+- `own_system_text` was added to `Step`. It is false if the agent has no system text and the first system message comes from the chat history. `--system-prompt` then adds its text and keeps that message. Trajectories from before this change need a new `extract`.
+- `--max-steps` counts requests, so repeats and the baseline are included.
+- `--seed` is sent unchanged with each repeat. Differences between repeats then come from the endpoint.
+- Tool arguments that are not valid JSON are stored as text.
+- A step without a usable answer is stored with its error. The run goes on, and `--run-id` sends the step again. The exit code is 2 only if no step was answered.
+- HTTP 401, 402 and 404 and an address that cannot be reached stop the run, because every other request would fail too.
+- Temperature is left out for the rest of a run only if the error names the parameter and the retry without it succeeds. Each result has the temperature that was sent, or null.
+- A provider error inside an HTTP 200 answer is a failed step.
+- The limit of 120 seconds is checked each time data arrives, so a server that sends a few bytes and then goes silent can take up to twice as long.
+- A timeout is not retried. Three retries of 120 seconds would block a slot for eight minutes.
+- An interrupted run exits with code 130 after the requests in flight are answered. Waiting retries are given up. Code 1 is reserved for `--fail-under`.
+- A run is locked with a lock of the operating system on the file `lock`. A second process is refused. The lock ends with the process, so a killed run can be resumed at once.
+- Keys are masked in stored errors and in failed answers. The text of a successful answer is stored unchanged, because a short key such as `ollama` could be a part of it.

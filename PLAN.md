@@ -392,16 +392,16 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
 
 **Files:** `src/n8n_retrace/replay.py`, `tests/unit/test_replay.py`, `dev/fakellm/scenarios/contrarian.yaml`
 
-- [ ] Write `contrarian.yaml`. It changes the reply in 7 chosen steps of S1 to S5.
-- [ ] Write failing tests against `fakellm`. Self-replay of S1 to S5 gives 30 agreeing steps of 30. The contrarian script gives 7 disagreements.
-- [ ] For each step, send the rebuilt request with the candidate model and `temperature: 0`. If the endpoint answers 400 because of that parameter, retry once without it. Record the retry in `config.json`.
-- [ ] Store each raw response, the parsed assistant message, usage and latency in `.retrace/runs/<run-id>/results.jsonl`.
-- [ ] Write `config.json`: arguments, tool version, git commit, endpoint host, start time. Store no keys.
-- [ ] With `--system-prompt FILE`, replace the system message in every step.
-- [ ] With `--run-id`, resume the run and send the missing steps only.
-- [ ] The baseline flags replay the recorded model the same way.
-- [ ] Before sending, print the request count. Above `--max-steps`, exit with code 2.
-- [ ] Retry 429 and 5xx three times. Time out after 120 seconds.
+- [x] Write `contrarian.yaml`. It changes the reply in 7 chosen steps of S1 to S5.
+- [x] Write failing tests against `fakellm`. Self-replay of S1 to S5 gives 30 agreeing steps of 30. The contrarian script gives 7 disagreements.
+- [x] For each step, send the rebuilt request with the candidate model and `temperature: 0`. If the endpoint answers 400 because of that parameter, retry once without it. Record the retry in `config.json`.
+- [x] Store each raw response, the parsed assistant message, usage and latency in `.retrace/runs/<run-id>/results.jsonl`.
+- [x] Write `config.json`: arguments, tool version, git commit, endpoint host, start time. Store no keys.
+- [x] With `--system-prompt FILE`, replace the system message in every step.
+- [x] With `--run-id`, resume the run and send the missing steps only.
+- [x] The baseline flags replay the recorded model the same way.
+- [x] Before sending, print the request count. Above `--max-steps`, exit with code 2.
+- [x] Retry 429 and 5xx three times. Time out after 120 seconds.
 
 **Check:** unit tests pass. A killed and resumed run sends each step once.
 
