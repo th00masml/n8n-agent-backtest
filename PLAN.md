@@ -411,10 +411,10 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
 
 **Files:** `src/n8n_retrace/compare.py`, `src/n8n_retrace/stats.py`, `tests/unit/test_compare.py`, `tests/unit/test_stats.py`
 
-- [ ] Write failing tests from a four-execution example. Compute by hand the expected result for every metric in section 6.3.
-- [ ] Write the comparison in strict and loose modes.
-- [ ] Write the bootstrap over executions.
-- [ ] If a step's outcome differs across repeats, mark the step `unstable`.
+- [x] Write failing tests from a four-execution example. Compute by hand the expected result for every metric in section 6.3.
+- [x] Write the comparison in strict and loose modes.
+- [x] Write the bootstrap over executions.
+- [x] If a step's outcome differs across repeats, mark the step `unstable`.
 
 **Check:** unit tests pass. Two runs with seed 0 print identical intervals.
 

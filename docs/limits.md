@@ -51,3 +51,9 @@ Both facts come from the n8n source. No fixture shows them.
 
 - A half-written last line in `index.jsonl` stops `snapshot`. It takes a power loss or a full disk during the write.
 - Two n8n instances on one host under different paths share one snapshot folder.
+
+## Intervals
+
+- If every execution gives the same result, the interval has no width. 12 of 12 gives 100% to 100%. This does not mean that the true share is 100%. The bootstrap can only draw what was observed.
+- With few executions the interval is too narrow. The tool prints none below 10 executions, and the first ones above that still need caution.
+- The interval covers the choice of executions. It does not cover the randomness of the model. Use repeats and the noise floor for that.

@@ -99,3 +99,18 @@ Paths are in `docs/execution-schema.md`.
 - An interrupted run exits with code 130 after the requests in flight are answered. Waiting retries are given up. Code 1 is reserved for `--fail-under`.
 - A run is locked with a lock of the operating system on the file `lock`. A second process is refused. The lock ends with the process, so a killed run can be resumed at once.
 - Keys are masked in stored errors and in failed answers. The text of a successful answer is stored unchanged, because a short key such as `ollama` could be a part of it.
+
+## Comparison (Task 8)
+
+- Each answer counts once. A step with three repeats counts three times in the total. Agreement then has the same meaning for a candidate with one repeat and a baseline with three.
+- Type match is counted over all answers. Tool match is counted over the answers to recorded calls, the call of the output parser included. Argument match is counted over the answers with the same tools.
+- The calls of one step are compared without their order but with their number. If the record has two calls of a tool and the candidate makes one, the tools match and the arguments do not.
+- The tool name is compared as it is. `--args-compare loose` changes only text values inside the arguments, not their names.
+- Integers above 2^53 are compared as JavaScript numbers, because n8n has already rounded the recorded ones.
+- `true` and `1` are different arguments. `"1"` and `1` are different too.
+- If the agent has an output parser, its final answer is a call of `format_final_json_response`. Type match takes it as a final answer. Its arguments are the text of the answer, so they are not compared. If the record has this call and the candidate answers in plain text, the type matches and the tool does not, so the step disagrees. If the recorded model answered in plain text and the candidate makes the call, the step agrees.
+- An answer without text and without calls is neither a tool call nor a final answer. It disagrees with every record.
+- A step is `unstable` if the model did not make the same move in every repeat. Two different wrong calls are unstable. Two different texts of a final answer are not.
+- Trajectory agreement and first divergence are counted per execution and repeat. A repeat without an answer to every step is left out, and the missing answers are counted.
+- Cost covers the answers that have a token count in the record and in the replay. The recorded tokens of a step count once for each such answer, so both sums cover the same calls.
+- The interval needs 10 executions that have at least one case of the metric.
