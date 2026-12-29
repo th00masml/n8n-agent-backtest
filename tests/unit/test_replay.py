@@ -179,6 +179,16 @@ def test_system_prompt_is_added_if_there_was_none(fake):
     ] * 2
 
 
+def test_system_prompt_does_not_replace_a_system_message_of_the_history(fake):
+    execution = json.loads((FIXTURES / "v3-basic/S1-1/execution.json").read_text("utf-8"))
+    (step,) = extract_trajectory(execution).steps
+    store("S1-1", steps=[step.model_copy(update={"own_system_text": False})])
+    Path("prompt.txt").write_text("Be brief.", encoding="utf-8")
+    invoke(fake, "--system-prompt", "prompt.txt")
+    sent = [m["content"] for m in fake.requests[0][0]["messages"]]
+    assert sent == ["Be brief.", *(m.content for m in step.context)]
+
+
 def test_system_prompt_keeps_the_instructions_of_the_output_parser(fake):
     store("S12-1", group="v3-parser")
     Path("prompt.txt").write_text("Be brief.", encoding="utf-8")

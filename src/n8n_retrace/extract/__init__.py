@@ -111,7 +111,9 @@ def _steps(agent: Agent, calls: list[ModelCall], parser: dict | None, force: boo
         lost = call.asked_for_tools or not call.text or tool_ran_after(agent, call)
         if not asked and lost:
             raise Skip("missing_run_data", f"the answer of model call {i} is not recorded")
-        context = _context(head, template, history_before(agent, call), parser is not None)
+        context, own_system_text = _context(
+            head, template, history_before(agent, call), parser is not None
+        )
         steps.append(
             Step(
                 index=i,
@@ -119,6 +121,7 @@ def _steps(agent: Agent, calls: list[ModelCall], parser: dict | None, force: boo
                 expected=Message(role="assistant", content=call.text or None, tool_calls=asked),
                 tool_choice="required" if force and i == 0 else None,
                 usage=call.usage,
+                own_system_text=own_system_text,
             )
         )
     return steps
@@ -126,8 +129,8 @@ def _steps(agent: Agent, calls: list[ModelCall], parser: dict | None, force: boo
 
 def _context(
     head: str, template: str | None, recorded: list[dict], has_parser: bool
-) -> list[Message]:
-    """Return the messages before this run's tool history."""
+) -> tuple[list[Message], bool]:
+    """Return the messages before this run's tool history, and if the agent has a system text."""
     if has_parser:
         # n8n adds its instructions for the parser tool to the system text.
         template = f"={(template or '').removeprefix('=')}{{{{ }}}}{INSTRUCTIONS_END}"
@@ -138,5 +141,6 @@ def _context(
             failure = skip
             continue
         start = [] if system is None else [Message(role="system", content=system)]
-        return [*start, *messages(history), Message(role="user", content=user)]
+        context = [*start, *messages(history), Message(role="user", content=user)]
+        return context, system is not None
     raise failure

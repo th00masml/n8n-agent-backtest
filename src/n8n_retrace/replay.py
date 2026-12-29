@@ -315,13 +315,15 @@ def _mask(value: Any, key: str | None) -> Any:
 def _body(question: Question, seed: int | None) -> dict[str, Any]:
     step, prompt = question.step, question.target.system_prompt
     if prompt is not None:
-        step = step.model_copy(update={"context": _with_system_prompt(step.context, prompt)})
+        step = step.model_copy(update={"context": _with_system_prompt(step, prompt)})
     overrides = {"temperature": 0} | ({} if seed is None else {"seed": seed})
     return build_request(step, question.trajectory.tools, question.target.model, overrides)
 
 
-def _with_system_prompt(context: list[Message], prompt: str) -> list[Message]:
-    old, rest = (context[0], context[1:]) if context[0].role == "system" else (None, context)
+def _with_system_prompt(step: Step, prompt: str) -> list[Message]:
+    # A system message that comes from the chat history stays.
+    replace = step.own_system_text and step.context[0].role == "system"
+    old, rest = (step.context[0], step.context[1:]) if replace else (None, step.context)
     text = with_instructions(prompt, old.content or "") if old else prompt
     return [Message(role="system", content=text), *rest]
 

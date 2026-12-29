@@ -39,6 +39,7 @@ class Step(BaseModel):
     context: list[Message]  # everything the model saw before it answered
     expected: Message  # what the recorded model answered
     tool_choice: str | None = None
+    own_system_text: bool = True  # false if a first system message comes from the history
     usage: Usage | None = None
 
 

@@ -224,6 +224,23 @@ def test_history_without_a_system_message():
     assert [m.role for m in context] == ["user", "assistant", "tool", "assistant", "user"]
 
 
+def test_system_message_of_the_history_is_not_the_text_of_the_agent():
+    execution = fixture("S10-1", "v3-memory")
+    assert all(s.own_system_text for s in extract_trajectory(execution).steps)
+    del node(execution, "AI Agent")["parameters"]["options"]["systemMessage"]
+    for history in memory_records(execution):
+        summary = deepcopy(history[0])
+        summary["id"][-1], summary["kwargs"]["content"] = "SystemMessage", "The customer is Anna."
+        history.insert(0, summary)
+    for run in runs(execution, "OpenAI Chat Model"):
+        messages = run["inputOverride"]["ai_languageModel"][0][0]["json"]["messages"]
+        start = messages[0].index("Human: ")
+        messages[0] = "System: The customer is Anna.\n" + messages[0][start:]
+    steps = extract_trajectory(execution).steps
+    assert steps[0].context[0].content == "The customer is Anna."
+    assert not any(s.own_system_text for s in steps)
+
+
 def test_thinking_in_the_history():
     execution = fixture("S10-1", "v3-memory")
     for history in memory_records(execution):
