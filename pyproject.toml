@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "n8n-retrace"
-version = "0.1.0rc1"
+version = "0.1.0rc2"
 description = "Replay recorded n8n AI Agent decisions against another prompt or model"
 readme = "README.md"
 requires-python = ">=3.12"

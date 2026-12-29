@@ -1,6 +1,6 @@
 # Release checklist
 
-For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.0-rc1` is local.
+For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.0-rc2` is local.
 
 ## State of the release candidate
 
@@ -9,13 +9,12 @@ For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.
 | Test suite on a clean clone, Windows and Linux | see the message of the tag |
 | Commands of the README against n8n 3.7.6 | `python scripts/check_readme.py` |
 | Search for keys and personal data in the whole Git history | nothing found in the files |
-| Demo with two real models (Task 11) | done after the tag, see `docs/demo-results.md` |
+| Demo with two real models (Task 11) | done, see `docs/demo-results.md` |
 | CI on GitHub | not run yet, it starts with the first push |
 
 ## 1. Decide
 
-- [ ] The tag `v0.1.0-rc1` was set before the demo. Set a new tag on the commit to release, for example `v0.1.0-rc2`, with the same version in `pyproject.toml`. Use its name in the steps below.
-- [ ] The author name and e-mail address of every commit become public with the push. To hide the address, change it before the first push. Afterwards it stays in copies.
+- [x] The author name and e-mail address of every commit become public with the push. Decision of 29 December 2026: they stay, they are public on GitHub already.
 - [ ] Decide if `PLAN.md` stays in the repository.
 
 ## 2. Name
@@ -46,7 +45,7 @@ git push -u origin v0.1
 Repository = "https://github.com/OWNER/n8n-retrace"
 ```
 
-- [ ] Push the tag: `git push origin v0.1.0-rc1`
+- [ ] Push the tag: `git push origin v0.1.0-rc2`
 
 ## 5. PyPI
 
@@ -58,7 +57,7 @@ python -m build
 python -m twine check dist/*
 ```
 
-- [ ] Look at the list of files before the upload: `python -m tarfile -l dist/n8n_retrace-0.1.0rc1.tar.gz`. It has `src`, `README.md`, `LICENSE`, `pyproject.toml`, `PKG-INFO` and `.gitignore` only.
+- [ ] Look at the list of files before the upload: `python -m tarfile -l dist/n8n_retrace-0.1.0rc2.tar.gz`. It has `src`, `README.md`, `LICENSE`, `pyproject.toml`, `PKG-INFO` and `.gitignore` only.
 - [ ] PyPI does not show images with a relative path. Before the build, change the image in the README to `https://raw.githubusercontent.com/OWNER/n8n-retrace/main/docs/images/report-changed-step.png`.
 - [ ] Test first: `python -m twine upload --repository testpypi dist/*`
 - [ ] Then: `python -m twine upload dist/*`. A version number can be used once only. `pip` installs a release candidate only with `--pre`.
@@ -67,9 +66,9 @@ python -m twine check dist/*
 ## 6. Docker image
 
 ```sh
-docker build -t ghcr.io/OWNER/n8n-retrace:0.1.0-rc1 .
-docker run --rm ghcr.io/OWNER/n8n-retrace:0.1.0-rc1 --help
-docker push ghcr.io/OWNER/n8n-retrace:0.1.0-rc1
+docker build -t ghcr.io/OWNER/n8n-retrace:0.1.0-rc2 .
+docker run --rm ghcr.io/OWNER/n8n-retrace:0.1.0-rc2 --help
+docker push ghcr.io/OWNER/n8n-retrace:0.1.0-rc2
 ```
 
 - [ ] The image is for the processor type of the build machine only. For ARM too, use `docker buildx build --platform linux/amd64,linux/arm64 --push`.
