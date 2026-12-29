@@ -319,7 +319,6 @@ def test_key_is_not_sent_to_another_baseline_endpoint(fake, monkeypatch, tmp_pat
     baseline = (*keys, "--baseline-model", "base", "--baseline-base-url")
 
     def sent():
-        assert {b["model"] for b, _ in other.requests} <= {"base"}
         requests = fake.requests + other.requests
         fake.requests.clear()
         other.requests.clear()
@@ -327,6 +326,7 @@ def test_key_is_not_sent_to_another_baseline_endpoint(fake, monkeypatch, tmp_pat
 
     with serve(tmp_path) as other:
         invoke(fake, *baseline, other.url)
+        assert [b["model"] for b, _ in other.requests] == ["base"]
         assert sent() == {"fake-1": "Bearer sk-secret", "base": None}
         invoke(fake, *baseline, other.url, "--baseline-api-key-env", "OTHER_KEY")
         assert sent() == {"fake-1": "Bearer sk-secret", "base": "Bearer sk-other"}
