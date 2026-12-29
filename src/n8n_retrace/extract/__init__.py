@@ -13,34 +13,53 @@ from n8n_retrace.extract.parser import INSTRUCTIONS_END, final_call, parser_node
 from n8n_retrace.extract.prompt import split_head
 from n8n_retrace.extract.skip import REASONS, Skip
 from n8n_retrace.extract.tool_rounds import tool_history
-from n8n_retrace.extract.tools import tool_specs
+from n8n_retrace.extract.tools import (
+    Observed,
+    has_unknown_definition,
+    observed_arguments,
+    tool_specs,
+)
 from n8n_retrace.schema import Message, Step, Trajectory
 
-__all__ = ["REASONS", "Skip", "extract_trajectory"]
+__all__ = ["REASONS", "Skip", "extract_trajectory", "observe"]
 
 
-def extract_trajectory(execution: dict) -> Trajectory:
-    """Raise `Skip` if the execution cannot be rebuilt."""
+STRUCTURE_ERRORS = (
+    AttributeError,
+    IndexError,
+    KeyError,
+    RecursionError,
+    TypeError,
+    ValueError,
+)
+
+
+def observe(execution: dict) -> Observed:
+    """Return the arguments seen for tools whose definition has to be inferred."""
     try:
-        trajectory = _extract(execution)
+        return observed_arguments(find_agent(execution))
+    except (Skip, *STRUCTURE_ERRORS):
+        return {}
+
+
+def extract_trajectory(execution: dict, observed: Observed | None = None) -> Trajectory:
+    """Raise `Skip` if the execution cannot be rebuilt.
+
+    `observed` holds tool arguments from more executions of the workflow.
+    """
+    try:
+        trajectory = _extract(execution, observe(execution) if observed is None else observed)
         trajectory.model_dump_json()  # fails on half an emoji, which no request can carry
         return trajectory
-    except (
-        AttributeError,
-        IndexError,
-        KeyError,
-        RecursionError,
-        TypeError,
-        ValueError,
-    ) as error:
+    except STRUCTURE_ERRORS as error:
         # Run data has no fixed schema. An unknown shape must not stop the other executions.
         detail = f"unexpected structure: {type(error).__name__}: {error}"
         raise Skip("missing_run_data", ascii(detail)[1:-1][:500]) from error
 
 
-def _extract(execution: dict) -> Trajectory:
+def _extract(execution: dict, observed: Observed) -> Trajectory:
     agent = find_agent(execution)
-    tools, tool_notes = tool_specs(agent)
+    tools, tool_notes = tool_specs(agent, observed)
     parser = parser_node(agent)
     if parser:
         tools.append(parser_tool(parser, tool_notes))
@@ -49,6 +68,11 @@ def _extract(execution: dict) -> Trajectory:
     notes = model_notes(agent, calls[0].model) + memory_notes(agent) + tool_notes
     if isinstance(force, str):
         notes.append("forceToolCallOnFirstIteration is an expression, its value is not recorded")
+    steps = _steps(agent, calls, parser, force is True)
+    if any(has_unknown_definition(node) for node in agent.sub_nodes.get("ai_tool", [])):
+        called = {c.name for step in steps for c in step.expected.tool_calls}
+        if unknown := called - {tool.name for tool in tools}:
+            raise Skip("unsupported_feature", f"no node explains the tools {sorted(unknown)}")
     return Trajectory(
         execution_id=execution["id"],
         workflow_id=execution["workflowId"],
@@ -59,7 +83,7 @@ def _extract(execution: dict) -> Trajectory:
         mode=execution["mode"],
         started_at=execution["startedAt"],
         tools=tools,
-        steps=_steps(agent, calls, parser, force is True),
+        steps=steps,
         fidelity="approx" if notes else "exact",
         fidelity_notes=notes,
     )

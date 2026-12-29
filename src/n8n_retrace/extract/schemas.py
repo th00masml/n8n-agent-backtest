@@ -223,3 +223,16 @@ def schema_of_example(value: Any, found: list[str]) -> dict:
     if isinstance(value, int | float):
         return {"type": "number"}
     return {"type": "null"} if value is None else {"type": "string"}
+
+
+def inferred_schema(calls: list[dict]) -> dict:
+    """Guess the schema of a tool from the arguments of its recorded calls."""
+    properties: dict[str, dict] = {}
+    for arguments in calls:
+        for key, value in arguments.items():
+            seen = schema_of_example(value, [])
+            properties[key] = seen if properties.get(key, seen) == seen else {}
+    schema: dict[str, Any] = {"type": "object", "properties": properties}
+    if required := [key for key in properties if all(key in call for call in calls)]:
+        schema["required"] = required
+    return schema

@@ -138,13 +138,9 @@ def test_thinking_blocks():
     assert reason(execution) == "thinking_blocks"
 
 
-@pytest.mark.parametrize(
-    ("type", "connection"),
-    [("toolWikipedia", "ai_tool")],
-)
-def test_unsupported_sub_nodes(type, connection):
+def test_tool_node_with_several_tools_is_unsupported():
     execution = fixture("S1-1")
-    attach(execution, "Extra", type, connection)
+    attach(execution, "Server", "mcpClientTool", "ai_tool")
     assert reason(execution) == "unsupported_feature"
 
 
@@ -366,6 +362,54 @@ def test_parser_that_is_switched_off_is_ignored():
     answer_with_text(execution, "done")
     names = [t.name for t in extract_trajectory(execution).tools]
     assert "format_final_json_response" not in names
+
+
+# Tools without a derivable schema
+
+
+def noschema():
+    return fixture("S13-1", "v3-noschema")
+
+
+def spec(trajectory, name):
+    return next(t for t in trajectory.tools if t.name == name)
+
+
+def test_schema_is_inferred_from_observed_arguments():
+    t = extract_trajectory(noschema())
+    think = spec(t, "Think_about_it")
+    assert think.provenance == "inferred"
+    assert think.description == "Use this tool to think."
+    assert think.parameters == {
+        "type": "object",
+        "properties": {"input": {"type": "string"}},
+        "required": ["input"],
+    }
+    assert spec(t, "Wikipedia").parameters == {"type": "object", "properties": {}}
+    assert spec(t, "Calculator").provenance == "declared"
+    assert any("Think about it" in note for note in t.fidelity_notes)
+
+
+def test_observed_arguments_of_several_calls_are_merged():
+    calls = [{"a": 1, "b": "x"}, {"a": "text"}, {"a": 2, "c": [1]}]
+    think = spec(extract_trajectory(noschema(), {"Think about it": calls}), "Think_about_it")
+    assert think.parameters == {
+        "type": "object",
+        "properties": {
+            "a": {},
+            "b": {"type": "string"},
+            "c": {"type": "array", "items": {"type": "number"}},
+        },
+        "required": ["a"],
+    }
+
+
+def test_called_tool_that_no_node_explains():
+    execution = noschema()
+    action = runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]["actions"][0]
+    action["action"]["metadata"]["toolName"] = "part_of_a_toolkit"
+    edit_prompt(execution, 1, '"name":"Think_about_it"', '"name":"part_of_a_toolkit"')
+    assert reason(execution) == "unsupported_feature"
 
 
 # Grades
@@ -820,3 +864,21 @@ def test_inspect_prints_emoji_on_a_console_without_them(snapshots, tmp_path):
     result = subprocess.run(command, capture_output=True, env=env, cwd=tmp_path)
     assert result.returncode == 0, result.stderr
     assert "Za\u017c" in result.stdout.decode("cp1250") and b"end" in result.stdout
+
+
+def test_extract_uses_arguments_from_all_executions(snapshots, tmp_path):
+    called, other = noschema(), noschema()
+    other["id"] = "999"
+    del runs(other, "OpenAI Chat Model")[1]
+    answer = runs(other, "OpenAI Chat Model")[0]["data"]["ai_languageModel"][0][0]["json"]
+    generation = answer["response"]["generations"][0][0]
+    generation["text"], generation["generationInfo"]["finish_reason"] = "done", "stop"
+    del other["data"]["resultData"]["runData"]["Think about it"]
+    del runs(other, "AI Agent")[0]["metadata"]["subNodeExecutionData"]
+    snapshots(called, other)
+    result = invoke("extract", "--workflow", "w1")
+    assert "approx: 2" in result.output, result.output
+    path = tmp_path / ".retrace" / "trajectories" / "host" / "w1" / "999.json"
+    tools = json.loads(path.read_text("utf-8"))["tools"]
+    think = next(t for t in tools if t["name"] == "Think_about_it")
+    assert think["parameters"]["required"] == ["input"]

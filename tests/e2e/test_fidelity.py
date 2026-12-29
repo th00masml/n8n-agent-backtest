@@ -32,7 +32,16 @@ CALLS = [
 def test_rebuilt_request_equals_the_wire_log(path, i):
     trajectory = extract_trajectory(load(path))
     rebuilt = build_request(trajectory.steps[i], trajectory.tools, "any")
-    assert canonicalize(rebuilt) == canonicalize(load(wire_files(path)[i]))
+    rebuilt, sent = canonicalize(rebuilt), canonicalize(load(wire_files(path)[i]))
+    # An inferred tool has the right name and place, but its text and schema are a guess.
+    assert [t["function"]["name"] for t in rebuilt["tools"]] == [
+        t["function"]["name"] for t in sent["tools"]
+    ]
+    for position, tool in enumerate(trajectory.tools):
+        if tool.provenance == "inferred":
+            assert trajectory.fidelity == "approx"
+            del rebuilt["tools"][position]["function"], sent["tools"][position]["function"]
+    assert rebuilt == sent
 
 
 @pytest.mark.parametrize("path", FIXTURES, ids=lambda p: f"{p.parent.parent.name}/{p.parent.name}")
@@ -47,4 +56,5 @@ def test_expected_answers_equal_the_script_of_the_fake_model(path):
         assert step.expected.content == reply.get("content")
         calls = [{"name": c.name, "arguments": c.arguments} for c in step.expected.tool_calls]
         assert calls == reply.get("tool_calls", [])
-    assert trajectory.fidelity == "exact", trajectory.fidelity_notes
+    grade = "approx" if path.parent.parent.name == "v3-noschema" else "exact"
+    assert trajectory.fidelity == grade, trajectory.fidelity_notes

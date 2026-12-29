@@ -13,7 +13,7 @@ from typing import Annotated
 import httpx
 import typer
 
-from n8n_retrace.extract import Skip, extract_trajectory
+from n8n_retrace.extract import Skip, extract_trajectory, observe
 from n8n_retrace.n8n_api import ApiError, N8nClient
 from n8n_retrace.schema import Message, Trajectory
 from n8n_retrace.snapshot import SNAPSHOTS, snapshot_dir, take_snapshot
@@ -133,10 +133,12 @@ def extract(
     for folder in folders:
         target = TRAJECTORIES / folder.relative_to(SNAPSHOTS)
         target.mkdir(parents=True, exist_ok=True)
+        paths = sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem))
+        observed = _observe_all(paths)
         skips, written = [], set()
-        for path in sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem)):
+        for path in paths:
             try:
-                trajectory = extract_trajectory(_read_snapshot(path))
+                trajectory = extract_trajectory(_read_snapshot(path), observed)
             except Skip as skip:
                 skips.append({"id": path.stem, "reason": skip.reason, "detail": skip.detail})
                 counts[skip.reason] += 1
@@ -156,6 +158,19 @@ def extract(
         typer.echo("skipped " + ", ".join(f"{r}: {n}" for r, n in sorted(counts.items())))
     if grades == ["exact: 0", "approx: 0"]:
         raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
+
+
+def _observe_all(paths: list[Path]) -> dict[str, list[dict]]:
+    """Collect tool arguments first, so that one execution can use the calls of another."""
+    observed: dict[str, list[dict]] = {}
+    for path in paths:
+        try:
+            seen = observe(_read_snapshot(path))
+        except Skip:
+            continue
+        for node, calls in seen.items():
+            observed.setdefault(node, []).extend(calls)
+    return observed
 
 
 def _read_snapshot(path: Path) -> dict:

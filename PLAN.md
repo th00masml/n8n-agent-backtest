@@ -382,7 +382,7 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
 - [x] 6b. Agent version 2.2. `AgentV2` runs tools inside the node.
 - [x] 6c. Structured Output Parser.
 - [x] 6d. Streaming on. Add server-sent events to `fakellm`.
-- [ ] 6e. A tool with no derivable schema. Infer the schema from observed arguments and grade the trajectory `approx`.
+- [x] 6e. A tool with no derivable schema. Infer the schema from observed arguments and grade the trajectory `approx`.
 
 **Check:** the fidelity test passes for 6a and 6b. Items 6c to 6e pass or appear in `docs/limits.md`.
 

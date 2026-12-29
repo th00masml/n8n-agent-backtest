@@ -6,7 +6,13 @@ from typing import Any
 
 from n8n_retrace.extract.fromai import FromAiError, schema_from_parameters
 from n8n_retrace.extract.locate import LANGCHAIN, Agent
-from n8n_retrace.extract.schemas import DRAFT_7, object_schema, schema_of_example, sent_root
+from n8n_retrace.extract.schemas import (
+    DRAFT_7,
+    inferred_schema,
+    object_schema,
+    schema_of_example,
+    sent_root,
+)
 from n8n_retrace.extract.skip import Skip
 from n8n_retrace.schema import ToolSpec
 
@@ -16,15 +22,42 @@ CALCULATOR_DESCRIPTION = (
     "Useful for getting the result of a math expression. The input to this tool should be a "
     "valid mathematical expression that could be executed by a simple calculator."
 )
+KNOWN_TOOLS = {"agentTool", "toolCalculator", "toolCode"}
+TOOLKITS = {LANGCHAIN + "mcpClientTool"}
 TEXT_INPUT = object_schema({"input": {"type": "string"}}, [])
 
 
-def tool_specs(agent: Agent) -> tuple[list[ToolSpec], list[str]]:
+Observed = dict[str, list[dict]]  # node name -> arguments of its calls
+
+
+def tool_specs(agent: Agent, observed: Observed) -> tuple[list[ToolSpec], list[str]]:
     """Return the tools in the order on the wire, and notes on what is not certain."""
     notes: list[str] = []
     # n8n sends the tools in reverse connection order.
     nodes = reversed(agent.sub_nodes.get("ai_tool", []))
-    return [_tool(node, notes) for node in nodes], notes
+    return [_tool(node, observed, notes) for node in nodes], notes
+
+
+def has_unknown_definition(node: dict) -> bool:
+    """Say if no rule derives the tool definition of this node."""
+    kind = node["type"]
+    return kind.startswith(LANGCHAIN) and kind.removeprefix(LANGCHAIN) not in KNOWN_TOOLS
+
+
+def observed_arguments(agent: Agent) -> Observed:
+    """Return the arguments of the recorded calls of tools without a derivable schema."""
+    observed: Observed = {}
+    for node in agent.sub_nodes.get("ai_tool", []):
+        if not has_unknown_definition(node):
+            continue
+        for run in agent.run_data.get(node["name"], []):
+            arguments = run["inputOverride"]["ai_tool"][0][0]["json"]
+            if agent.version < 3 and arguments.keys() == {"query"}:
+                # Agent 2 records the text of a tool with one text input this way.
+                if isinstance(arguments["query"], str):
+                    arguments = {"input": arguments["query"]}
+            observed.setdefault(node["name"], []).append(arguments)
+    return observed
 
 
 def tool_name(node_name: str) -> str:
@@ -34,7 +67,7 @@ def tool_name(node_name: str) -> str:
     return name
 
 
-def _tool(node: dict, notes: list[str]) -> ToolSpec:
+def _tool(node: dict, observed: Observed, notes: list[str]) -> ToolSpec:
     kind, parameters = node["type"], node["parameters"]
     name = tool_name(node["name"])
     before = len(notes)
@@ -57,8 +90,12 @@ def _tool(node: dict, notes: list[str]) -> ToolSpec:
             notes += [f"{node['name']}: {item}" for item in found]
         except FromAiError as error:
             raise Skip("missing_run_data", f"{node['name']}: {error}") from error
+    elif kind in TOOLKITS:
+        raise Skip("unsupported_feature", f"{node['name']} offers several tools")
     else:
-        raise Skip("unsupported_feature", f"tool type {kind}")
+        description = parameters.get("description") or parameters.get("toolDescription") or ""
+        schema = inferred_schema(observed.get(node["name"], []))
+        notes.append(f"{node['name']}: definition inferred, type {kind.removeprefix(LANGCHAIN)}")
     if description.startswith("="):
         notes.append(f"{node['name']}: the description is an expression, its value is not recorded")
     return ToolSpec(
