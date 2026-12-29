@@ -226,16 +226,17 @@ def _ask(http: httpx.Client, run: Run, question: Question, seed: int | None) -> 
         del body["temperature"]
         response, latency, error = _post(http, target, body)
     data = message = usage = None
+    # Mask before the cut, or a part of the key could stay.
+    text = "" if response is None else _mask(response.text, target.key)[:500]
     if response is not None and response.is_success:
         try:
             data = response.json()
             message, usage = _message(data), _usage(data)
         except (AttributeError, IndexError, KeyError, TypeError, ValueError):
-            error = f"unusable answer: {response.text[:500]}"
+            error = f"unusable answer: {text}"
+            data = _mask(data, target.key)
     elif response is not None:
-        error = f"HTTP {response.status_code}: {response.text[:500]}"
-    if error and target.key:
-        error = error.replace(target.key, "***")
+        error = f"HTTP {response.status_code}: {text}"
     run.add(
         {
             "side": target.side,
@@ -255,6 +256,17 @@ def _ask(http: httpx.Client, run: Run, question: Question, seed: int | None) -> 
         hint = FATAL[response.status_code]
         raise ReplayError(f"{target.model} at {target.base_url}: {error} ({hint})")
     return error is None
+
+
+def _mask(value: Any, key: str | None) -> Any:
+    """Return the value without the key, which a server can repeat in its errors."""
+    if not key:
+        return value
+    if isinstance(value, dict):
+        return {name: _mask(item, key) for name, item in value.items()}
+    if isinstance(value, list):
+        return [_mask(item, key) for item in value]
+    return value.replace(key, "***") if isinstance(value, str) else value
 
 
 def _body(question: Question, seed: int | None) -> dict[str, Any]:

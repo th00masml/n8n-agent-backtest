@@ -359,8 +359,11 @@ def _replayable(workflow: str, include_approx: bool) -> Sources:
 def _key(variable: str | None) -> str | None:
     if variable is None:
         return None
-    if not (key := os.environ.get(variable)):
+    # A key that was read from a file can end with a line end.
+    if not (key := os.environ.get(variable, "").strip()):
         raise _fail(f"set the environment variable {variable}")
+    if not (key.isascii() and key.isprintable()):
+        raise _fail(f"the key in {variable} has characters that a header cannot contain")
     return key
 
 

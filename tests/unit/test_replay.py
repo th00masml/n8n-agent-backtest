@@ -306,6 +306,41 @@ def test_key_is_not_sent_to_another_baseline_endpoint(fake, monkeypatch, tmp_pat
     assert sent() == {"fake-1": "Bearer sk-secret", "base": "Bearer sk-secret"}
 
 
+@pytest.mark.parametrize("end", ["\r", "\n", "\r\n"])
+def test_line_end_after_the_key_is_dropped(fake, monkeypatch, end):
+    store("S1-1")
+    monkeypatch.setenv("MY_KEY", "sk-secret" + end)
+    assert invoke(fake, "--api-key-env", "MY_KEY").exit_code == 0
+    assert fake.requests[0][1]["Authorization"] == "Bearer sk-secret"
+
+
+@pytest.mark.parametrize("key", ["sk-sécret", "sk-sec\nret", " "])
+def test_key_that_cannot_be_sent(fake, monkeypatch, key):
+    store("S1-1")
+    monkeypatch.setenv("MY_KEY", key)
+    result = invoke(fake, "--api-key-env", "MY_KEY")
+    assert result.exit_code == 2 and "MY_KEY" in result.output
+    assert "sk-" not in result.output and not RUNS.exists()
+
+
+def test_key_in_a_failed_answer_is_not_stored(fake, monkeypatch):
+    store("S1-1")
+    monkeypatch.setenv("MY_KEY", "sk-secret")
+    answer = {"error": {"message": "bad key sk-secret", "tried": ["sk-secret"]}}
+    fake.fault = lambda body, count: (200, answer)
+    invoke(fake, "--api-key-env", "MY_KEY")
+    assert results()[0]["response"] == {"error": {"message": "bad key ***", "tried": ["***"]}}
+    assert "sk-secret" not in (run_folder() / "results.jsonl").read_text("utf-8")
+
+
+def test_key_that_crosses_the_cut_of_a_long_error(fake, monkeypatch):
+    store("S1-1")
+    monkeypatch.setenv("MY_KEY", "sk-secret-0123456789")
+    fake.fault = lambda body, count: (401, {"error": "x" * 475 + " sk-secret-0123456789"})
+    result = invoke(fake, "--api-key-env", "MY_KEY")
+    assert "sk-" not in result.output and "sk-" not in results()[0]["error"]
+
+
 @pytest.mark.parametrize("url", ["ftp://x/v1", "http://me:pw@host/v1", "http://host/v1?key=x"])
 def test_base_urls_that_are_refused(fake, url):
     store("S1-1")
