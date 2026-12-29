@@ -10,21 +10,24 @@ from n8n_retrace.extract.skip import Skip
 SYSTEM, HUMAN = "System: ", "Human: "
 
 
-def split_head(prompt: str, template: str | None) -> tuple[str | None, str]:
-    """Return the system and user text of a prompt without history.
+def split_head(prompt: str, template: str | None, history: str = "") -> tuple[str | None, str]:
+    """Return the system and user text of a prompt without this run's tool history.
 
-    `template` is the system message parameter of the agent. It decides if the text has more
-    than one possible boundary.
+    `history` is the flattened chat history between the two texts. `template` is the system
+    message parameter of the agent. It decides if the text has more than one possible boundary.
     """
-    if prompt.startswith(HUMAN):
-        return None, prompt.removeprefix(HUMAN)
+    boundary = f"{history}\n{HUMAN}" if history else HUMAN
+    if prompt.startswith(boundary):
+        return None, prompt.removeprefix(boundary)
     if not prompt.startswith(SYSTEM):
         raise Skip("missing_run_data", "the recorded prompt has an unknown form")
-    body, boundary = prompt.removeprefix(SYSTEM), "\n" + HUMAN
+    body, boundary = prompt.removeprefix(SYSTEM), "\n" + boundary
     splits = [
         (body[: m.start()], body[m.start() + len(boundary) :])
         for m in re.finditer(re.escape(boundary), body)
     ]
+    if history and not splits:
+        raise Skip("missing_run_data", "the chat history does not match the recorded prompt")
     if len(splits) > 1 and template is not None:
         splits = [s for s in splits if _can_produce(template, s[0])]
     if len(splits) != 1:

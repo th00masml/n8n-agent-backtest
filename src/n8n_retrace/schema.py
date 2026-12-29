@@ -25,6 +25,7 @@ class Message(BaseModel):
     content: str | None = None
     tool_calls: list[ToolCall] = []
     tool_call_id: str | None = None
+    name: str | None = None  # n8n names the tool in results that come from chat memory
 
 
 class Usage(BaseModel):

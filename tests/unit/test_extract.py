@@ -146,7 +146,7 @@ def test_thinking_blocks():
 
 @pytest.mark.parametrize(
     ("type", "connection"),
-    [("memoryBufferWindow", "ai_memory"), ("toolWikipedia", "ai_tool")],
+    [("toolWikipedia", "ai_tool")],
 )
 def test_unsupported_sub_nodes(type, connection):
     execution = fixture("S1-1")
@@ -170,6 +170,76 @@ def test_tool_result_that_differs_from_the_recorded_prompt_is_never_used():
     execution = fixture("S3-1")
     runs(execution, "Order label")[0]["data"]["ai_tool"][0][0]["json"]["response"] = "edited"
     assert reason(execution) == "missing_run_data"
+
+
+# Chat memory
+
+
+def memory_records(execution):
+    return [
+        run["data"]["ai_memory"][0][0]["json"]["chatHistory"]
+        for run in runs(execution, "Simple Memory")
+    ]
+
+
+def test_history_comes_before_the_user_text():
+    context = extract_trajectory(fixture("S10-1", "v3-memory")).steps[0].context
+    roles = ["system", "user", "assistant", "tool", "assistant", "user"]
+    assert [m.role for m in context] == roles
+    assert context[3].name == "Look_up_order"
+    assert context[-1].content.endswith("And its label?")
+
+
+def test_history_that_is_not_in_the_prompt_is_not_used():
+    execution = fixture("S10-1", "v3-memory")
+    for history in memory_records(execution):
+        history[0]["kwargs"]["content"] = "edited"
+    assert reason(execution) == "missing_run_data"
+
+
+def test_orphans_that_n8n_drops_from_a_cut_history():
+    execution = fixture("S10-1", "v3-memory")
+    orphan = memory_records(execution)[0][2]
+    for history in memory_records(execution):
+        history.insert(0, deepcopy(orphan))
+    context = extract_trajectory(execution).steps[0].context
+    assert [m.role for m in context][:3] == ["system", "user", "assistant"]
+
+
+def test_a_dropped_user_message_is_not_taken_for_an_orphan():
+    execution = fixture("S10-1", "v3-memory")
+    for history in memory_records(execution):
+        history.insert(0, deepcopy(history[0]))
+    assert reason(execution) == "missing_run_data"
+
+
+def test_history_without_a_system_message():
+    execution = fixture("S10-1", "v3-memory")
+    del node(execution, "AI Agent")["parameters"]["options"]["systemMessage"]
+    for run in runs(execution, "OpenAI Chat Model"):
+        messages = run["inputOverride"]["ai_languageModel"][0][0]["json"]["messages"]
+        messages[0] = messages[0][messages[0].index("Human: ") :]
+    context = extract_trajectory(execution).steps[0].context
+    assert [m.role for m in context] == ["user", "assistant", "tool", "assistant", "user"]
+
+
+def test_thinking_in_the_history():
+    execution = fixture("S10-1", "v3-memory")
+    for history in memory_records(execution):
+        history[1]["kwargs"]["additional_kwargs"] = {"reasoning_content": "hm"}
+    assert reason(execution) == "thinking_blocks"
+
+
+def test_missing_memory_record():
+    execution = fixture("S10-1", "v3-memory")
+    del execution["data"]["resultData"]["runData"]["Simple Memory"]
+    assert reason(execution) == "missing_run_data"
+
+
+def test_other_memory_node_is_approx():
+    execution = fixture("S10-1", "v3-memory")
+    node(execution, "Simple Memory")["type"] = LANGCHAIN + "memoryPostgresChat"
+    assert extract_trajectory(execution).fidelity == "approx"
 
 
 # Grades

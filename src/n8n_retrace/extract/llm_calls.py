@@ -23,6 +23,7 @@ RESPONSES_MODELS = re.compile(r"codex|gpt-5\.[24]-pro")
 
 @dataclass
 class ModelCall:
+    execution_index: int
     prompt: str  # all messages, flattened to text by LangChain
     text: str
     asked_for_tools: bool
@@ -56,6 +57,7 @@ def _call(run: dict) -> ModelCall:
         raise Skip("missing_run_data", f"{len(prompts)} prompts in one model call")
     tracing = (run.get("metadata") or {}).get("tracing") or {}
     return ModelCall(
+        execution_index=run["executionIndex"],
         prompt=prompts[0],
         text=generation["text"],
         asked_for_tools=info.get("finish_reason") == "tool_calls",

@@ -2,6 +2,13 @@
 
 from n8n_retrace.extract.llm_calls import ModelCall, model_calls, model_notes
 from n8n_retrace.extract.locate import Agent, find_agent
+from n8n_retrace.extract.memory import (
+    flattened,
+    history_before,
+    memory_notes,
+    messages,
+    possible_histories,
+)
 from n8n_retrace.extract.prompt import split_head
 from n8n_retrace.extract.skip import REASONS, Skip
 from n8n_retrace.extract.tool_rounds import read_history, tool_exchanges
@@ -35,7 +42,7 @@ def _extract(execution: dict) -> Trajectory:
     tools, tool_notes = tool_specs(agent)
     calls = model_calls(agent)
     force = agent.options.get("forceToolCallOnFirstIteration", False)
-    notes = model_notes(agent, calls[0].model) + tool_notes
+    notes = model_notes(agent, calls[0].model) + memory_notes(agent) + tool_notes
     if isinstance(force, str):
         notes.append("forceToolCallOnFirstIteration is an expression, its value is not recorded")
     return Trajectory(
@@ -65,10 +72,7 @@ def _steps(agent: Agent, calls: list[ModelCall], force: bool) -> list[Step]:
     ends = [count for _, count in seen[1:]] + [len(exchanges)]
     steps = []
     for i, (call, (head, count), end) in enumerate(zip(calls, seen, ends, strict=True)):
-        system, user = split_head(head, template)
-        context = [Message(role="user", content=user)]
-        if system is not None:
-            context.insert(0, Message(role="system", content=system))
+        context = _context(head, template, history_before(agent, call))
         asked = [e.call for e in exchanges[count:end]]
         if not asked and (call.asked_for_tools or not call.text):
             raise Skip("missing_run_data", f"the answer of model call {i} is not recorded")
@@ -82,3 +86,16 @@ def _steps(agent: Agent, calls: list[ModelCall], force: bool) -> list[Step]:
             )
         )
     return steps
+
+
+def _context(head: str, template: str | None, recorded: list[dict]) -> list[Message]:
+    """Return the messages before this run's tool history."""
+    for history in possible_histories(recorded):
+        try:
+            system, user = split_head(head, template, flattened(history))
+        except Skip as skip:
+            failure = skip
+            continue
+        start = [] if system is None else [Message(role="system", content=system)]
+        return [*start, *messages(history), Message(role="user", content=user)]
+    raise failure
