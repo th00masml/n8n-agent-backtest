@@ -36,11 +36,24 @@ class RecordingHandler(Handler):
             self.server.requests.append((body, dict(self.headers)))
             count = len(self.server.requests)
         if fault := self.server.fault(body, count):
-            self._send(*fault)
+            fault(self) if callable(fault) else self._send(*fault)
             return
         connection, self.rfile = self.rfile, io.BytesIO(raw)
         super().do_POST()
         self.rfile = connection
+
+
+def send_raw(handler, chunks, pause=0, **headers):
+    handler.send_response(200)
+    for name, value in headers.items():
+        handler.send_header(name.replace("_", "-"), value)
+    handler.send_header("Connection", "close")
+    handler.end_headers()
+    for chunk in chunks:
+        handler.wfile.write(chunk)
+        handler.wfile.flush()
+        time.sleep(pause)
+    handler.close_connection = True
 
 
 @contextmanager
@@ -558,6 +571,38 @@ def test_unusable_answer_is_a_failed_step(fake, payload):
     assert invoke(fake, "--concurrency", "1").exit_code == 0
     assert [bool(r["error"]) for r in results()] == [True, False]
     assert results()[0]["response"] == payload
+
+
+@pytest.mark.parametrize(
+    "payload",
+    [
+        reply({"content": ""}, finish_reason="error", error={"code": 502, "message": "died"})[1],
+        reply({"content": ""}, finish_reason="error")[1],
+        {**reply({"content": "Hal"})[1], "error": {"code": 502, "message": "died"}},
+    ],
+)
+def test_provider_error_inside_an_answer_is_a_failed_step(fake, payload):
+    store("S2-1")
+    fake.fault = lambda body, count: (200, payload) if count == 1 else None
+    assert "1 failed" in invoke(fake, "--concurrency", "1").output
+    assert results()[0]["message"] is None and results()[0]["response"] == payload
+    assert "1 requests" in invoke(fake, "--run-id", run_folder().name).output
+
+
+def test_arguments_that_are_nested_too_deep(fake):
+    store("S2-1")
+    deep = "[" * 100_000
+    fake.fault = lambda body, count: reply({"tool_calls": [call(deep)]}) if count == 1 else None
+    assert invoke(fake, "--concurrency", "1").exit_code == 0
+    assert results()[0]["message"]["tool_calls"][0]["arguments"] == deep
+
+
+def test_answer_that_is_nested_too_deep(fake):
+    store("S2-1")
+    raw = b"[" * 100_000
+    fake.fault = lambda body, count: (lambda h: send_raw(h, [raw])) if count == 1 else None
+    assert invoke(fake, "--concurrency", "1").exit_code == 0
+    assert "unusable answer" in results()[0]["error"]
 
 
 # Resume

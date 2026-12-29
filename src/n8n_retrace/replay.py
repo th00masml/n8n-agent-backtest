@@ -31,6 +31,9 @@ FATAL = {401: "check the API key", 402: "check the credit", 404: "check the mode
 CHANGEABLE = {"max_steps", "concurrency", "api_key_env", "baseline_api_key_env"}
 
 
+UNUSABLE = (AttributeError, IndexError, KeyError, RecursionError, TypeError, ValueError)
+
+
 class ReplayError(Exception):
     """The run cannot start or go on."""
 
@@ -234,7 +237,7 @@ def _ask(http: httpx.Client, run: Run, question: Question, seed: int | None) -> 
         try:
             data = response.json()
             message, usage = _message(data), _usage(data)
-        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+        except UNUSABLE:
             error = f"unusable answer: {text}"
             data = _mask(data, target.key)
     elif response is not None:
@@ -294,7 +297,7 @@ def _rejects_temperature(response: httpx.Response) -> bool:
         error = response.json()["error"]
         # Other fields can repeat the question or the answer of the model.
         text = f"{error['message']} {error.get('param')}"
-    except (KeyError, TypeError, ValueError):
+    except UNUSABLE:
         pass
     return re.search(r"\btemperature\b", text, re.IGNORECASE) is not None
 
@@ -335,7 +338,11 @@ def _sleep(seconds: float) -> None:
 
 def _message(data: Any) -> dict[str, Any]:
     """Return the answer in the form of `Message`. Arguments that are no JSON stay text."""
-    message = data["choices"][0]["message"]
+    choice = data["choices"][0]
+    # Gateways report a failed provider in this way, together with HTTP 200.
+    if data.get("error") or choice.get("error") or choice.get("finish_reason") == "error":
+        raise ValueError("the provider failed")
+    message = choice["message"]
     content = message.get("content")
     if isinstance(content, list):
         content = "".join(part.get("text") or "" for part in content)
@@ -359,7 +366,7 @@ def _arguments(value: Any) -> Any:
         return value
     try:
         return json.loads(value)
-    except ValueError:
+    except (RecursionError, ValueError):
         return value
 
 
