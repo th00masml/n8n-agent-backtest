@@ -1,6 +1,7 @@
 """Send the recorded questions to another model and store its answers."""
 
 import json
+import re
 import subprocess
 import threading
 import time
@@ -222,9 +223,10 @@ def _ask(http: httpx.Client, run: Run, question: Question, seed: int | None) -> 
         del body["temperature"]
     response, latency, error = _post(http, target, body)
     if response is not None and _rejects_temperature(response) and "temperature" in body:
-        run.stop_temperature(target.side)
         del body["temperature"]
         response, latency, error = _post(http, target, body)
+        if response is not None and response.is_success:
+            run.stop_temperature(target.side)
     data = message = usage = None
     # Mask before the cut, or a part of the key could stay.
     text = "" if response is None else _mask(response.text, target.key)[:500]
@@ -245,6 +247,7 @@ def _ask(http: httpx.Client, run: Run, question: Question, seed: int | None) -> 
             "execution_id": question.trajectory.execution_id,
             "step": question.step.index,
             "repeat": question.repeat,
+            "temperature": body.get("temperature"),
             "message": message,
             "usage": usage,
             "latency_s": latency,
@@ -284,7 +287,16 @@ def _with_system_prompt(context: list[Message], prompt: str) -> list[Message]:
 
 
 def _rejects_temperature(response: httpx.Response) -> bool:
-    return response.status_code == 400 and "temperature" in response.text.lower()
+    if response.status_code != 400:
+        return False
+    text = response.text
+    try:
+        error = response.json()["error"]
+        # Other fields can repeat the question or the answer of the model.
+        text = f"{error['message']} {error.get('param')}"
+    except (KeyError, TypeError, ValueError):
+        pass
+    return re.search(r"\btemperature\b", text, re.IGNORECASE) is not None
 
 
 def _post(

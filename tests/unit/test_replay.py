@@ -439,6 +439,56 @@ def test_endpoint_that_rejects_temperature(fake):
     assert all(r["error"] is None for r in results())
 
 
+def test_error_about_something_else_keeps_the_temperature(fake):
+    store("S2-1", "S3-1")
+    error = {"error": {"message": "Invalid schema for function 'temperature'"}}
+    fake.fault = lambda body, count: (400, error) if count in (2, 3) else None
+    assert invoke(fake, "--concurrency", "1").exit_code == 0
+    sent = ["temperature" in body for body, _ in fake.requests]
+    assert sent == [True, True, False, True, True, True]
+    assert config()["without_temperature"] == []
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        {"message": "Failed to call a function.", "failed_generation": '{"a": "temperature"}'},
+        {"message": "Invalid schema for function 'set_temperature'"},
+    ],
+)
+def test_400_that_only_contains_the_word_temperature(fake, error):
+    store("S2-1")
+    fake.fault = lambda body, count: (400, {"error": error}) if count == 1 else None
+    invoke(fake, "--concurrency", "1")
+    assert ["temperature" in body for body, _ in fake.requests] == [True, True]
+
+
+@pytest.mark.parametrize(
+    "answer",
+    [
+        {"error": {"message": "Unsupported value", "param": "temperature"}},
+        {"error": "Temperature is not supported"},
+        {"detail": [{"loc": ["body", "temperature"], "msg": "Extra inputs are not permitted"}]},
+    ],
+)
+def test_forms_of_the_temperature_error(fake, answer):
+    store("S1-1")
+    fake.fault = lambda body, count: (400, answer) if "temperature" in body else None
+    assert invoke(fake).exit_code == 0
+    assert config()["without_temperature"] == ["candidate"]
+
+
+def test_temperature_of_each_answer_is_stored(fake):
+    store("S1-1")
+    baseline = ("--baseline-model", "contrarian", "--baseline-base-url", fake.url)
+    fake.fault = lambda body, count: (
+        rejects_temperature(body, count) if body["model"] == "contrarian" else None
+    )
+    invoke(fake, *baseline)
+    assert {r["side"]: r["temperature"] for r in results()} == {"candidate": 0, "baseline": None}
+    assert config()["without_temperature"] == ["baseline"]
+
+
 def test_other_400_is_not_retried(fake):
     store("S2-1")
     fake.fault = lambda body, count: (400, {"error": "too long"}) if count == 1 else None
