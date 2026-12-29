@@ -59,6 +59,7 @@ python -m twine check dist/*
 ```
 
 - [ ] Look at the list of files before the upload: `python -m tarfile -l dist/n8n_retrace-0.1.0rc1.tar.gz`. It has `src`, `README.md`, `LICENSE`, `pyproject.toml`, `PKG-INFO` and `.gitignore` only.
+- [ ] PyPI does not show images with a relative path. Before the build, change the image in the README to `https://raw.githubusercontent.com/OWNER/n8n-retrace/main/docs/images/report-changed-step.png`.
 - [ ] Test first: `python -m twine upload --repository testpypi dist/*`
 - [ ] Then: `python -m twine upload dist/*`. A version number can be used once only. `pip` installs a release candidate only with `--pre`.
 - [ ] Change the install section of the README to `pip install n8n-retrace`.
