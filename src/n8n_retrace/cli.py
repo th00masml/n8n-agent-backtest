@@ -16,6 +16,15 @@ import typer
 from n8n_retrace.extract import Skip, extract_trajectory, observe
 from n8n_retrace.extract.tools import Observation
 from n8n_retrace.n8n_api import ApiError, N8nClient
+from n8n_retrace.replay import (
+    ReplayError,
+    Run,
+    Sources,
+    Target,
+    load_trajectories,
+    questions,
+    send,
+)
 from n8n_retrace.schema import Message, Trajectory
 from n8n_retrace.snapshot import SNAPSHOTS, snapshot_dir, take_snapshot
 
@@ -27,6 +36,7 @@ app = typer.Typer(
 
 EXIT_USAGE = 2
 EXIT_NOTHING_TO_REPLAY = 3
+EXIT_INTERRUPTED = 130
 TRAJECTORIES = Path(".retrace") / "trajectories"
 
 
@@ -72,6 +82,22 @@ def _base_url(value: str) -> str:
         raise typer.BadParameter(str(error)) from error
     if url.scheme not in ("http", "https") or not url.host:
         raise typer.BadParameter("give a full URL, for example https://n8n.example.com")
+    return value
+
+
+def _endpoint(value: str | None) -> str | None:
+    if value is None:
+        return None
+    url = httpx.URL(_base_url(value))
+    # The address is stored with the run, so it must not contain a key.
+    if url.userinfo or url.query:
+        raise typer.BadParameter("give the address only, and the key with --api-key-env")
+    return value.rstrip("/")
+
+
+def _run_id(value: str | None) -> str | None:
+    if value is not None and not re.fullmatch(r"[\w-]+", value):
+        raise typer.BadParameter("a run id has only letters, digits, _ and -")
     return value
 
 
@@ -224,9 +250,130 @@ def _show_message(label: str, message: Message) -> None:
 
 
 @app.command()
-def replay() -> None:
+def replay(
+    workflow: Annotated[str, typer.Option(callback=_workflow_id, help="Workflow id.")],
+    model: Annotated[str, typer.Option(help="Model to ask.")],
+    base_url: Annotated[
+        str, typer.Option(callback=_endpoint, help="OpenAI-compatible address, ends with /v1.")
+    ],
+    api_key_env: Annotated[
+        str | None, typer.Option(metavar="VAR", help="Environment variable with the API key.")
+    ] = None,
+    system_prompt: Annotated[
+        Path | None, typer.Option(metavar="FILE", help="Text that replaces the system message.")
+    ] = None,
+    repeats: Annotated[int, typer.Option(min=1, help="Times to ask each question.")] = 1,
+    seed: Annotated[int | None, typer.Option(help="Seed to send with each request.")] = None,
+    include_approx: Annotated[
+        bool, typer.Option("--include-approx", help="Also use trajectories graded approx.")
+    ] = False,
+    baseline_model: Annotated[
+        str | None, typer.Option(help="The recorded model, to measure the noise floor.")
+    ] = None,
+    baseline_base_url: Annotated[
+        str | None, typer.Option(callback=_endpoint, help="Address of the baseline model.")
+    ] = None,
+    baseline_repeats: Annotated[
+        int | None, typer.Option(min=1, help="Times to ask the baseline. Default 1.")
+    ] = None,
+    baseline_api_key_env: Annotated[
+        str | None,
+        typer.Option(
+            metavar="VAR",
+            help="Variable with its API key. Default: --api-key-env if the address is the same.",
+        ),
+    ] = None,
+    max_steps: Annotated[int, typer.Option(min=1, help="Most requests to send.")] = 500,
+    concurrency: Annotated[int, typer.Option(min=1, help="Requests at the same time.")] = 4,
+    run_id: Annotated[
+        str | None,
+        typer.Option(callback=_run_id, help="Resume this run. Repeat its other options."),
+    ] = None,
+) -> None:
     """Ask another model the same questions."""
-    _stub("replay")
+    arguments = {k: str(v) if isinstance(v, Path) else v for k, v in locals().items()}
+    del arguments["run_id"]
+    if (baseline_model is None) != (baseline_base_url is None):
+        raise _fail("give --baseline-model and --baseline-base-url together")
+    if baseline_model is None and (baseline_repeats or baseline_api_key_env):
+        raise _fail("the baseline options need --baseline-model")
+    prompt = _read_prompt(system_prompt) if system_prompt else None
+    key = _key(api_key_env)
+    targets = [Target("candidate", model, base_url, repeats, key, prompt)]
+    config = {
+        "endpoint_host": httpx.URL(base_url).netloc.decode(),
+        "baseline_endpoint_host": None,
+        "arguments": arguments,
+        "system_prompt": prompt,
+    }
+    if baseline_model and baseline_base_url:
+        baseline_key = _key(baseline_api_key_env)
+        if baseline_api_key_env is None and baseline_base_url == base_url:
+            baseline_key = key
+        repeated = baseline_repeats or 1
+        targets.append(
+            Target("baseline", baseline_model, baseline_base_url, repeated, baseline_key)
+        )
+        config["baseline_endpoint_host"] = httpx.URL(baseline_base_url).netloc.decode()
+    try:
+        found = Run.resume(run_id, config) if run_id else None
+        sources = found.sources() if found else _replayable(workflow, include_approx)
+        answered = found.answered() if found else set()
+        asked = [q for q in questions(sources, targets) if q.key not in answered]
+        typer.echo(f"{len(asked)} requests")
+        if len(asked) > max_steps:
+            raise _fail("that is more than --max-steps allows, nothing was sent")
+        current = found or Run.create(config, sources)
+        typer.echo(f"run {current.folder.name} in {current.folder}")
+        again = f"repeat the command with --run-id {current.folder.name} to send the missing ones"
+        try:
+            counts = send(current, asked, seed, concurrency)
+        except KeyboardInterrupt:
+            typer.echo(f"interrupted, {again}", err=True)
+            raise typer.Exit(EXIT_INTERRUPTED) from None
+        except ReplayError as error:
+            raise ReplayError(f"{error}\n{again}") from error
+    except ReplayError as error:
+        raise _fail(str(error)) from error
+    typer.echo(f"{counts['answered']} answered, {counts['failed']} failed")
+    if counts["failed"]:
+        typer.echo(f"see results.jsonl for the errors, or {again}", err=True)
+        if not counts["answered"] and not answered:
+            raise typer.Exit(EXIT_USAGE)
+
+
+def _replayable(workflow: str, include_approx: bool) -> Sources:
+    folders = sorted(f for f in TRAJECTORIES.glob(f"*/{workflow}") if f.is_dir())
+    if not folders:
+        raise _fail(f"no trajectories of workflow {workflow}, run extract first")
+    sources = load_trajectories(folders)
+    used = [(s, t) for s, t in sources if include_approx or t.fidelity == "exact"]
+    if left_out := len(sources) - len(used):
+        typer.echo(f"left out, graded approx: {left_out} (see --include-approx)")
+    if not used:
+        typer.echo("nothing to replay", err=True)
+        raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
+    return used
+
+
+def _key(variable: str | None) -> str | None:
+    if variable is None:
+        return None
+    if not (key := os.environ.get(variable)):
+        raise _fail(f"set the environment variable {variable}")
+    return key
+
+
+def _read_prompt(path: Path) -> str:
+    try:
+        text = path.read_text(encoding="utf-8-sig").rstrip("\n")
+    except (OSError, UnicodeDecodeError) as error:
+        raise _fail(f"cannot read {path}: {error}") from error
+    if not text.strip():
+        raise _fail(f"{path} is empty")
+    if "{{" in text:
+        typer.echo(f"note: {{{{ }}}} in {path} is sent as it is, n8n does not evaluate it")
+    return text
 
 
 @app.command()

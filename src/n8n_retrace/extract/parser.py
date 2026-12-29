@@ -19,6 +19,7 @@ DESCRIPTION = (
     "The output from this tool will be directly returned to the user."
 )
 
+INSTRUCTIONS_START = f"IMPORTANT: For your response to user, you MUST use the `{TOOL_NAME}` tool"
 INSTRUCTIONS_END = "Only use this tool once you are ready to provide your final answer."
 
 
@@ -77,3 +78,11 @@ def _is_plain_answer(recorded: str, answer: str) -> bool:
     except ValueError:
         return recorded.strip() == answer.strip()
     return json.loads(recorded) in (value, {"output": value})
+
+
+def with_instructions(prompt: str, recorded: str) -> str:
+    """Return a new system text with the parser instructions that n8n added to the recorded one."""
+    start = recorded.rfind(INSTRUCTIONS_START)
+    if start < 0 or not recorded.endswith(INSTRUCTIONS_END):
+        return prompt
+    return f"{prompt}\n\n{recorded[start:]}"

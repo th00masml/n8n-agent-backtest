@@ -1,0 +1,347 @@
+"""Send the recorded questions to another model and store its answers."""
+
+import json
+import subprocess
+import threading
+import time
+from collections import Counter
+from collections.abc import Iterator
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from importlib.metadata import version
+from pathlib import Path
+from typing import Any
+
+import httpx
+
+from n8n_retrace.extract.parser import with_instructions
+from n8n_retrace.n8n_api import retry_wait
+from n8n_retrace.schema import Message, Step, Trajectory, Usage
+from n8n_retrace.wire import build_request
+
+RUNS = Path(".retrace") / "runs"
+TIMEOUT = 120
+CONNECT_TIMEOUT = 10
+RETRIES = 3
+# Every other request would fail in the same way.
+FATAL = {401: "check the API key", 402: "check the credit", 404: "check the model and the URL"}
+# These settings can change when a run is resumed.
+CHANGEABLE = {"max_steps", "concurrency", "api_key_env", "baseline_api_key_env"}
+
+
+class ReplayError(Exception):
+    """The run cannot start or go on."""
+
+
+@dataclass
+class Target:
+    """A model to ask."""
+
+    side: str  # "candidate" or "baseline"
+    model: str
+    base_url: str
+    repeats: int
+    key: str | None = field(default=None, repr=False)
+    system_prompt: str | None = None
+
+
+@dataclass
+class Question:
+    target: Target
+    source: str  # <n8n host>/<workflow id>
+    trajectory: Trajectory
+    step: Step
+    repeat: int
+
+    @property
+    def key(self) -> tuple:
+        return self.target.side, self.source, self.trajectory.execution_id, *self.position
+
+    @property
+    def position(self) -> tuple[int, int]:
+        return self.step.index, self.repeat
+
+
+Sources = list[tuple[str, Trajectory]]
+
+
+def load_trajectories(folders: list[Path]) -> Sources:
+    return [
+        (f"{folder.parent.name}/{folder.name}", Trajectory.model_validate_json(path.read_bytes()))
+        for folder in folders
+        for path in sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem))
+    ]
+
+
+def questions(sources: Sources, targets: list[Target]) -> list[Question]:
+    return [
+        Question(target, source, trajectory, step, repeat)
+        for target in targets
+        for repeat in range(target.repeats)
+        for source, trajectory in sources
+        for step in trajectory.steps
+    ]
+
+
+class Run:
+    """The folder of one replay. Nothing in it is ever deleted."""
+
+    def __init__(self, folder: Path, config: dict[str, Any]) -> None:
+        self.folder, self.config = folder, config
+        self._lock = threading.Lock()
+
+    @classmethod
+    def create(cls, config: dict[str, Any], sources: Sources) -> "Run":
+        now = datetime.now(UTC)
+        name = f"{now:%Y%m%d-%H%M%S}"
+        folder, number = RUNS / name, 1
+        while True:
+            try:
+                folder.mkdir(parents=True)
+                break
+            except FileExistsError:
+                number += 1
+                folder = RUNS / f"{name}-{number}"
+        lines = [
+            json.dumps({"source": source, "trajectory": t.model_dump(mode="json")}) + "\n"
+            for source, t in sources
+        ]
+        (folder / "trajectories.jsonl").write_text("".join(lines), encoding="utf-8")
+        run = cls(
+            folder,
+            {
+                "run_id": folder.name,
+                "started_at": now.isoformat(timespec="seconds").replace("+00:00", "Z"),
+                "tool_version": version("n8n-retrace"),
+                "git_commit": _git_commit(),
+                **config,
+                "without_temperature": [],
+            },
+        )
+        run._write_config()
+        return run
+
+    @classmethod
+    def resume(cls, run_id: str, config: dict[str, Any]) -> "Run":
+        """Open a run. Its settings must be the same, or its results would mix two questions."""
+        path = RUNS / run_id / "config.json"
+        if not path.is_file():
+            raise ReplayError(f"there is no run {run_id} in {RUNS}")
+        stored = json.loads(path.read_text(encoding="utf-8"))
+        old = {**stored["arguments"], "text of system_prompt": stored["system_prompt"]}
+        new = {**config["arguments"], "text of system_prompt": config["system_prompt"]}
+        changed = sorted(k for k in new if k not in CHANGEABLE and new[k] != old.get(k))
+        if changed:
+            raise ReplayError(f"run {run_id} was started with another value of {changed}")
+        return cls(path.parent, stored)
+
+    def sources(self) -> Sources:
+        lines = (self.folder / "trajectories.jsonl").read_text(encoding="utf-8").splitlines()
+        return [
+            (line["source"], Trajectory.model_validate(line["trajectory"]))
+            for line in map(json.loads, lines)
+        ]
+
+    def answered(self) -> set[tuple]:
+        return {
+            (r["side"], r["source"], r["execution_id"], r["step"], r["repeat"])
+            for r in self._results()
+            if r["error"] is None
+        }
+
+    def _results(self) -> Iterator[dict]:
+        path = self.folder / "results.jsonl"
+        if not path.is_file():
+            return
+        for line in path.read_text(encoding="utf-8").split("\n"):
+            try:
+                yield json.loads(line)
+            except ValueError:  # the end of the file, or a line cut off when the run was killed
+                continue
+
+    def add(self, result: dict[str, Any]) -> None:
+        with self._lock, (self.folder / "results.jsonl").open("ab+") as file:
+            if file.tell():
+                file.seek(-1, 2)
+                if file.read() != b"\n":  # a line cut off when the run was killed
+                    file.write(b"\n")
+            file.write(json.dumps(result).encode() + b"\n")
+
+    def sends_temperature(self, side: str) -> bool:
+        return side not in self.config["without_temperature"]
+
+    def stop_temperature(self, side: str) -> None:
+        with self._lock:
+            if side not in self.config["without_temperature"]:
+                self.config["without_temperature"].append(side)
+                self._write_config()
+
+    def _write_config(self) -> None:
+        new = self.folder / "config.json.new"
+        new.write_text(json.dumps(self.config, indent=2) + "\n", encoding="utf-8")
+        new.replace(self.folder / "config.json")
+
+
+def _git_commit() -> str | None:
+    """Return the commit of this tool, or None if it was not started from its repository."""
+
+    def git(*arguments: str) -> str | None:
+        command = ["git", "-C", str(Path(__file__).parent), *arguments]
+        try:
+            result = subprocess.run(command, capture_output=True, text=True, check=False)
+        except OSError:
+            return None
+        return result.stdout.strip() if result.returncode == 0 else None
+
+    # An installed copy can lie inside the repository of another project.
+    if git("ls-files", "--error-unmatch", Path(__file__).name) is None:
+        return None
+    return git("describe", "--always", "--dirty", "--abbrev=40", "--exclude=*")
+
+
+def send(run: Run, asked: list[Question], seed: int | None, concurrency: int) -> Counter:
+    """Ask all questions and store each answer at once. Return counts of answered and failed."""
+    counts: Counter[str] = Counter()
+    with httpx.Client(timeout=httpx.Timeout(TIMEOUT, connect=CONNECT_TIMEOUT)) as http:
+        pool = ThreadPoolExecutor(concurrency)
+        try:
+            futures = [pool.submit(_ask, http, run, question, seed) for question in asked]
+            for future in as_completed(futures):
+                counts["answered" if future.result() else "failed"] += 1
+        finally:
+            # Requests in flight may cost money, so wait for their answers.
+            pool.shutdown(wait=True, cancel_futures=True)
+    return counts
+
+
+def _ask(http: httpx.Client, run: Run, question: Question, seed: int | None) -> bool:
+    target = question.target
+    body = _body(question, seed)
+    if not run.sends_temperature(target.side):
+        del body["temperature"]
+    response, latency, error = _post(http, target, body)
+    if response is not None and _rejects_temperature(response) and "temperature" in body:
+        run.stop_temperature(target.side)
+        del body["temperature"]
+        response, latency, error = _post(http, target, body)
+    data = message = usage = None
+    if response is not None and response.is_success:
+        try:
+            data = response.json()
+            message, usage = _message(data), _usage(data)
+        except (AttributeError, IndexError, KeyError, TypeError, ValueError):
+            error = f"unusable answer: {response.text[:500]}"
+    elif response is not None:
+        error = f"HTTP {response.status_code}: {response.text[:500]}"
+    if error and target.key:
+        error = error.replace(target.key, "***")
+    run.add(
+        {
+            "side": target.side,
+            "model": target.model,
+            "source": question.source,
+            "execution_id": question.trajectory.execution_id,
+            "step": question.step.index,
+            "repeat": question.repeat,
+            "message": message,
+            "usage": usage,
+            "latency_s": latency,
+            "error": error,
+            "response": data,
+        }
+    )
+    if response is not None and response.status_code in FATAL:
+        hint = FATAL[response.status_code]
+        raise ReplayError(f"{target.model} at {target.base_url}: {error} ({hint})")
+    return error is None
+
+
+def _body(question: Question, seed: int | None) -> dict[str, Any]:
+    step, prompt = question.step, question.target.system_prompt
+    if prompt is not None:
+        step = step.model_copy(update={"context": _with_system_prompt(step.context, prompt)})
+    overrides = {"temperature": 0} | ({} if seed is None else {"seed": seed})
+    return build_request(step, question.trajectory.tools, question.target.model, overrides)
+
+
+def _with_system_prompt(context: list[Message], prompt: str) -> list[Message]:
+    old, rest = (context[0], context[1:]) if context[0].role == "system" else (None, context)
+    text = with_instructions(prompt, old.content or "") if old else prompt
+    return [Message(role="system", content=text), *rest]
+
+
+def _rejects_temperature(response: httpx.Response) -> bool:
+    return response.status_code == 400 and "temperature" in response.text.lower()
+
+
+def _post(
+    http: httpx.Client, target: Target, body: dict[str, Any]
+) -> tuple[httpx.Response | None, float | None, str | None]:
+    """Return the answer with its latency, or the reason why there is none."""
+    url = f"{target.base_url}/chat/completions"
+    headers = {"Authorization": f"Bearer {target.key}"} if target.key else {}
+    for attempt in range(RETRIES + 1):
+        start = time.perf_counter()
+        last = attempt == RETRIES
+        try:
+            response = http.post(url, json=body, headers=headers)
+        except (httpx.ConnectError, httpx.ConnectTimeout) as error:
+            if last:
+                raise ReplayError(f"cannot reach {target.base_url}: {error}") from error
+            wait = 2.0**attempt
+        except httpx.TimeoutException:
+            return None, None, f"no answer within {TIMEOUT} seconds"
+        except httpx.HTTPError as error:
+            if last:
+                return None, None, f"{type(error).__name__}: {error}"
+            wait = 2.0**attempt
+        else:
+            latency = round(time.perf_counter() - start, 3)
+            if last or not (response.status_code == 429 or response.status_code >= 500):
+                return response, latency, None
+            wait = min(retry_wait(response, attempt), TIMEOUT)
+        _sleep(wait)
+    raise AssertionError("unreachable")
+
+
+def _sleep(seconds: float) -> None:
+    time.sleep(seconds)
+
+
+def _message(data: Any) -> dict[str, Any]:
+    """Return the answer in the form of `Message`. Arguments that are no JSON stay text."""
+    message = data["choices"][0]["message"]
+    content = message.get("content")
+    if isinstance(content, list):
+        content = "".join(part.get("text") or "" for part in content)
+    return {
+        "content": content or None,
+        "tool_calls": [
+            {
+                "id": call.get("id"),
+                "name": call["function"]["name"],
+                "arguments": _arguments(call["function"].get("arguments")),
+            }
+            for call in message.get("tool_calls") or []
+        ],
+    }
+
+
+def _arguments(value: Any) -> Any:
+    if not value:  # some servers write no arguments as empty text
+        return {}
+    if not isinstance(value, str):
+        return value
+    try:
+        return json.loads(value)
+    except ValueError:
+        return value
+
+
+def _usage(data: dict[str, Any]) -> dict[str, Any] | None:
+    usage = data.get("usage") or {}
+    tokens = usage.get("prompt_tokens"), usage.get("completion_tokens")
+    if None in tokens:
+        return None
+    return Usage(input_tokens=tokens[0], output_tokens=tokens[1], estimated=False).model_dump()

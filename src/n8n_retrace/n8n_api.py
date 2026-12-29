@@ -50,7 +50,7 @@ class N8nClient:
             if response.status_code != 429:
                 break
             if attempt < MAX_TRIES - 1:
-                self._sleep(_wait(response, attempt))
+                self._sleep(retry_wait(response, attempt))
         if not response.is_success:
             raise ApiError(f"GET {path} answered {response.status_code}: {response.text[:300]}")
         try:
@@ -59,7 +59,7 @@ class N8nClient:
             raise ApiError(f"GET {path} did not answer with JSON. Check the URL.") from error
 
 
-def _wait(response: httpx.Response, attempt: int) -> float:
+def retry_wait(response: httpx.Response, attempt: int) -> float:
     header = response.headers.get("Retry-After", "")
     if header.isdigit():
         return int(header)
