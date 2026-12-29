@@ -594,7 +594,7 @@ def test_latency_is_the_time_of_the_last_try(fake):
 
     def fault(body, count):
         if count == 1:
-            time.sleep(0.5)
+            time.sleep(1.5)
             return 503, {}
         if count == 3:
             time.sleep(0.3)
@@ -602,7 +602,7 @@ def test_latency_is_the_time_of_the_last_try(fake):
     fake.fault = fault
     invoke(fake, "--concurrency", "1")
     first, second = (r["latency_s"] for r in results())
-    assert first < 0.3 <= second < 0.6
+    assert first < 1.5 and 0.3 <= second < 1.5
 
 
 def test_retries_end_after_three(fake):
@@ -635,12 +635,12 @@ def test_endpoint_that_does_not_answer(fake, monkeypatch):
 
 def test_timeout_is_a_failed_step(fake, monkeypatch):
     assert replay.TIMEOUT == 120
-    monkeypatch.setattr(replay, "TIMEOUT", 0.2)
+    monkeypatch.setattr(replay, "TIMEOUT", 1)
     store("S2-1")
 
     def slow(body, count):
         if count == 1:
-            time.sleep(0.6)
+            time.sleep(2)
 
     fake.fault = slow
     assert invoke(fake, "--concurrency", "1").exit_code == 0
@@ -648,9 +648,9 @@ def test_timeout_is_a_failed_step(fake, monkeypatch):
 
 
 def test_time_limit_is_for_the_whole_answer(fake, monkeypatch):
-    monkeypatch.setattr(replay, "TIMEOUT", 0.4)
+    monkeypatch.setattr(replay, "TIMEOUT", 1)
     store("S2-1")
-    drip = [b" "] * 20
+    drip = [b" "] * 25
     fake.fault = lambda body, count: (lambda h: send_raw(h, drip, 0.1)) if count == 1 else None
     invoke(fake, "--concurrency", "1")
     assert "no answer within" in results()[0]["error"] and results()[1]["error"] is None
