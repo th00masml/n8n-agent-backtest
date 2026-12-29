@@ -11,6 +11,8 @@ from n8n_retrace.extract.parser import TOOL_NAME as PARSER_TOOL
 from n8n_retrace.schema import Step, Trajectory
 from n8n_retrace.stats import Share, share
 
+MAX_SAFE_INTEGER = 2**53 - 1
+
 
 @dataclass(frozen=True)
 class Move:
@@ -32,7 +34,7 @@ class Answer:
     result: dict[str, Any]  # the line of results.jsonl
     move: Move
     type_match: bool
-    tool_match: bool | None  # only if the record has tool calls
+    tool_match: bool | None  # only if the record has calls, also of the output parser
     argument_match: bool | None  # only if the tools match and have arguments to compare
 
     @property
@@ -192,19 +194,20 @@ def _answer(step: Step, result: dict[str, Any], loose: bool) -> Answer:
         repeat=result["repeat"],
         result=result,
         move=got,
-        type_match=recorded.kind == got.kind,
+        type_match=recorded.kind == got.kind != "empty",
         tool_match=tool_match,
         argument_match=argument_match,
     )
 
 
 def _move(message: dict[str, Any], loose: bool) -> Move:
-    calls = sorted(
-        (c["name"], "" if c["name"] == PARSER_TOOL else _canonical(c["arguments"], loose))
-        for c in message["tool_calls"]
-    )
+    calls = message["tool_calls"]
+    if any(c["name"] == PARSER_TOOL for c in calls):
+        # n8n takes this call as the final answer and drops the others.
+        return Move("final_answer", ((PARSER_TOOL, ""),))
     if calls:
-        return Move("tool_call", tuple(calls))
+        pairs = sorted((c["name"], _canonical(c["arguments"], loose)) for c in calls)
+        return Move("tool_call", tuple(pairs))
     return Move("final_answer" if (message["content"] or "").strip() else "empty", ())
 
 
@@ -225,4 +228,9 @@ def _plain(value: Any, loose: bool) -> Any:
         return unicodedata.normalize("NFC", value)
     if isinstance(value, float) and value.is_integer():
         return int(value)
+    if isinstance(value, int) and abs(value) > MAX_SAFE_INTEGER:
+        try:
+            return int(float(value))  # as JavaScript rounded the recorded number
+        except OverflowError:
+            return value
     return value

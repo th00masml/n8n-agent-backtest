@@ -40,6 +40,13 @@ def test_executions_without_a_case_do_not_count():
     assert share([(1, 1)] * 9 + [(0, 0)] * 5).interval is None
 
 
+def test_exact_interval_of_uneven_executions():
+    # Fixes the seed, the number of resamples, the percentiles and the interpolation.
+    # An independent bootstrap in the review of Task 8 gave the same numbers.
+    result = share((i % 7, 7 + i % 5) for i in range(23))
+    assert result.interval == pytest.approx((0.218438, 0.414163), abs=1e-6)
+
+
 def test_nothing_to_count():
     result = share([])
     assert (result.count, result.total, result.value, result.interval) == (0, 0, None, None)

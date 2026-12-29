@@ -98,6 +98,7 @@ def test_example_strict():
         "trajectory_agreement": (1, 4),  # execution 1
     }
     assert summary.first_divergence == {0: 2, 1: 1}  # 2/0, 3/0 and 4/1
+    assert list(summarize(compare(RECORD[::-1], ANSWERS)).first_divergence) == [0, 1]
     assert summary.step_agreement.executions == 4
     assert summary.step_agreement.interval is None
     assert (summary.steps, summary.unstable, summary.missing) == (8, 0, 0)
@@ -121,8 +122,10 @@ def test_order_of_the_answers_does_not_matter():
 
 def test_noise_floor_uses_the_answers_of_the_baseline():
     baseline = [answer("3", 0, FINAL, side="baseline")]
-    summary = summarize(compare(RECORD[2:3], ANSWERS + baseline, side="baseline"))
-    assert shares(summary)["step_agreement"] == (1, 1)
+    for results in (ANSWERS + baseline, baseline + ANSWERS):
+        for side, count in (("candidate", 0), ("baseline", 1)):
+            summary = summarize(compare(RECORD[2:3], results, side=side))
+            assert shares(summary)["step_agreement"] == (count, 1)
 
 
 # One step
@@ -136,6 +139,13 @@ def test_noise_floor_uses_the_answers_of_the_baseline():
         ({"n": 1}, {"n": True}, False, False),
         ({"n": 1}, {"n": "1"}, False, False),
         ({"n": 0}, {"n": -0.0}, True, True),
+        # JavaScript has rounded the recorded number.
+        ({"n": 1234567890123456800}, {"n": 1234567890123456789}, True, True),
+        ({"n": 2**53 - 1}, {"n": 2**53 - 2}, False, False),
+        ({"n": 1}, {"n": 10**400}, False, False),
+        ({"a": "x\u00b2"}, {"a": "x2"}, False, False),
+        ({"x\u00b2": 1}, {"x2": 1}, False, False),
+        ({"a": "STRASSE"}, {"a": "stra\u00dfe"}, False, True),
         ({"n": 1}, {"n": float("inf")}, False, False),
         ({"a": 1, "b": {"c": 2, "d": 3}}, {"b": {"d": 3, "c": 2}, "a": 1}, True, True),
         ({"a": [1, 2]}, {"a": [2, 1]}, False, False),
@@ -203,15 +213,39 @@ def test_text_beside_a_call_is_ignored():
 def test_empty_answer_agrees_with_nothing(text):
     assert not one(FINAL, move(text=text)).agrees
     assert not one(move(call("t")), move(text=text)).agrees
+    assert not one(move(text="\n\n"), move(text=text)).agrees
+
+
+PARSED = move(call(TOOL_NAME, output={"text": "Shipped."}))
 
 
 def test_final_answer_through_the_output_parser():
     # Its arguments are the text of the answer. This tool does not score texts.
-    recorded = move(call(TOOL_NAME, output={"text": "Shipped."}))
-    result = one(recorded, move(call(TOOL_NAME, output={"text": "It is shipped."})))
+    result = one(PARSED, move(call(TOOL_NAME, output={"text": "It is shipped."})))
     assert result.agrees and result.argument_match is None
-    assert not one(recorded, FINAL).agrees
-    assert not one(recorded, move(call("t"))).agrees
+    # n8n ends with the parser call and drops the other one.
+    assert one(PARSED, move(call(TOOL_NAME, output={}), call("t"))).agrees
+
+
+def test_parser_call_is_a_final_answer_and_not_a_tool_call():
+    for recorded, got in ((PARSED, move(call("t"))), (move(call("t")), PARSED)):
+        result = one(recorded, got)
+        assert (result.type_match, result.tool_match, result.agrees) == (False, False, False)
+
+
+def test_plain_answer_of_an_agent_with_a_parser():
+    # The candidate does not use the tool that the prompt demands.
+    result = one(PARSED, FINAL)
+    assert (result.type_match, result.tool_match, result.agrees) == (True, False, False)
+    # The recorded model did not use it, the candidate does.
+    assert one(FINAL, PARSED).agrees
+
+
+def test_other_text_through_the_parser_is_not_unstable():
+    record = [("h/w1", trajectory("1", PARSED))]
+    texts = [move(call(TOOL_NAME, output={"text": t})) for t in ("a", "b")]
+    answers = [answer("1", 0, text, repeat=n) for n, text in enumerate(texts)]
+    assert not compare(record, answers, repeats=2)[0].unstable
 
 
 # Repeats and missing answers
@@ -280,6 +314,25 @@ def test_no_answers_at_all():
 def test_grade_of_each_step():
     record = [("h/w1", trajectory(g, FINAL, fidelity=g)) for g in ("exact", "approx")]
     assert Counter(s.fidelity for s in compare(record, [])) == {"exact": 1, "approx": 1}
+
+
+def test_first_divergence_is_the_first_of_several():
+    wrong = move(call("t"))
+    record = [("h/w1", trajectory("1", FINAL, FINAL, FINAL))]
+    answers = [answer("1", 0, FINAL), answer("1", 1, wrong), answer("1", 2, wrong)]
+    assert summarize(compare(record, answers)).first_divergence == {1: 1}
+
+
+def test_repeats_of_one_execution_stay_together_in_the_interval():
+    record = [("h/w1", trajectory(str(n), FINAL)) for n in range(10)]
+    answers = [
+        answer(str(n), 0, FINAL if n % 2 else move(call("t")), repeat=k)
+        for n in range(10)
+        for k in range(3)
+    ]
+    agreement = summarize(compare(record, answers, repeats=3)).trajectory_agreement
+    assert (agreement.total, agreement.executions) == (30, 10)
+    assert agreement.interval == (0.2, 0.8)
 
 
 # Cost
