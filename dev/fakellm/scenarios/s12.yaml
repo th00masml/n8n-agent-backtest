@@ -1,0 +1,7 @@
+# The final answer goes through the output parser tool. Runs in agent_v3_parser only.
+user: What is the status of order 1042?
+replies:
+  - tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+  - tool_calls:
+      - {name: format_final_json_response, arguments: {output: {answer: Order 1042 has shipped., shipped: true}}}

@@ -91,6 +91,21 @@ def build_reply(body: dict, scenarios: Path) -> dict:
     }
 
 
+def stream_chunks(reply: dict) -> list[dict]:
+    """Cut a reply into the chunks of a streamed answer. The last one has the usage."""
+    choice, message = reply["choices"][0], reply["choices"][0]["message"]
+    words = re.findall(r"\S*\s*", message["content"] or "")
+    deltas = [{"role": "assistant", "content": ""}, *({"content": w} for w in words if w)]
+    for index, call in enumerate(message.get("tool_calls", [])):
+        deltas.append({"tool_calls": [{"index": index, **call}]})
+    base = {k: reply[k] for k in ("id", "created", "model")} | {"object": "chat.completion.chunk"}
+    chunks = [
+        {**base, "choices": [{"index": 0, "delta": d, "finish_reason": None}]} for d in deltas
+    ]
+    end = {"index": 0, "delta": {}, "finish_reason": choice["finish_reason"]}
+    return [*chunks, {**base, "choices": [end]}, {**base, "choices": [], "usage": reply["usage"]}]
+
+
 def log_request(body: dict, wire: Path) -> None:
     try:
         _, run_id, call = locate(body["messages"])
@@ -122,14 +137,22 @@ class Handler(BaseHTTPRequestHandler):
             return
         log_request(body, self.server.wire)
         try:
-            self._send(200, build_reply(body, self.server.scenarios))
+            reply = build_reply(body, self.server.scenarios)
         except Unscripted as error:
             self._send(400, {"error": {"message": str(error), "type": "invalid_request_error"}})
+            return
+        if body.get("stream"):
+            events = "".join(f"data: {json.dumps(chunk)}\n\n" for chunk in stream_chunks(reply))
+            self._send_raw(200, "text/event-stream", f"{events}data: [DONE]\n\n".encode())
+        else:
+            self._send(200, reply)
 
     def _send(self, status: int, payload: dict) -> None:
-        raw = json.dumps(payload).encode()
+        self._send_raw(status, "application/json", json.dumps(payload).encode())
+
+    def _send_raw(self, status: int, content_type: str, raw: bytes) -> None:
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(raw)))
         self.end_headers()
         self.wfile.write(raw)

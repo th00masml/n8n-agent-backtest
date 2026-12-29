@@ -1,0 +1,10 @@
+# Text beside two parallel tool calls, with the tools of agent_v3_basic.
+user: Check order 1042 and tell me what 42.5 times 2 is.
+replies:
+  - content: "I will check both.\nOne moment."
+    tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+      - {name: Calculator, arguments: {input: 42.5 * 2}}
+  - tool_calls:
+      - {name: Calculator, arguments: {input: 85 + 1}}
+  - content: Order 1042 has shipped. 42.5 times 2 is 85.

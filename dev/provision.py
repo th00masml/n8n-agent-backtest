@@ -125,11 +125,20 @@ def replies(scenario: str) -> dict:
     return yaml.safe_load(path.read_text(encoding="utf-8"))
 
 
-def trigger(workflow: str, scenario: str, run_id: str) -> dict:
+def trigger(workflow: str, scenario: str, run_id: str, session: str = "none") -> dict:
     """Run one scenario through n8n. Return the webhook response."""
-    body = {"message": f"[{scenario}:{run_id}] {replies(scenario)['user']}", "shop": "Test Shop"}
+    message = f"[{scenario}:{run_id}] {replies(scenario)['user']}"
+    body = {"message": message, "shop": "Test Shop", "session": session}
     url = f"{N8N_URL}/webhook/{workflow.replace('_', '-')}"
-    return check(httpx.post(url, json=body, timeout=60))
+    response = httpx.post(url, json=body, timeout=60)
+    if "executionId" in response.text or response.is_error:
+        return check(response)
+    # A streamed response does not name its execution. It is the newest one of the workflow.
+    ids = json.loads((STATE / "ids.json").read_text(encoding="utf-8"))
+    with api(load_key()) as client:
+        query = {"workflowId": ids["workflows"][workflow], "limit": 1}
+        newest = check(client.get("/executions", params=query))["data"][0]
+    return {"executionId": newest["id"]}
 
 
 def smoke(scenario: str) -> None:

@@ -103,3 +103,27 @@ def test_models_and_stub_tools(fake):
     assert order["id"] == "1042"
     assert client.get("/stub/fail").status_code == 500
     assert client.get("/nope").status_code == 404
+
+
+def test_streamed_reply_has_the_same_content(fake):
+    client, _ = fake
+    request = {"model": "fake-1", "stream": True, "stream_options": {"include_usage": True}}
+    for history in ([USER], [USER, ASSISTANT]):
+        plain = ask(client, history).json()
+        response = client.post("/v1/chat/completions", json={**request, "messages": history})
+        assert response.headers["content-type"] == "text/event-stream"
+        lines = [line.removeprefix("data: ") for line in response.text.split("\n\n") if line]
+        assert lines.pop() == "[DONE]"
+        chunks = [json.loads(line) for line in lines]
+        assert chunks.pop()["usage"] == plain["usage"]
+        deltas = [c["choices"][0]["delta"] for c in chunks]
+        expected = plain["choices"][0]
+        assert "".join(d.get("content") or "" for d in deltas) == (
+            expected["message"]["content"] or ""
+        )
+        calls = [c for d in deltas for c in d.get("tool_calls", [])]
+        assert [c["function"] for c in calls] == [
+            c["function"] for c in expected["message"].get("tool_calls", [])
+        ]
+        assert [c["index"] for c in calls] == list(range(len(calls)))
+        assert chunks[-1]["choices"][0]["finish_reason"] == expected["finish_reason"]

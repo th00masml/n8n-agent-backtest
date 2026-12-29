@@ -1,0 +1,9 @@
+# First turn of a chat with a tool call. Runs in agent_v3_memory only.
+user: What is the status of order 1042?
+replies:
+  - content: "I will look it up."
+    tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+  - content: |-
+      Order 1042 has shipped.
+      Anything else?

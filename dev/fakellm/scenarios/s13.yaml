@@ -1,0 +1,6 @@
+# A tool whose definition the workflow does not show. Runs in agent_v3_noschema only.
+user: Think first, then answer.
+replies:
+  - tool_calls:
+      - {name: Think_about_it, arguments: {input: The user wants an answer.}}
+  - content: Done thinking.

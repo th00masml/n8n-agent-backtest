@@ -1,0 +1,148 @@
+{
+  "model": "fake-1",
+  "stream": false,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "Order_label",
+        "description": "Builds the printed label of an order.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "Order number"
+            },
+            "status": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "order_id",
+            "status"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Look_up_order",
+        "description": "Reads one record from the order system.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string",
+              "description": "Record path, for example orders/1042"
+            }
+          },
+          "required": [
+            "path"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Calculator",
+        "description": "Useful for getting the result of a math expression. The input to this tool should be a valid mathematical expression that could be executed by a simple calculator.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "system",
+      "content": "You are the order assistant of Test Shop.\nUse the tools for order data. Answer in one sentence."
+    },
+    {
+      "role": "user",
+      "content": "[S9:S9-2-1798555851] What is the status of order 1042?"
+    },
+    {
+      "role": "assistant",
+      "content": "I will look it up.",
+      "tool_calls": [
+        {
+          "id": "call_S9-2-1798555851_0_0",
+          "type": "function",
+          "function": {
+            "name": "Look_up_order",
+            "arguments": "{\"path\":\"orders/1042\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"id\":\"1042\",\"status\":\"shipped\",\"total\":42.5}]",
+      "name": "Look_up_order",
+      "tool_call_id": "call_S9-2-1798555851_0_0"
+    },
+    {
+      "role": "assistant",
+      "content": "Order 1042 has shipped.\nAnything else?"
+    },
+    {
+      "role": "user",
+      "content": "[S10:S10-2-1798555851] And its label?"
+    },
+    {
+      "role": "assistant",
+      "content": [],
+      "tool_calls": [
+        {
+          "id": "call_S10-2-1798555851_0_0",
+          "type": "function",
+          "function": {
+            "name": "Order_label",
+            "arguments": "{\"order_id\":\"1042\",\"status\":\"shipped\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"response\":\"#1042 SHIPPED\"}]",
+      "tool_call_id": "call_S10-2-1798555851_0_0"
+    },
+    {
+      "role": "assistant",
+      "content": [],
+      "tool_calls": [
+        {
+          "id": "call_S10-2-1798555851_0_1",
+          "type": "function",
+          "function": {
+            "name": "Calculator",
+            "arguments": "{\"input\":\"1 + 1\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"response\":\"2\"}]",
+      "tool_call_id": "call_S10-2-1798555851_0_1"
+    }
+  ]
+}

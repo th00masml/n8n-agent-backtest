@@ -38,10 +38,13 @@ def fetch_finished(client: httpx.Client, execution_id: str, timeout: float = 30)
     sys.exit(f"execution {execution_id} did not finish within {timeout:.0f} s")
 
 
-def capture(client: httpx.Client, workflow: str, scenario: str, k: int, target: Path) -> None:
+def capture(
+    client: httpx.Client, workflow: str, scenario: str, k: int, started: int, target: Path
+) -> None:
     # The run id is unique, so files of an earlier capture cannot mix with this one.
-    run_id = f"{scenario}-{k}-{int(time.time())}"
-    result = trigger(workflow, scenario, run_id)
+    # All scenarios of one repeat share a chat session.
+    run_id = f"{scenario}-{k}-{started}"
+    result = trigger(workflow, scenario, run_id, session=f"{k}-{started}")
     execution = fetch_finished(client, result["executionId"])
     (target / "wire").mkdir(parents=True)
     text = json.dumps(execution, indent=2, ensure_ascii=False) + "\n"
@@ -69,9 +72,10 @@ def main() -> None:
     key = load_key()
     if not key:
         sys.exit("no valid API key, run dev/provision.py first")
+    started = int(time.time())
     with api(key) as client:
         for scenario, k, target in jobs:
-            capture(client, args.workflow, scenario, k, target)
+            capture(client, args.workflow, scenario, k, started, target)
 
 
 if __name__ == "__main__":

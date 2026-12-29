@@ -1,0 +1,7 @@
+# Second turn of the same chat. Runs in agent_v3_memory only.
+user: And its label?
+replies:
+  - tool_calls:
+      - {name: Order_label, arguments: {order_id: "1042", status: shipped}}
+      - {name: Calculator, arguments: {input: 1 + 1}}
+  - content: "The label is #1042 SHIPPED."
