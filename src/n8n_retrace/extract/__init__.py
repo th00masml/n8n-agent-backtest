@@ -65,7 +65,7 @@ def _extract(execution: dict, observed: Observed) -> Trajectory:
         tools.append(parser_tool(parser, tool_notes))
     calls = model_calls(agent)
     force = agent.options.get("forceToolCallOnFirstIteration", False)
-    notes = model_notes(agent, calls[0].model) + memory_notes(agent) + tool_notes
+    notes = model_notes(agent, calls) + memory_notes(agent) + tool_notes
     if isinstance(force, str):
         notes.append("forceToolCallOnFirstIteration is an expression, its value is not recorded")
     steps = _steps(agent, calls, parser, force is True)

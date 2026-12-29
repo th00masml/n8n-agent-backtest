@@ -462,6 +462,19 @@ def test_parser_call_beside_other_tools_in_an_earlier_round():
     assert extract_trajectory(execution).fidelity == "exact"
 
 
+def test_deepseek_reasoning_that_agent_2_does_not_record():
+    def with_model(name):
+        execution = fixture(name, "v2-basic")
+        for run in runs(execution, "OpenAI Chat Model"):
+            run["metadata"]["tracing"]["gen_ai.request.model"] = "DeepSeek-reasoner"
+        return extract_trajectory(execution)
+
+    t = with_model("S2-1")
+    assert t.fidelity == "approx"
+    assert "reasoning_content" in t.fidelity_notes[0]
+    assert with_model("S1-1").fidelity == "exact"  # nothing is sent back without a tool call
+
+
 def test_tool_run_after_the_last_answer_proves_a_lost_call():
     execution = fixture("S2-1", "v2-basic")
     del runs(execution, "OpenAI Chat Model")[1]

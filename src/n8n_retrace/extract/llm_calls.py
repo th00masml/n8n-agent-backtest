@@ -77,9 +77,13 @@ def _usage(answer: dict) -> Usage | None:
     return None
 
 
-def model_notes(agent: Agent, model: str | None) -> list[str]:
+def model_notes(agent: Agent, calls: list[ModelCall]) -> list[str]:
     """Say what makes the request differ from the wire-log fixtures."""
+    model = calls[0].model
     notes = []
+    if agent.version < 3 and len(calls) > 1 and "deepseek" in (model or "").lower():
+        # n8n sends the reasoning back with each tool call. Agent 3 records it, agent 2 does not.
+        notes.append(f"{model} may have sent reasoning_content, which agent 2 does not record")
     if agent.version not in (2.2, 3, 3.1):
         notes.append(f"AI Agent {agent.version} has no wire-log fixture")
     if agent.streamed and agent.version < 3:
