@@ -33,14 +33,15 @@ def test_rebuilt_request_equals_the_wire_log(path, i):
     trajectory = extract_trajectory(load(path))
     rebuilt = build_request(trajectory.steps[i], trajectory.tools, "any")
     rebuilt, sent = canonicalize(rebuilt), canonicalize(load(wire_files(path)[i]))
-    # An inferred tool has the right name and place, but its text and schema are a guess.
+    # n8n records no description of an inferred tool. All else has to match.
     assert [t["function"]["name"] for t in rebuilt["tools"]] == [
         t["function"]["name"] for t in sent["tools"]
     ]
     for position, tool in enumerate(trajectory.tools):
         if tool.provenance == "inferred":
             assert trajectory.fidelity == "approx"
-            del rebuilt["tools"][position]["function"], sent["tools"][position]["function"]
+            for request in (rebuilt, sent):
+                del request["tools"][position]["function"]["description"]
     assert rebuilt == sent
 
 

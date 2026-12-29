@@ -14,6 +14,7 @@ import httpx
 import typer
 
 from n8n_retrace.extract import Skip, extract_trajectory, observe
+from n8n_retrace.extract.tools import Observation
 from n8n_retrace.n8n_api import ApiError, N8nClient
 from n8n_retrace.schema import Message, Trajectory
 from n8n_retrace.snapshot import SNAPSHOTS, snapshot_dir, take_snapshot
@@ -160,16 +161,14 @@ def extract(
         raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
 
 
-def _observe_all(paths: list[Path]) -> dict[str, list[dict]]:
+def _observe_all(paths: list[Path]) -> list[Observation]:
     """Collect tool arguments first, so that one execution can use the calls of another."""
-    observed: dict[str, list[dict]] = {}
+    observed = []
     for path in paths:
         try:
-            seen = observe(_read_snapshot(path))
+            observed += observe(_read_snapshot(path))
         except Skip:
             continue
-        for node, calls in seen.items():
-            observed.setdefault(node, []).extend(calls)
     return observed
 
 

@@ -14,7 +14,7 @@ from n8n_retrace.extract.prompt import split_head
 from n8n_retrace.extract.skip import REASONS, Skip
 from n8n_retrace.extract.tool_rounds import tool_history, tool_ran_after
 from n8n_retrace.extract.tools import (
-    Observed,
+    Observation,
     has_unknown_definition,
     observed_arguments,
     tool_specs,
@@ -34,15 +34,15 @@ STRUCTURE_ERRORS = (
 )
 
 
-def observe(execution: dict) -> Observed:
+def observe(execution: dict) -> list[Observation]:
     """Return the arguments seen for tools whose definition has to be inferred."""
     try:
-        return observed_arguments(find_agent(execution))
+        return observed_arguments(find_agent(execution), execution.get("workflowVersionId"))
     except (Skip, *STRUCTURE_ERRORS):
-        return {}
+        return []
 
 
-def extract_trajectory(execution: dict, observed: Observed | None = None) -> Trajectory:
+def extract_trajectory(execution: dict, observed: list[Observation] | None = None) -> Trajectory:
     """Raise `Skip` if the execution cannot be rebuilt.
 
     `observed` holds tool arguments from more executions of the workflow.
@@ -57,9 +57,9 @@ def extract_trajectory(execution: dict, observed: Observed | None = None) -> Tra
         raise Skip("missing_run_data", ascii(detail)[1:-1][:500]) from error
 
 
-def _extract(execution: dict, observed: Observed) -> Trajectory:
+def _extract(execution: dict, observed: list[Observation]) -> Trajectory:
     agent = find_agent(execution)
-    tools, tool_notes = tool_specs(agent, observed)
+    tools, tool_notes = tool_specs(agent, observed, execution.get("workflowVersionId"))
     parser = parser_node(agent)
     if parser:
         tools.append(parser_tool(parser, tool_notes))
@@ -70,7 +70,9 @@ def _extract(execution: dict, observed: Observed) -> Trajectory:
     if isinstance(force, str):
         notes.append("forceToolCallOnFirstIteration is an expression, its value is not recorded")
     steps = _steps(agent, calls, parser, force is True)
-    if any(has_unknown_definition(node) for node in agent.sub_nodes.get("ai_tool", [])):
+    # Agent 3 records only calls of tools that exist. Agent 2 also records invented names.
+    unknown_nodes = map(has_unknown_definition, agent.sub_nodes.get("ai_tool", []))
+    if agent.version >= 3 or any(unknown_nodes):
         called = {c.name for step in steps for c in step.expected.tool_calls}
         if unknown := called - {tool.name for tool in tools}:
             raise Skip("unsupported_feature", f"no node explains the tools {sorted(unknown)}")

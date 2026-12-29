@@ -2,7 +2,7 @@
 
 import json
 import re
-from typing import Any
+from typing import Any, NamedTuple
 
 from n8n_retrace.extract.fromai import FromAiError, schema_from_parameters
 from n8n_retrace.extract.locate import LANGCHAIN, Agent
@@ -22,42 +22,55 @@ CALCULATOR_DESCRIPTION = (
     "Useful for getting the result of a math expression. The input to this tool should be a "
     "valid mathematical expression that could be executed by a simple calculator."
 )
-KNOWN_TOOLS = {"agentTool", "toolCalculator", "toolCode"}
-TOOLKITS = {LANGCHAIN + "mcpClientTool"}
+TOOLKITS = (LANGCHAIN + "mcpClientTool", "@n8n/mcp-registry.")
 TEXT_INPUT = object_schema({"input": {"type": "string"}}, [])
+TEXT_TOOLS = {"toolThink", "toolWikipedia", "toolSearXng", "toolVectorStore"}
+VECTOR_STORE_INPUT = {"type": "string", "description": "Query to search for. Required"}
 
 
-Observed = dict[str, list[dict]]  # node name -> arguments of its calls
+class Observation(NamedTuple):
+    """The arguments of one recorded call."""
+
+    node: str  # node id, which stays the same if the node is renamed
+    version: str | None  # workflow version
+    arguments: dict
 
 
-def tool_specs(agent: Agent, observed: Observed) -> tuple[list[ToolSpec], list[str]]:
+def tool_specs(
+    agent: Agent, observed: list[Observation], version: str | None
+) -> tuple[list[ToolSpec], list[str]]:
     """Return the tools in the order on the wire, and notes on what is not certain."""
     notes: list[str] = []
     # n8n sends the tools in reverse connection order.
     nodes = reversed(agent.sub_nodes.get("ai_tool", []))
-    return [_tool(node, observed, notes) for node in nodes], notes
+    return [_tool(node, observed, version, notes) for node in nodes], notes
 
 
 def has_unknown_definition(node: dict) -> bool:
-    """Say if no rule derives the tool definition of this node."""
+    """Say if no rule verified on the wire gives the tool definition of this node."""
     kind = node["type"]
-    return kind.startswith(LANGCHAIN) and kind.removeprefix(LANGCHAIN) not in KNOWN_TOOLS
+    known = (LANGCHAIN + "toolCalculator", LANGCHAIN + "toolCode")
+    return kind not in known and not kind.endswith("Tool")
 
 
-def observed_arguments(agent: Agent) -> Observed:
-    """Return the arguments of the recorded calls of tools without a derivable schema."""
-    observed: Observed = {}
+def observed_arguments(agent: Agent, version: str | None) -> list[Observation]:
+    """Return the arguments of the recorded calls of tools without a verified definition."""
+    observed = []
     for node in agent.sub_nodes.get("ai_tool", []):
         if not has_unknown_definition(node):
             continue
         for run in agent.run_data.get(node["name"], []):
             arguments = run["inputOverride"]["ai_tool"][0][0]["json"]
             if agent.version < 3 and arguments.keys() == {"query"}:
-                # Agent 2 records the text of a tool with one text input this way.
-                if isinstance(arguments["query"], str):
-                    arguments = {"input": arguments["query"]}
-            observed.setdefault(node["name"], []).append(arguments)
+                # Agent 2 records the text or the arguments of these tools this way.
+                query = arguments["query"]
+                arguments = query if isinstance(query, dict) else {"input": query}
+            observed.append(Observation(_key(node), version, arguments))
     return observed
+
+
+def _key(node: dict) -> str:
+    return node.get("id") or node["name"]
 
 
 def tool_name(node_name: str) -> str:
@@ -67,7 +80,9 @@ def tool_name(node_name: str) -> str:
     return name
 
 
-def _tool(node: dict, observed: Observed, notes: list[str]) -> ToolSpec:
+def _tool(
+    node: dict, observed: list[Observation], version: str | None, notes: list[str]
+) -> ToolSpec:
     kind, parameters = node["type"], node["parameters"]
     name = tool_name(node["name"])
     before = len(notes)
@@ -75,6 +90,8 @@ def _tool(node: dict, observed: Observed, notes: list[str]) -> ToolSpec:
         raise Skip("sub_agent", node["name"])
     if kind.endswith("HitlTool"):
         raise Skip("hitl", node["name"])
+    if kind.startswith(TOOLKITS):
+        raise Skip("unsupported_feature", f"{node['name']} offers several tools")
     if kind == LANGCHAIN + "toolCalculator":
         description, schema = CALCULATOR_DESCRIPTION, TEXT_INPUT
     elif kind == LANGCHAIN + "toolCode":
@@ -83,18 +100,15 @@ def _tool(node: dict, observed: Observed, notes: list[str]) -> ToolSpec:
             notes.append(f"{node['name']}: Code Tool {node['typeVersion']} has no fixture")
         description = parameters.get("description", "")
         schema = _code_schema(node, notes)
-    elif kind.endswith("Tool") and not kind.startswith(LANGCHAIN):
+    elif kind.endswith("Tool"):
         description = _node_description(node, notes)
-        try:
-            schema = schema_from_parameters(parameters, found := [])
-            notes += [f"{node['name']}: {item}" for item in found]
-        except FromAiError as error:
-            raise Skip("missing_run_data", f"{node['name']}: {error}") from error
-    elif kind in TOOLKITS:
-        raise Skip("unsupported_feature", f"{node['name']} offers several tools")
+        schema = _from_ai_schema(node, notes)
     else:
+        name = _own_name(node) or name
+        if name.startswith("="):
+            notes.append(f"{node['name']}: the name is an expression, its value is not recorded")
         description = parameters.get("description") or parameters.get("toolDescription") or ""
-        schema = inferred_schema(observed.get(node["name"], []))
+        schema = _unverified_schema(node, notes) or _guessed_schema(node, observed, version, notes)
         notes.append(f"{node['name']}: definition inferred, type {kind.removeprefix(LANGCHAIN)}")
     if description.startswith("="):
         notes.append(f"{node['name']}: the description is an expression, its value is not recorded")
@@ -105,6 +119,55 @@ def _tool(node: dict, observed: Observed, notes: list[str]) -> ToolSpec:
         parameters=schema,
         provenance="declared" if len(notes) == before else "inferred",
     )
+
+
+def _own_name(node: dict) -> str | None:
+    """Return the name of a tool that does not take it from its node."""
+    kind, version = node["type"].removeprefix(LANGCHAIN), node["typeVersion"]
+    parameters = node["parameters"]
+    if (kind == "toolWorkflow" and version <= 2.1) or (kind == "toolVectorStore" and version <= 1):
+        return parameters.get("name")
+    if parameters.get("mode") == "retrieve-as-tool" and version < 1.3:
+        return parameters.get("toolName")
+    if kind == "toolThink" and version == 1:
+        return "thinking_tool"
+    return "searxng-search" if kind == "toolSearXng" else None
+
+
+def _unverified_schema(node: dict, notes: list[str]) -> dict | None:
+    """Return the schema that the n8n source gives a tool without a wire-log fixture."""
+    kind, parameters = node["type"].removeprefix(LANGCHAIN), node["parameters"]
+    if kind in TEXT_TOOLS:
+        return TEXT_INPUT
+    if parameters.get("mode") == "retrieve-as-tool":
+        return _from_ai_schema(node, notes, {"input": VECTOR_STORE_INPUT})
+    if kind == "toolWorkflow" and node["typeVersion"] >= 2:
+        inputs = (parameters.get("workflowInputs") or {}).get("schema")
+        schema = _from_ai_schema(node, notes)
+        return schema if inputs and schema["properties"] else TEXT_INPUT
+    return None
+
+
+def _from_ai_schema(node: dict, notes: list[str], extra: dict[str, dict] | None = None) -> dict:
+    try:
+        schema = schema_from_parameters(node["parameters"], found := [])
+    except FromAiError as error:
+        raise Skip("missing_run_data", f"{node['name']}: {error}") from error
+    notes += [f"{node['name']}: {item}" for item in found]
+    if extra:
+        required = [*schema.get("required", []), *extra]
+        return object_schema({**schema["properties"], **extra}, required)
+    return schema
+
+
+def _guessed_schema(
+    node: dict, observed: list[Observation], version: str | None, notes: list[str]
+) -> dict:
+    """Guess the schema from recorded calls."""
+    calls = [o.arguments for o in observed if o.node == _key(node)]
+    if not calls:
+        notes.append(f"{node['name']}: no recorded call, its parameters are unknown")
+    return inferred_schema(calls)
 
 
 def _node_description(node: dict, notes: list[str]) -> str:

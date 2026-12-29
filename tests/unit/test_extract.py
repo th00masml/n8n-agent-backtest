@@ -12,7 +12,7 @@ from typer.testing import CliRunner
 from n8n_retrace.cli import app
 from n8n_retrace.extract import Skip, extract_trajectory
 from n8n_retrace.extract.prompt import js_json, split_head
-from n8n_retrace.extract.tools import tool_name
+from n8n_retrace.extract.tools import Observation, tool_name
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "n8n-3.7.6"
 LANGCHAIN = "@n8n/n8n-nodes-langchain."
@@ -516,25 +516,40 @@ def spec(trajectory, name):
     return next(t for t in trajectory.tools if t.name == name)
 
 
+def retype(execution, name, type, version=1, /, **parameters):
+    tool = node(execution, name)
+    tool.update(type=type, typeVersion=version, parameters=parameters)
+    return execution
+
+
+def unknown_tool(execution=None):
+    """Turn the called tool into one of a type that no rule covers."""
+    return retype(execution or noschema(), "Think about it", "n8n-nodes-acme.memo")
+
+
+def properties(trajectory, name):
+    return spec(trajectory, name).parameters["properties"]
+
+
+TEXT = {"input": {"type": "string"}}
+
+
 def test_schema_is_inferred_from_observed_arguments():
-    t = extract_trajectory(noschema())
-    think = spec(t, "Think_about_it")
-    assert think.provenance == "inferred"
-    assert think.description == "Use this tool to think."
-    assert think.parameters == {
-        "type": "object",
-        "properties": {"input": {"type": "string"}},
-        "required": ["input"],
-    }
-    assert spec(t, "Wikipedia").parameters == {"type": "object", "properties": {}}
+    t = extract_trajectory(unknown_tool())
+    memo = spec(t, "Think_about_it")
+    assert memo.provenance == "inferred"
+    assert memo.parameters == {"type": "object", "properties": TEXT, "required": ["input"]}
     assert spec(t, "Calculator").provenance == "declared"
     assert any("Think about it" in note for note in t.fidelity_notes)
 
 
+def guess(*calls):
+    observed = [Observation("think", None, arguments) for arguments in calls]
+    return spec(extract_trajectory(unknown_tool(), observed), "Think_about_it").parameters
+
+
 def test_observed_arguments_of_several_calls_are_merged():
-    calls = [{"a": 1, "b": "x"}, {"a": "text"}, {"a": 2, "c": [1]}]
-    think = spec(extract_trajectory(noschema(), {"Think about it": calls}), "Think_about_it")
-    assert think.parameters == {
+    assert guess({"a": 1, "b": "x"}, {"a": "text"}, {"a": 2, "c": [1]}) == {
         "type": "object",
         "properties": {
             "a": {},
@@ -545,12 +560,136 @@ def test_observed_arguments_of_several_calls_are_merged():
     }
 
 
+def test_unknown_tool_without_a_recorded_call():
+    execution = retype(noschema(), "Wikipedia", "n8n-nodes-acme.memo")
+    t = extract_trajectory(execution)
+    assert spec(t, "Wikipedia").parameters == {"type": "object", "properties": {}}
+    assert any("Wikipedia" in n and "no recorded call" in n for n in t.fidelity_notes)
+
+
+def test_tools_with_one_text_input():
+    t = extract_trajectory(noschema())
+    assert properties(t, "Wikipedia") == properties(t, "Think_about_it") == TEXT
+    assert spec(t, "Think_about_it").description == "Use this tool to think."
+    assert t.fidelity == "approx"
+
+
+@pytest.mark.parametrize(
+    ("type", "version", "parameters", "name"),
+    [
+        ("toolWorkflow", 2.1, {"name": "get_customer"}, "get_customer"),
+        ("toolWorkflow", 2.2, {"name": "old"}, "Wikipedia"),
+        ("toolVectorStore", 1, {"name": "docs"}, "docs"),
+        ("toolVectorStore", 1.1, {"name": "old"}, "Wikipedia"),
+        ("vectorStoreQdrant", 1.2, {"mode": "retrieve-as-tool", "toolName": "docs"}, "docs"),
+        ("vectorStoreQdrant", 1.3, {"mode": "retrieve-as-tool", "toolName": "x"}, "Wikipedia"),
+        ("toolThink", 1, {}, "thinking_tool"),
+        ("toolThink", 1.1, {}, "Wikipedia"),
+        ("toolSearXng", 1, {}, "searxng-search"),
+    ],
+)
+def test_name_of_an_inferred_tool(type, version, parameters, name):
+    execution = retype(noschema(), "Wikipedia", LANGCHAIN + type, version, **parameters)
+    assert extract_trajectory(execution).tools[0].name == name
+
+
+def test_name_that_is_an_expression_is_noted():
+    kind = LANGCHAIN + "toolWorkflow"
+    execution = retype(noschema(), "Wikipedia", kind, 2.1, name="={{ $json.name }}")
+    notes = extract_trajectory(execution).fidelity_notes
+    assert any("Wikipedia" in n and "name" in n and "expression" in n for n in notes)
+
+
+def test_called_tool_with_a_name_of_its_own():
+    execution = noschema()
+    retype(execution, "Think about it", LANGCHAIN + "toolThink", 1)
+    rename_call(execution, "thinking_tool")
+    t = extract_trajectory(execution)
+    assert t.steps[0].expected.tool_calls[0].name == "thinking_tool"
+    assert spec(t, "thinking_tool")
+
+
+FROM_AI = "={{ $fromAI('question', 'What to ask', 'string') }}"
+QUESTION = {"question": {"type": "string", "description": "What to ask"}}
+
+
+@pytest.mark.parametrize(
+    ("type", "parameters", "expected"),
+    [
+        ("googleGeminiTool", {"text": FROM_AI}, QUESTION),
+        (
+            "toolWorkflow",
+            {"workflowInputs": {"schema": [{"id": "question"}], "value": {"question": FROM_AI}}},
+            QUESTION,
+        ),
+        ("toolWorkflow", {"workflowInputs": {"schema": []}}, TEXT),
+        (
+            "vectorStoreQdrant",
+            {"mode": "retrieve-as-tool", "filter": FROM_AI},
+            {
+                **QUESTION,
+                "input": {"type": "string", "description": "Query to search for. Required"},
+            },
+        ),
+    ],
+)
+def test_schema_that_the_parameters_declare(type, parameters, expected):
+    execution = retype(noschema(), "Wikipedia", LANGCHAIN + type, 2.2, **parameters)
+    assert properties(extract_trajectory(execution), "Wikipedia") == expected
+
+
+@pytest.mark.parametrize("recorded", ["orders/1042", {"path": "orders/1042"}])
+def test_arguments_that_agent_2_records_under_query(recorded):
+    execution = fixture("S2-1", "v2-basic")
+    retype(execution, "Look up order", "n8n-nodes-acme.memo")
+    run = runs(execution, "Look up order")[0]
+    run["inputOverride"]["ai_tool"][0][0]["json"] = {"query": recorded}
+    key = "path" if isinstance(recorded, dict) else "input"
+    assert properties(extract_trajectory(execution), "Look_up_order") == {key: {"type": "string"}}
+
+
+def test_parameter_named_query_of_a_node_used_as_a_tool():
+    execution = fixture("S2-1", "v2-basic")
+    text = "={{ $fromAI('query', 'Q', 'string') }}"
+    retype(execution, "Look up order", LANGCHAIN + "googleGeminiTool", text=text)
+    assert list(properties(extract_trajectory(execution), "Look_up_order")) == ["query"]
+
+
+def rename_call(execution, name):
+    action = runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]["actions"][0]
+    action["action"]["metadata"]["toolName"] = name
+    edit_prompt(execution, 1, '"name":"Think_about_it"', f'"name":"{name}"')
+
+
+@pytest.mark.parametrize("type", ["@n8n/mcp-registry.notion", "n8n-nodes-chroma.vectorStoreChroma"])
+def test_tools_of_other_packages_that_no_node_explains(type):
+    execution = retype(noschema(), "Think about it", type)
+    del execution["workflowData"]["connections"]["Wikipedia"]
+    rename_call(execution, "notion_search")
+    assert reason(execution) == "unsupported_feature"
+
+
+def test_registry_server_offers_several_tools():
+    execution = retype(noschema(), "Wikipedia", "@n8n/mcp-registry.notion")
+    assert reason(execution) == "unsupported_feature"
+
+
 def test_called_tool_that_no_node_explains():
     execution = noschema()
-    action = runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]["actions"][0]
-    action["action"]["metadata"]["toolName"] = "part_of_a_toolkit"
-    edit_prompt(execution, 1, '"name":"Think_about_it"', '"name":"part_of_a_toolkit"')
+    rename_call(execution, "part_of_a_toolkit")
     assert reason(execution) == "unsupported_feature"
+
+
+def test_called_name_that_is_not_in_the_tool_list():
+    execution = fixture("S2-1")
+    action = runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]["actions"][0]
+    action["action"]["metadata"]["toolName"] = "other"
+    edit_prompt(execution, 1, '"name":"Look_up_order"', '"name":"other"')
+    assert reason(execution) == "unsupported_feature"
+    # Agent 2 also records a name that the model invented.
+    execution = fixture("S2-1", "v2-basic")
+    edit_prompt(execution, 1, '"name":"Look_up_order"', '"name":"other"')
+    assert extract_trajectory(execution).steps[0].expected.tool_calls[0].name == "other"
 
 
 # Grades
@@ -1007,19 +1146,42 @@ def test_inspect_prints_emoji_on_a_console_without_them(snapshots, tmp_path):
     assert "Za\u017c" in result.stdout.decode("cp1250") and b"end" in result.stdout
 
 
-def test_extract_uses_arguments_from_all_executions(snapshots, tmp_path):
-    called, other = noschema(), noschema()
-    other["id"] = "999"
-    del runs(other, "OpenAI Chat Model")[1]
-    answer = runs(other, "OpenAI Chat Model")[0]["data"]["ai_languageModel"][0][0]["json"]
+def without_call(execution, id):
+    """Make the model answer at once."""
+    execution["id"] = id
+    del runs(execution, "OpenAI Chat Model")[1]
+    answer = runs(execution, "OpenAI Chat Model")[0]["data"]["ai_languageModel"][0][0]["json"]
     generation = answer["response"]["generations"][0][0]
     generation["text"], generation["generationInfo"]["finish_reason"] = "done", "stop"
-    del other["data"]["resultData"]["runData"]["Think about it"]
-    del runs(other, "AI Agent")[0]["metadata"]["subNodeExecutionData"]
-    snapshots(called, other)
+    del execution["data"]["resultData"]["runData"]["Think about it"]
+    del runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]
+    return execution
+
+
+def with_argument(execution, id, key):
+    """Let the model call the tool with another argument name."""
+    text = json.dumps(execution)
+    for old, new in (('"input": "The', f'"{key}": "The'), ('\\"input\\":', f'\\"{key}\\":')):
+        assert old in text
+        text = text.replace(old, new)
+    return {**json.loads(text), "id": id}
+
+
+def extracted(tmp_path, id, host="host"):
+    path = tmp_path / ".retrace" / "trajectories" / host / "w1" / f"{id}.json"
+    t = json.loads(path.read_text("utf-8"))
+    tool = next(tool for tool in t["tools"] if tool["name"] not in KNOWN)
+    return tool["parameters"]["properties"], t["fidelity_notes"]
+
+
+KNOWN = {"Wikipedia", "Calculator", "Order_label", "Look_up_order"}
+
+
+def test_extract_uses_arguments_from_all_executions(snapshots, tmp_path):
+    first, second = unknown_tool(), with_argument(unknown_tool(), "998", "email")
+    snapshots(first, second, without_call(unknown_tool(), "999"))
     result = invoke("extract", "--workflow", "w1")
-    assert "approx: 2" in result.output, result.output
-    path = tmp_path / ".retrace" / "trajectories" / "host" / "w1" / "999.json"
-    tools = json.loads(path.read_text("utf-8"))["tools"]
-    think = next(t for t in tools if t["name"] == "Think_about_it")
-    assert think["parameters"]["required"] == ["input"]
+    assert "approx: 3" in result.output, result.output
+    seen, notes = extracted(tmp_path, "999")
+    assert seen.keys() == {"input", "email"}
+    assert not any("other versions" in note for note in notes)
