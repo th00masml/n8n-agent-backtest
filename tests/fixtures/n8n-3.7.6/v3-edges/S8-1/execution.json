@@ -1,0 +1,1040 @@
+{
+  "id": "2",
+  "finished": true,
+  "mode": "webhook",
+  "retryOf": null,
+  "retrySuccessId": null,
+  "status": "success",
+  "createdAt": "2026-12-29T14:39:16.175Z",
+  "startedAt": "2026-12-29T14:39:16.187Z",
+  "stoppedAt": "2026-12-29T14:39:16.917Z",
+  "deletedAt": null,
+  "workflowId": "0WK4cx1u5vPPDIdv",
+  "waitTill": null,
+  "storedAt": "db",
+  "tracingContext": null,
+  "deduplicationKey": null,
+  "jsonSizeBytes": 22043,
+  "binaryDataSizeBytes": 0,
+  "workflowVersionId": "757b78e4-b3b1-4cd3-a061-d85f21843dad",
+  "usedPrivateCredentials": false,
+  "data": {
+    "version": 1,
+    "startData": {
+      "triggerNodeType": "n8n-nodes-base.webhook"
+    },
+    "resultData": {
+      "runData": {
+        "Webhook": [
+          {
+            "startTime": 1798555156199,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 1,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "headers": {
+                        "host": "127.0.0.1:5678",
+                        "accept": "*/*",
+                        "accept-encoding": "gzip, deflate",
+                        "connection": "keep-alive",
+                        "user-agent": "python-httpx/0.29.0",
+                        "content-length": "65",
+                        "content-type": "application/json"
+                      },
+                      "params": {},
+                      "query": {},
+                      "body": {
+                        "message": "[S8:S8-1-1798555155] Look twice.",
+                        "shop": "Test Shop"
+                      },
+                      "webhookUrl": "http://localhost:5678/webhook/agent-v3-edges",
+                      "executionMode": "production"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "OpenAI Chat Model": [
+          {
+            "startTime": 1798555156790,
+            "executionTime": 42,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "",
+                              "generationInfo": {
+                                "finish_reason": "tool_calls",
+                                "model_name": "gpt-5-mini"
+                              }
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsage": {
+                        "completionTokens": 15,
+                        "promptTokens": 16,
+                        "totalTokens": 31
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "System: It is 2026-12-29T09:39:16.223-05:00.\nYou work for Test Shop.\nHuman: [S8:S8-1-1798555155] Look twice."
+                      ],
+                      "estimatedTokens": 48,
+                      "options": {
+                        "openai_api_key": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_API_KEY"
+                          ]
+                        },
+                        "model": "gpt-5-mini",
+                        "max_retries": 2,
+                        "configuration": {
+                          "defaultHeaders": {
+                            "openai-platform": "org-qkmJQuJ2WnvoIKMr2UJwIJkZ"
+                          },
+                          "organization": "",
+                          "project": null,
+                          "adminAPIKey": null,
+                          "baseURL": "http://fakellm:8080/v1",
+                          "fetchOptions": {
+                            "dispatcher": {
+                              "_events": {},
+                              "_eventsCount": 0
+                            }
+                          }
+                        },
+                        "model_kwargs": {},
+                        "supports_strict_tool_calling": false,
+                        "organization": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_ORGANIZATION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": "gpt-5-mini",
+                "gen_ai.response.model": "gpt-5-mini",
+                "gen_ai.usage.input_tokens": 16,
+                "gen_ai.usage.output_tokens": 15
+              },
+              "subRun": [
+                {
+                  "node": "OpenAI Chat Model",
+                  "runIndex": 0
+                }
+              ]
+            }
+          },
+          {
+            "startTime": 1798555156866,
+            "executionTime": 11,
+            "executionIndex": 5,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "",
+                              "generationInfo": {
+                                "finish_reason": "tool_calls",
+                                "model_name": "gpt-5-mini"
+                              }
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsage": {
+                        "completionTokens": 25,
+                        "promptTokens": 94,
+                        "totalTokens": 119
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "System: It is 2026-12-29T09:39:16.855-05:00.\nYou work for Test Shop.\nHuman: [S8:S8-1-1798555155] Look twice.\nAI: [{\"id\":\"call_S8-1-1798555155_0_0\",\"name\":\"Edge_code\",\"args\":{\"plain\":\"a\"},\"type\":\"tool_call\"}]\nTool: [{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]"
+                      ],
+                      "estimatedTokens": 217,
+                      "options": {
+                        "openai_api_key": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_API_KEY"
+                          ]
+                        },
+                        "model": "gpt-5-mini",
+                        "max_retries": 2,
+                        "configuration": {
+                          "defaultHeaders": {
+                            "openai-platform": "org-qkmJQuJ2WnvoIKMr2UJwIJkZ"
+                          },
+                          "organization": "",
+                          "project": null,
+                          "adminAPIKey": null,
+                          "baseURL": "http://fakellm:8080/v1",
+                          "fetchOptions": {
+                            "dispatcher": {
+                              "_events": {},
+                              "_eventsCount": 0
+                            }
+                          }
+                        },
+                        "model_kwargs": {},
+                        "supports_strict_tool_calling": false,
+                        "organization": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_ORGANIZATION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": "gpt-5-mini",
+                "gen_ai.response.model": "gpt-5-mini",
+                "gen_ai.usage.input_tokens": 94,
+                "gen_ai.usage.output_tokens": 25
+              },
+              "subRun": [
+                {
+                  "node": "OpenAI Chat Model",
+                  "runIndex": 1
+                }
+              ]
+            }
+          },
+          {
+            "startTime": 1798555156889,
+            "executionTime": 18,
+            "executionIndex": 9,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "Looked twice.",
+                              "generationInfo": {
+                                "finish_reason": "stop",
+                                "model_name": "gpt-5-mini"
+                              }
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsage": {
+                        "completionTokens": 5,
+                        "promptTokens": 250,
+                        "totalTokens": 255
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "System: It is 2026-12-29T09:39:16.887-05:00.\nYou work for Test Shop.\nHuman: [S8:S8-1-1798555155] Look twice.\nAI: [{\"id\":\"call_S8-1-1798555155_0_0\",\"name\":\"Edge_code\",\"args\":{\"plain\":\"a\"},\"type\":\"tool_call\"}]\nTool: [{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]\nAI: [{\"id\":\"call_S8-1-1798555155_1_0\",\"name\":\"Edge_code\",\"args\":{\"plain\":\"b\"},\"type\":\"tool_call\"}]\nTool: [{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]\nAI: [{\"id\":\"call_S8-1-1798555155_1_1\",\"name\":\"Edge_code\",\"args\":{\"plain\":\"c\"},\"type\":\"tool_call\"}]\nTool: [{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]"
+                      ],
+                      "estimatedTokens": 555,
+                      "options": {
+                        "openai_api_key": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_API_KEY"
+                          ]
+                        },
+                        "model": "gpt-5-mini",
+                        "max_retries": 2,
+                        "configuration": {
+                          "defaultHeaders": {
+                            "openai-platform": "org-qkmJQuJ2WnvoIKMr2UJwIJkZ"
+                          },
+                          "organization": "",
+                          "project": null,
+                          "adminAPIKey": null,
+                          "baseURL": "http://fakellm:8080/v1",
+                          "fetchOptions": {
+                            "dispatcher": {
+                              "_events": {},
+                              "_eventsCount": 0
+                            }
+                          }
+                        },
+                        "model_kwargs": {},
+                        "supports_strict_tool_calling": false,
+                        "organization": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_ORGANIZATION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": "gpt-5-mini",
+                "gen_ai.response.model": "gpt-5-mini",
+                "gen_ai.usage.input_tokens": 250,
+                "gen_ai.usage.output_tokens": 5
+              },
+              "subRun": [
+                {
+                  "node": "OpenAI Chat Model",
+                  "runIndex": 2
+                }
+              ]
+            }
+          }
+        ],
+        "Edge code": [
+          {
+            "inputOverride": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "plain": "a"
+                    },
+                    "pairedItem": {
+                      "item": 0,
+                      "input": 0,
+                      "sourceOverwrite": {
+                        "previousNode": "Webhook",
+                        "previousNodeOutput": 0,
+                        "previousNodeRun": 0
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "executionIndex": 3,
+            "executionTime": 12,
+            "startTime": 1798555156835,
+            "hints": [],
+            "metadata": {
+              "preserveSourceOverwrite": true,
+              "preservedSourceOverwrite": {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            },
+            "executionStatus": "error",
+            "error": {
+              "output": "{\"headers\":{\"host\":\"127.0.0.1:5678\",\"accept\":\"*/*\",\"accept-encoding\":\"gzip, deflate\",\"connection\":\"keep-alive\",\"user-agent\":\"python-httpx/0.29.0\",\"content-length\":\"65\",\"content-type\":\"application/json\"},\"params\":{},\"query\":{},\"body\":{\"message\":\"[S8:S8-1-1798555155] Look twice.\",\"shop\":\"Test Shop\"},\"webhookUrl\":\"http://localhost:5678/webhook/agent-v3-edges\",\"executionMode\":\"production\",\"plain\":\"a\",\"toolCallId\":\"call_S8-1-1798555155_0_0\"}",
+              "message": "Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list",
+              "stack": "Error: Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list\n    at DynamicStructuredTool.call (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@langchain+core@1.2.8_@opentelemetry+api@1.9.1_@opentelemetry+exporter-trace-otlp-proto_d98c95ecc1b0030e5615abb69ff99de8/node_modules/@langchain/core/dist/tools/index.cjs:114:10)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file++++home+runner+_work+n8n+n8n+packages+@n8n+nodes-langchain/node_modules/@n8n/n8n-nodes-langchain/nodes/tools/ToolCode/ToolCode.node.ts:344:16)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1200:8)\n    at WorkflowExecute.runNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1502:11)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2704:27\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:3033:11"
+            },
+            "data": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "error": "Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list"
+                    }
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "inputOverride": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "plain": "b"
+                    },
+                    "pairedItem": {
+                      "item": 0,
+                      "input": 0,
+                      "sourceOverwrite": {
+                        "previousNode": "Webhook",
+                        "previousNodeOutput": 0,
+                        "previousNodeRun": 0
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "executionIndex": 6,
+            "executionTime": 1,
+            "startTime": 1798555156878,
+            "hints": [],
+            "metadata": {
+              "preserveSourceOverwrite": true,
+              "preservedSourceOverwrite": {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            },
+            "executionStatus": "error",
+            "error": {
+              "output": "{\"headers\":{\"host\":\"127.0.0.1:5678\",\"accept\":\"*/*\",\"accept-encoding\":\"gzip, deflate\",\"connection\":\"keep-alive\",\"user-agent\":\"python-httpx/0.29.0\",\"content-length\":\"65\",\"content-type\":\"application/json\"},\"params\":{},\"query\":{},\"body\":{\"message\":\"[S8:S8-1-1798555155] Look twice.\",\"shop\":\"Test Shop\"},\"webhookUrl\":\"http://localhost:5678/webhook/agent-v3-edges\",\"executionMode\":\"production\",\"plain\":\"b\",\"toolCallId\":\"call_S8-1-1798555155_1_0\"}",
+              "message": "Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list",
+              "stack": "Error: Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list\n    at DynamicStructuredTool.call (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@langchain+core@1.2.8_@opentelemetry+api@1.9.1_@opentelemetry+exporter-trace-otlp-proto_d98c95ecc1b0030e5615abb69ff99de8/node_modules/@langchain/core/dist/tools/index.cjs:114:10)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file++++home+runner+_work+n8n+n8n+packages+@n8n+nodes-langchain/node_modules/@n8n/n8n-nodes-langchain/nodes/tools/ToolCode/ToolCode.node.ts:344:16)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1200:8)\n    at WorkflowExecute.runNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1502:11)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2704:27\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:3033:11"
+            },
+            "data": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "error": "Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list"
+                    }
+                  }
+                ]
+              ]
+            }
+          },
+          {
+            "inputOverride": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "plain": "c"
+                    },
+                    "pairedItem": {
+                      "item": 0,
+                      "input": 0,
+                      "sourceOverwrite": {
+                        "previousNode": "Webhook",
+                        "previousNodeOutput": 0,
+                        "previousNodeRun": 0
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "executionIndex": 7,
+            "executionTime": 1,
+            "startTime": 1798555156880,
+            "hints": [],
+            "metadata": {
+              "preserveSourceOverwrite": true,
+              "preservedSourceOverwrite": {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            },
+            "executionStatus": "error",
+            "error": {
+              "output": "{\"headers\":{\"host\":\"127.0.0.1:5678\",\"accept\":\"*/*\",\"accept-encoding\":\"gzip, deflate\",\"connection\":\"keep-alive\",\"user-agent\":\"python-httpx/0.29.0\",\"content-length\":\"65\",\"content-type\":\"application/json\"},\"params\":{},\"query\":{},\"body\":{\"message\":\"[S8:S8-1-1798555155] Look twice.\",\"shop\":\"Test Shop\"},\"webhookUrl\":\"http://localhost:5678/webhook/agent-v3-edges\",\"executionMode\":\"production\",\"plain\":\"c\",\"toolCallId\":\"call_S8-1-1798555155_1_1\"}",
+              "message": "Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list",
+              "stack": "Error: Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list\n    at DynamicStructuredTool.call (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@langchain+core@1.2.8_@opentelemetry+api@1.9.1_@opentelemetry+exporter-trace-otlp-proto_d98c95ecc1b0030e5615abb69ff99de8/node_modules/@langchain/core/dist/tools/index.cjs:114:10)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/@n8n+n8n-nodes-langchain@file++++home+runner+_work+n8n+n8n+packages+@n8n+nodes-langchain/node_modules/@n8n/n8n-nodes-langchain/nodes/tools/ToolCode/ToolCode.node.ts:344:16)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1200:8)\n    at WorkflowExecute.runNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1502:11)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2704:27\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:3033:11"
+            },
+            "data": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "error": "Received tool input did not match expected schema\n\n✖ Required\n  → at 7\n✖ Invalid literal value, expected \"x\"\n  → at one_text\n✖ Invalid literal value, expected 3\n  → at one_number\n✖ Required\n  → at slash\n✖ Required\n  → at slash_class\n✖ Required\n  → at any_items\n✖ Required\n  → at described_items\n✖ Invalid input\n  → at int_list\n✖ Invalid input\n  → at int_any\n✖ Invalid input\n  → at single_list"
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "AI Agent": [
+          {
+            "startTime": 1798555156881,
+            "executionIndex": 8,
+            "source": [
+              {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 28,
+            "metadata": {
+              "nodeWasResumed": true,
+              "subNodeExecutionData": {
+                "actions": [
+                  {
+                    "action": {
+                      "actionType": "ExecutionNodeAction",
+                      "nodeName": "Edge code",
+                      "input": {
+                        "plain": "b"
+                      },
+                      "type": "ai_tool",
+                      "id": "call_S8-1-1798555155_1_0",
+                      "metadata": {
+                        "itemIndex": 0,
+                        "toolName": "Edge_code"
+                      }
+                    },
+                    "nodeName": "Edge code",
+                    "runIndex": 1
+                  },
+                  {
+                    "action": {
+                      "actionType": "ExecutionNodeAction",
+                      "nodeName": "Edge code",
+                      "input": {
+                        "plain": "c"
+                      },
+                      "type": "ai_tool",
+                      "id": "call_S8-1-1798555155_1_1",
+                      "metadata": {
+                        "itemIndex": 0,
+                        "toolName": "Edge_code"
+                      }
+                    },
+                    "nodeName": "Edge code",
+                    "runIndex": 2
+                  }
+                ],
+                "metadata": {
+                  "previousRequests": [
+                    {
+                      "action": {
+                        "tool": "Edge_code",
+                        "toolInput": {
+                          "plain": "a"
+                        },
+                        "log": "Calling Edge code",
+                        "messageLog": [
+                          {
+                            "lc": 1,
+                            "type": "constructor",
+                            "id": [
+                              "langchain_core",
+                              "messages",
+                              "AIMessage"
+                            ],
+                            "kwargs": {
+                              "content": [],
+                              "tool_calls": [
+                                {
+                                  "id": "call_S8-1-1798555155_0_0",
+                                  "name": "Edge_code",
+                                  "args": {
+                                    "plain": "a"
+                                  },
+                                  "type": "tool_call"
+                                }
+                              ],
+                              "invalid_tool_calls": [],
+                              "additional_kwargs": {},
+                              "response_metadata": {}
+                            }
+                          }
+                        ],
+                        "toolCallId": "call_S8-1-1798555155_0_0",
+                        "type": "tool_call",
+                        "errored": true
+                      },
+                      "observation": "[{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]",
+                      "itemIndex": 0
+                    }
+                  ],
+                  "itemIndex": 0,
+                  "iterationCount": 2,
+                  "tracingTotals": {
+                    "toolCallsRequested": 3,
+                    "toolCallsCompleted": 1,
+                    "iterations": 2,
+                    "memoryLoads": 0,
+                    "memorySaves": 0
+                  }
+                }
+              },
+              "tracing": {
+                "llm.tokens.in": 250,
+                "llm.tokens.out": 5,
+                "llm.tokens.total": 255,
+                "llm.tokens.estimated": false,
+                "ai.agent.version": "v3",
+                "ai.agent.streaming.enabled": false,
+                "ai.agent.items.total": 1,
+                "ai.agent.items.failed": 0,
+                "ai.agent.tool_calls.requested": 3,
+                "ai.agent.tool_calls.completed": 3,
+                "ai.agent.iteration.count": 2,
+                "ai.agent.memory.loads": 0,
+                "ai.agent.memory.saves": 0,
+                "ai.agent.execution.succeeded": true
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "output": "Looked twice."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Respond to Webhook": [
+          {
+            "startTime": 1798555156910,
+            "executionIndex": 10,
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 6,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "output": "Looked twice."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Respond to Webhook",
+      "metadata": {
+        "response_ai_agent": "Looked twice."
+      }
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "OpenAI Chat Model": [
+          {
+            "subRun": [
+              {
+                "node": "OpenAI Chat Model",
+                "runIndex": 0
+              }
+            ]
+          },
+          {
+            "subRun": [
+              {
+                "node": "OpenAI Chat Model",
+                "runIndex": 1
+              }
+            ]
+          },
+          {
+            "subRun": [
+              {
+                "node": "OpenAI Chat Model",
+                "runIndex": 2
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1798555156169,
+        "source": "webhook",
+        "triggerNode": {
+          "name": "Webhook",
+          "type": "n8n-nodes-base.webhook"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "binaryDataAccess": [],
+    "resumeToken": "095a2036639725ddb2539031b044ffd06a877e2562c367ef245ed30582c233a6"
+  },
+  "customData": {},
+  "workflowData": {
+    "id": "0WK4cx1u5vPPDIdv",
+    "name": "retrace agent_v3_edges",
+    "nodes": [
+      {
+        "id": "webhook",
+        "name": "Webhook",
+        "webhookId": "7c1f0a52-3d0e-4c1b-9b57-0d5a3c1e3a03",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.3,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "multipleMethods": false,
+          "httpMethod": "POST",
+          "path": "agent-v3-edges",
+          "authentication": "none",
+          "responseMode": "responseNode",
+          "webhookNotice": "",
+          "options": {}
+        }
+      },
+      {
+        "id": "agent",
+        "name": "AI Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [
+          220,
+          0
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.body.message }}",
+          "hasOutputParser": false,
+          "needsFallback": false,
+          "options": {
+            "systemMessage": "=It is {{ $now.toISO() }}.\nYou work for {{ $json.body.shop }}.",
+            "enableStreaming": false
+          }
+        }
+      },
+      {
+        "id": "respond",
+        "name": "Respond to Webhook",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          440,
+          0
+        ],
+        "parameters": {
+          "enableResponseOutput": false,
+          "generalNotice": "",
+          "respondWith": "json",
+          "webhookNotice": "",
+          "responseBody": "={{ { output: $json.output, executionId: $execution.id } }}",
+          "options": {}
+        }
+      },
+      {
+        "id": "model",
+        "name": "OpenAI Chat Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          660,
+          0
+        ],
+        "parameters": {
+          "notice": "",
+          "model": {
+            "__rl": true,
+            "mode": "id",
+            "value": "gpt-5-mini"
+          },
+          "responsesApiEnabled": false,
+          "options": {}
+        },
+        "credentials": {
+          "openAiApi": {
+            "id": "tVXWx5IiIA4sJxrm",
+            "name": "retrace fakellm"
+          }
+        }
+      },
+      {
+        "id": "edge",
+        "name": "Edge code",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          0,
+          240
+        ],
+        "parameters": {
+          "notice": "",
+          "noticeTemplateExample": "",
+          "description": "Edge code tool.",
+          "language": "javaScript",
+          "jsCode": "return 'ok';",
+          "specifyInputSchema": true,
+          "schemaType": "manual",
+          "inputSchema": "{\"type\": \"object\", \"properties\": {\"plain\": {\"type\": \"string\", \"description\": \"\"}, \"int_list\": {\"type\": [\"integer\", \"null\"]}, \"int_any\": {\"anyOf\": [{\"type\": \"integer\"}, {\"type\": \"null\"}]}, \"one_text\": {\"type\": \"string\", \"enum\": [\"x\"]}, \"one_number\": {\"type\": \"integer\", \"enum\": [3]}, \"enum_length\": {\"type\": \"string\", \"enum\": [\"a\", \"b\"], \"minLength\": 1, \"description\": \"Pick\", \"default\": \"a\"}, \"slash\": {\"type\": \"string\", \"pattern\": \"^\\\\d{4}/\\\\d{2}$\"}, \"slash_class\": {\"type\": \"string\", \"pattern\": \"^[/a]\\\\/b/c$\"}, \"any_items\": {\"type\": \"array\", \"items\": {}}, \"described_items\": {\"type\": \"array\", \"items\": {\"description\": \"any\"}}, \"single_list\": {\"type\": [\"string\"]}, \"nothing\": {}, \"only_text\": {\"description\": \"Any value\"}, \"level\": {\"type\": \"integer\", \"minimum\": 1, \"default\": 3}, \"flag\": {\"type\": \"boolean\", \"default\": true}, \"7\": {\"type\": \"string\"}}, \"required\": [\"plain\", \"int_list\", \"int_any\", \"one_text\", \"one_number\", \"enum_length\", \"slash\", \"slash_class\", \"any_items\", \"described_items\", \"single_list\", \"nothing\", \"only_text\", \"level\", \"flag\", \"7\"]}"
+        },
+        "rewireOutputLogTo": "ai_tool"
+      },
+      {
+        "id": "example",
+        "name": "Edge example",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          220,
+          240
+        ],
+        "parameters": {
+          "notice": "",
+          "noticeTemplateExample": "",
+          "description": "Edge example tool.",
+          "language": "javaScript",
+          "jsCode": "return 'ok';",
+          "specifyInputSchema": true,
+          "schemaType": "fromJson",
+          "jsonSchemaExample": "{\"b\": 1, \"points\": [[1, 2], [3, 4]], \"2\": \"x\"}"
+        }
+      },
+      {
+        "id": "args",
+        "name": "Edge arguments",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          440,
+          240
+        ],
+        "parameters": {
+          "toolDescription": "Reads.",
+          "curlImport": "",
+          "method": "GET",
+          "url": "=http://fakellm:8080/stub/{{ $fromAI('path', ` Record path\n`) }}",
+          "authentication": "none",
+          "provideSslCertificates": false,
+          "sendQuery": true,
+          "specifyQuery": "keypair",
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "a",
+                "value": "={{ $fromAI('half', 'Half', 'number', .5) }}"
+              },
+              {
+                "name": "b",
+                "value": "={{ $fromAI('seven', '   ', 'number', '007') }}"
+              },
+              {
+                "name": "c",
+                "value": "={{ $fromAI('digits', 'Use \\\\\\\\d here') }}"
+              },
+              {
+                "name": "d",
+                "value": "={{ $fromAI('5', 'Five') }}"
+              }
+            ]
+          },
+          "sendHeaders": false,
+          "sendBody": false,
+          "options": {},
+          "optimizeResponse": false,
+          "infoMessage": ""
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edge code": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edge example": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Edge arguments": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "saveDataErrorExecution": "all",
+      "saveDataSuccessExecution": "all",
+      "executionOrder": "v1"
+    },
+    "nodeGroups": []
+  }
+}

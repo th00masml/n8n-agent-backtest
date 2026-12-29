@@ -1,0 +1,247 @@
+{
+  "model": "gpt-5-mini",
+  "stream": false,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "Edge_arguments",
+        "description": "Reads.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "5": {
+              "type": "string",
+              "description": "Five"
+            },
+            "path": {
+              "type": "string",
+              "description": "Record path"
+            },
+            "half": {
+              "type": "number",
+              "description": "Half",
+              "default": 0.5
+            },
+            "seven": {
+              "type": "number",
+              "default": 7
+            },
+            "digits": {
+              "type": "string",
+              "description": "Use \\d here"
+            }
+          },
+          "required": [
+            "5",
+            "path",
+            "digits"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Edge_example",
+        "description": "Edge example tool.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "2": {
+              "type": "string"
+            },
+            "b": {
+              "type": "number"
+            },
+            "points": {
+              "type": "array",
+              "items": {
+                "type": "array"
+              }
+            }
+          },
+          "required": [
+            "2",
+            "b",
+            "points"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Edge_code",
+        "description": "Edge code tool.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "7": {
+              "type": "string"
+            },
+            "plain": {
+              "type": "string"
+            },
+            "int_list": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "int_any": {
+              "anyOf": [
+                {
+                  "type": "integer"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "one_text": {
+              "type": "string",
+              "const": "x"
+            },
+            "one_number": {
+              "type": "number",
+              "const": 3
+            },
+            "enum_length": {
+              "type": "string",
+              "enum": [
+                "a",
+                "b"
+              ],
+              "description": "Pick",
+              "default": "a"
+            },
+            "slash": {
+              "type": "string",
+              "pattern": "^\\d{4}\\/\\d{2}$"
+            },
+            "slash_class": {
+              "type": "string",
+              "pattern": "^[/a]\\/b\\/c$"
+            },
+            "any_items": {
+              "type": "array"
+            },
+            "described_items": {
+              "type": "array"
+            },
+            "single_list": {
+              "type": "string"
+            },
+            "nothing": {},
+            "only_text": {
+              "description": "Any value"
+            },
+            "level": {
+              "type": "integer",
+              "minimum": 1,
+              "default": 3
+            },
+            "flag": {
+              "type": "boolean",
+              "default": true
+            }
+          },
+          "required": [
+            "7",
+            "plain",
+            "int_list",
+            "int_any",
+            "one_text",
+            "one_number",
+            "slash",
+            "slash_class",
+            "any_items",
+            "described_items",
+            "single_list"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "developer",
+      "content": "It is 2026-12-29T09:39:16.887-05:00.\nYou work for Test Shop."
+    },
+    {
+      "role": "user",
+      "content": "[S8:S8-1-1798555155] Look twice."
+    },
+    {
+      "role": "assistant",
+      "content": [],
+      "tool_calls": [
+        {
+          "id": "call_S8-1-1798555155_0_0",
+          "type": "function",
+          "function": {
+            "name": "Edge_code",
+            "arguments": "{\"plain\":\"a\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]",
+      "tool_call_id": "call_S8-1-1798555155_0_0"
+    },
+    {
+      "role": "assistant",
+      "content": [],
+      "tool_calls": [
+        {
+          "id": "call_S8-1-1798555155_1_0",
+          "type": "function",
+          "function": {
+            "name": "Edge_code",
+            "arguments": "{\"plain\":\"b\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]",
+      "tool_call_id": "call_S8-1-1798555155_1_0"
+    },
+    {
+      "role": "assistant",
+      "content": [],
+      "tool_calls": [
+        {
+          "id": "call_S8-1-1798555155_1_1",
+          "type": "function",
+          "function": {
+            "name": "Edge_code",
+            "arguments": "{\"plain\":\"c\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"error\":\"Received tool input did not match expected schema\\n\\n✖ Required\\n  → at 7\\n✖ Invalid literal value, expected \\\"x\\\"\\n  → at one_text\\n✖ Invalid literal value, expected 3\\n  → at one_number\\n✖ Required\\n  → at slash\\n✖ Required\\n  → at slash_class\\n✖ Required\\n  → at any_items\\n✖ Required\\n  → at described_items\\n✖ Invalid input\\n  → at int_list\\n✖ Invalid input\\n  → at int_any\\n✖ Invalid input\\n  → at single_list\"}]",
+      "tool_call_id": "call_S8-1-1798555155_1_1"
+    }
+  ]
+}

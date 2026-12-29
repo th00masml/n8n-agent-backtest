@@ -1,0 +1,9 @@
+# Two tool rounds with a system text that changes on every model call. Runs in agent_v3_edges only.
+user: Look twice.
+replies:
+  - tool_calls:
+      - {name: Edge_code, arguments: {plain: a}}
+  - tool_calls:
+      - {name: Edge_code, arguments: {plain: b}}
+      - {name: Edge_code, arguments: {plain: c}}
+  - content: Looked twice.
