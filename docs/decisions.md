@@ -67,3 +67,10 @@ Paths are in `docs/execution-schema.md`.
 - The rebuilt history must equal the recorded prompt. This also shows which calls share a round, so `executionIndex` is not needed.
 - `extract` replaces earlier trajectories of the same workflow. They are derived from the snapshot and can be rebuilt at any time.
 - `extract` and `inspect` exit with code 3 if there is nothing to replay.
+- An independent review of the first version found 48 points, all confirmed, some of them reported twice. The disputed cases were recorded in `v3-edges` before the code changed.
+- An execution with half an emoji in a message is skipped. JSON over HTTP cannot carry it.
+
+Known and left open, because they are unlikely:
+
+- A half-written last line in `index.jsonl` stops `snapshot`. It takes a power loss or a full disk during the write.
+- Two n8n instances on one host under different paths share one snapshot folder.

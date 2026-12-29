@@ -354,13 +354,13 @@ n8n-retrace/
 
 **Files:** `src/n8n_retrace/extract/*.py`, `tests/e2e/test_fidelity.py`, `tests/unit/test_fromai.py`
 
-- [ ] Write `tests/e2e/test_fidelity.py`. For each fixture execution and each model call `i`, assert `canonicalize(build_request(step_i)) == canonicalize(wire_i)`. Run it and watch it fail.
-- [ ] Write one module per source: `llm_calls.py`, `tool_rounds.py`, `prompt.py`, `tools.py`. If a source lacks the data, raise `Skip(reason)`.
-- [ ] Write `fromai.py` from the n8n documentation of `$fromAI` and from your fixtures. Test it on 12 parameter strings or more.
-- [ ] Derive tool names with the rule from section 5.
-- [ ] If the system and user text have more than one possible boundary, raise `Skip("prompt_boundary_ambiguous")`.
-- [ ] If a wire log shows `tool_choice` or `parallel_tool_calls`, find the node option that sets it. Record it on the step.
-- [ ] Wire the `extract` and `inspect` commands.
+- [x] Write `tests/e2e/test_fidelity.py`. For each fixture execution and each model call `i`, assert `canonicalize(build_request(step_i)) == canonicalize(wire_i)`. Run it and watch it fail.
+- [x] Write one module per source: `llm_calls.py`, `tool_rounds.py`, `prompt.py`, `tools.py`. If a source lacks the data, raise `Skip(reason)`.
+- [x] Write `fromai.py` from the n8n documentation of `$fromAI` and from your fixtures. Test it on 12 parameter strings or more.
+- [x] Derive tool names with the rule from section 5.
+- [x] If the system and user text have more than one possible boundary, raise `Skip("prompt_boundary_ambiguous")`.
+- [x] If a wire log shows `tool_choice` or `parallel_tool_calls`, find the node option that sets it. Record it on the step.
+- [x] Wire the `extract` and `inspect` commands.
 
 **Check (Gate 1):** the fidelity test passes for all 30 model calls of S1 to S5. S6 passes or lands in `skips.jsonl`. `extract` grades 15 or more of the 18 executions `exact`.
 
