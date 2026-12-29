@@ -3,7 +3,8 @@
 The reply depends on the request alone. The last user message starts with a tag such as
 `[S3:run-id]`. The tag names the scenario, and the number of assistant rounds after that user
 message selects the reply. n8n splits parallel tool calls of one round into several assistant
-messages, so messages whose tool call ids share a round count once.
+messages, so messages whose tool call ids share a round count once. The model name `contrarian`
+gives the same replies except for the steps in `scenarios/contrarian.yaml`.
 """
 
 import argparse
@@ -14,7 +15,7 @@ from pathlib import Path
 
 import yaml
 
-MODELS = ["fake-1"]
+MODELS = ["fake-1", "contrarian"]
 TAG = re.compile(r"\[(\w+):([\w.-]+)\]")
 
 
@@ -58,6 +59,11 @@ def build_reply(body: dict, scenarios: Path) -> dict:
     if call >= len(replies):
         raise Unscripted(f"scenario {name} has no reply for call {call}")
     reply = replies[call]
+    if body.get("model") == "contrarian":
+        # A run id such as S2-1-1798555853 starts with the scenario and the run number.
+        step = f"{'-'.join(run_id.split('-')[:2])}/{call}"
+        text = (scenarios / "contrarian.yaml").read_text(encoding="utf-8")
+        reply = yaml.safe_load(text)["changes"].get(step, reply)
 
     message = {"role": "assistant", "content": reply.get("content")}
     if "tool_calls" in reply:

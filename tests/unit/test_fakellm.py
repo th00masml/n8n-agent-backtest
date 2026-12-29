@@ -127,3 +127,18 @@ def test_streamed_reply_has_the_same_content(fake):
         ]
         assert [c["index"] for c in calls] == list(range(len(calls)))
         assert chunks[-1]["choices"][0]["finish_reason"] == expected["finish_reason"]
+
+
+def test_contrarian_model_changes_single_steps(fake):
+    client, wire = fake
+    changes = "changes:\n  S4-2/0:\n    content: No.\n"
+    (wire.parent / "scenarios" / "contrarian.yaml").write_text(changes, encoding="utf-8")
+
+    def answer(model, run_id):
+        user = {"role": "user", "content": f"[S4:{run_id}] hi"}
+        body = {"model": model, "messages": [user]}
+        return client.post("/v1/chat/completions", json=body).json()["choices"][0]
+
+    assert answer("contrarian", "S4-2-1798555853")["message"]["content"] == "No."
+    assert answer("contrarian", "S4-1-1798555853")["finish_reason"] == "tool_calls"
+    assert answer("fake-1", "S4-2-1798555853")["finish_reason"] == "tool_calls"

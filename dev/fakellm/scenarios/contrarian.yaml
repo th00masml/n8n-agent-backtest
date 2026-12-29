@@ -1,0 +1,30 @@
+# A second model that disagrees with the scripts of S1 to S5 in 7 of 30 steps.
+# The server uses it for the model name `contrarian`. A key is <scenario>-<run>/<model call>.
+changes:
+  # A tool call instead of an answer.
+  S1-2/0:
+    tool_calls:
+      - {name: Look_up_order, arguments: {path: channels}}
+  # An answer instead of a tool call.
+  S2-1/0:
+    content: Please give me your order number.
+  # Another argument.
+  S2-3/0:
+    tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1024}}
+  # Another tool.
+  S3-1/1:
+    tool_calls:
+      - {name: Calculator, arguments: {input: "1042"}}
+  # One more tool call before the answer.
+  S3-3/2:
+    tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+  # One of two parallel calls is missing.
+  S4-2/0:
+    tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+  # The same tool with another path.
+  S5-1/0:
+    tool_calls:
+      - {name: Look_up_order, arguments: {path: status}}
