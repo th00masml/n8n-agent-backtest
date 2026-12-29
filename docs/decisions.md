@@ -77,4 +77,4 @@ Paths are in `docs/execution-schema.md`.
 - Chat memory and Structured Output Parser no longer give `unsupported_feature`.
 - The final call of the output parser has no id in the trajectory, because n8n does not record it.
 - Rules for tool names and parameters that come only from the n8n source keep the grade `approx`.
-- An independent review of the first version found 19 points, all confirmed. Two pairs describe the same defect. The fixes rest on changed copies of the fixtures and on the n8n source. None of these cases was recorded on a live n8n.
+- An independent review of the first version found 19 points, all confirmed. Three defects were reported twice. The fixes rest on changed copies of the fixtures and on the n8n source. None of these cases was recorded on a live n8n.
