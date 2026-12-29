@@ -1,6 +1,7 @@
 """Read the tool calls of the agent with their results, and sort them into rounds."""
 
 import json
+import re
 from dataclasses import dataclass
 from itertools import pairwise
 
@@ -144,6 +145,11 @@ def _from_prompts(calls: list[ModelCall]) -> Exchanges:
             detail = f"the prompt of model call {number} does not continue the last one"
             raise Skip("missing_run_data", detail)
         text = call.prompt.removeprefix(start)
+        # LangChain writes a content block without text as its type, for example [tool_use].
+        while block := re.match(r"\[([a-z_]+)\]", text):
+            if block[1] != "tool_use":
+                raise Skip("thinking_blocks", f"content block {block[1]}")
+            text = text[block.end() :]
         asked, end = json.JSONDecoder().raw_decode(text)
         label = "\nTool: "
         # A result can contain the label. With one call, all text belongs to its result.

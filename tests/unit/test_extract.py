@@ -494,6 +494,17 @@ def test_agent_2_has_no_forced_tool_call(value):
     assert t.fidelity == "exact"
 
 
+def test_content_blocks_in_the_prompt_of_agent_2():
+    def with_marker(marker):
+        execution = fixture("S2-1", "v2-basic")
+        edit_prompt(execution, 1, '\nAI: [{"', f'\nAI: {marker}[{{"')
+        return execution
+
+    steps = extract_trajectory(with_marker("[tool_use]")).steps
+    assert steps[1].context == extract_trajectory(with_marker("")).steps[1].context
+    assert reason(with_marker("[thinking][tool_use]")) == "thinking_blocks"
+
+
 # Tools without a derivable schema
 
 
