@@ -447,12 +447,12 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
 
 **Files:** `README.md`, `docs/how-it-works.md`, `docs/limits.md`, `Dockerfile`, `.github/workflows/ci.yml`, `scripts/check_readme.py`
 
-- [ ] Wire `run` as the four stages in sequence.
-- [ ] Write the README: what the tool does in three sentences, install, a five-command quickstart, how to read the report, limits, licence. State that the project is unofficial and has no affiliation with n8n GmbH.
-- [ ] Write `docs/how-it-works.md`: the four sources, the fidelity grades, what teacher-forced replay measures and what it leaves unmeasured.
-- [ ] Write `scripts/check_readme.py`. It runs each quickstart command against the test stack.
-- [ ] Write the `Dockerfile` on `python:3.12-slim` with `n8n-retrace` as the entry point.
-- [ ] Write the CI workflow: `ruff` and `pytest` on Ubuntu and Windows.
+- [x] Wire `run` as the four stages in sequence.
+- [x] Write the README: what the tool does in three sentences, install, a five-command quickstart, how to read the report, limits, licence. State that the project is unofficial and has no affiliation with n8n GmbH.
+- [x] Write `docs/how-it-works.md`: the four sources, the fidelity grades, what teacher-forced replay measures and what it leaves unmeasured.
+- [x] Write `scripts/check_readme.py`. It runs each quickstart command against the test stack.
+- [x] Write the `Dockerfile` on `python:3.12-slim` with `n8n-retrace` as the entry point.
+- [x] Write the CI workflow: `ruff` and `pytest` on Ubuntu and Windows.
 
 **Check:** `python scripts/check_readme.py` exits 0. `docker build .` succeeds. `docker run --rm <image> --help` lists six commands.
 
