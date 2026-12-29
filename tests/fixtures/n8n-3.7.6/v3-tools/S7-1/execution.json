@@ -1,0 +1,1120 @@
+{
+  "id": "1",
+  "finished": true,
+  "mode": "webhook",
+  "retryOf": null,
+  "retrySuccessId": null,
+  "status": "success",
+  "createdAt": "2026-12-29T14:19:15.978Z",
+  "startedAt": "2026-12-29T14:19:15.989Z",
+  "stoppedAt": "2026-12-29T14:19:16.761Z",
+  "deletedAt": null,
+  "workflowId": "9F0oXP0bsvwXm2Ev",
+  "waitTill": null,
+  "storedAt": "db",
+  "tracingContext": null,
+  "deduplicationKey": null,
+  "jsonSizeBytes": 19512,
+  "binaryDataSizeBytes": 0,
+  "workflowVersionId": "d7a9dcae-3401-487c-a758-8c655731652a",
+  "usedPrivateCredentials": false,
+  "data": {
+    "version": 1,
+    "startData": {
+      "triggerNodeType": "n8n-nodes-base.webhook"
+    },
+    "resultData": {
+      "runData": {
+        "Webhook": [
+          {
+            "startTime": 1798553956005,
+            "executionIndex": 0,
+            "source": [],
+            "hints": [],
+            "executionTime": 2,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "headers": {
+                        "host": "127.0.0.1:5678",
+                        "accept": "*/*",
+                        "accept-encoding": "gzip, deflate",
+                        "connection": "keep-alive",
+                        "user-agent": "python-httpx/0.29.0",
+                        "content-length": "87",
+                        "content-type": "application/json"
+                      },
+                      "params": {},
+                      "query": {},
+                      "body": {
+                        "message": "[S7:S7-1-1798553955] Check order 1042 and add 2 and 2.",
+                        "shop": "Test Shop"
+                      },
+                      "webhookUrl": "http://localhost:5678/webhook/agent-v3-tools",
+                      "executionMode": "production"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "OpenAI Chat Model": [
+          {
+            "startTime": 1798553956563,
+            "executionTime": 39,
+            "executionIndex": 2,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "I will check both.\nOne moment.",
+                              "generationInfo": {
+                                "finish_reason": "tool_calls",
+                                "model_name": "fake-1"
+                              }
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsage": {
+                        "completionTokens": 39,
+                        "promptTokens": 12,
+                        "totalTokens": 51
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "Human: [S7:S7-1-1798553955] Check order 1042 and add 2 and 2."
+                      ],
+                      "estimatedTokens": 28,
+                      "options": {
+                        "openai_api_key": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_API_KEY"
+                          ]
+                        },
+                        "model": "fake-1",
+                        "max_retries": 2,
+                        "configuration": {
+                          "defaultHeaders": {
+                            "openai-platform": "org-qkmJQuJ2WnvoIKMr2UJwIJkZ"
+                          },
+                          "organization": "",
+                          "project": null,
+                          "adminAPIKey": null,
+                          "baseURL": "http://fakellm:8080/v1",
+                          "fetchOptions": {
+                            "dispatcher": {
+                              "_events": {},
+                              "_eventsCount": 0
+                            }
+                          }
+                        },
+                        "model_kwargs": {},
+                        "supports_strict_tool_calling": false,
+                        "organization": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_ORGANIZATION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": "fake-1",
+                "gen_ai.response.model": "fake-1",
+                "gen_ai.usage.input_tokens": 12,
+                "gen_ai.usage.output_tokens": 39
+              },
+              "subRun": [
+                {
+                  "node": "OpenAI Chat Model",
+                  "runIndex": 0
+                }
+              ]
+            }
+          },
+          {
+            "startTime": 1798553956740,
+            "executionTime": 12,
+            "executionIndex": 6,
+            "executionStatus": "success",
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeRun": 0
+              }
+            ],
+            "data": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "response": {
+                        "generations": [
+                          [
+                            {
+                              "text": "Order 1042 has shipped and the sum is 4.",
+                              "generationInfo": {
+                                "finish_reason": "stop",
+                                "model_name": "fake-1"
+                              }
+                            }
+                          ]
+                        ]
+                      },
+                      "tokenUsage": {
+                        "completionTokens": 12,
+                        "promptTokens": 66,
+                        "totalTokens": 78
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "inputOverride": {
+              "ai_languageModel": [
+                [
+                  {
+                    "json": {
+                      "messages": [
+                        "Human: [S7:S7-1-1798553955] Check order 1042 and add 2 and 2.\nAI: I will check both.\nOne moment.[{\"id\":\"call_S7-1-1798553955_0_0\",\"name\":\"All_types\",\"args\":{\"path\":\"orders/1042\",\"count\":2,\"flag\":true,\"filter\":{\"a\":[1,0.5]}},\"type\":\"tool_call\"}]\nTool: [{\"error\":\"The resource you are requesting could not be found\"}]\nAI: [{\"id\":\"call_S7-1-1798553955_0_1\",\"name\":\"Plain_code\",\"args\":{\"input\":\"2 + 2\"},\"type\":\"tool_call\"}]\nTool: [{\"response\":\"4\"}]"
+                      ],
+                      "estimatedTokens": 161,
+                      "options": {
+                        "openai_api_key": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_API_KEY"
+                          ]
+                        },
+                        "model": "fake-1",
+                        "max_retries": 2,
+                        "configuration": {
+                          "defaultHeaders": {
+                            "openai-platform": "org-qkmJQuJ2WnvoIKMr2UJwIJkZ"
+                          },
+                          "organization": "",
+                          "project": null,
+                          "adminAPIKey": null,
+                          "baseURL": "http://fakellm:8080/v1",
+                          "fetchOptions": {
+                            "dispatcher": {
+                              "_events": {},
+                              "_eventsCount": 0
+                            }
+                          }
+                        },
+                        "model_kwargs": {},
+                        "supports_strict_tool_calling": false,
+                        "organization": {
+                          "lc": 1,
+                          "type": "secret",
+                          "id": [
+                            "OPENAI_ORGANIZATION"
+                          ]
+                        }
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "metadata": {
+              "tracing": {
+                "gen_ai.operation.name": "chat",
+                "gen_ai.provider.name": "openai",
+                "gen_ai.request.model": "fake-1",
+                "gen_ai.response.model": "fake-1",
+                "gen_ai.usage.input_tokens": 66,
+                "gen_ai.usage.output_tokens": 12
+              },
+              "subRun": [
+                {
+                  "node": "OpenAI Chat Model",
+                  "runIndex": 1
+                }
+              ]
+            }
+          }
+        ],
+        "All types": [
+          {
+            "inputOverride": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "path": "orders/1042",
+                      "count": 2,
+                      "flag": true,
+                      "filter": {
+                        "a": [
+                          1,
+                          0.5
+                        ]
+                      }
+                    },
+                    "pairedItem": {
+                      "item": 0,
+                      "input": 0,
+                      "sourceOverwrite": {
+                        "previousNode": "Webhook",
+                        "previousNodeOutput": 0,
+                        "previousNodeRun": 0
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "executionIndex": 3,
+            "executionTime": 81,
+            "startTime": 1798553956606,
+            "hints": [],
+            "metadata": {
+              "preserveSourceOverwrite": true,
+              "preservedSourceOverwrite": {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            },
+            "executionStatus": "error",
+            "error": {
+              "name": "NodeApiError",
+              "level": "warning",
+              "shouldReport": true,
+              "description": "not found",
+              "tags": {},
+              "timestamp": 1798553956669,
+              "context": {
+                "itemIndex": 0,
+                "request": {
+                  "headers": {
+                    "accept": "application/json,text/html,application/xhtml+xml,application/xml,text/*;q=0.9, image/*;q=0.8, */*;q=0.7"
+                  },
+                  "method": "GET",
+                  "uri": "http://fakellm:8080/stub/orders/1042",
+                  "gzip": true,
+                  "rejectUnauthorized": true,
+                  "followRedirect": true,
+                  "resolveWithFullResponse": true,
+                  "sendCredentialsOnCrossOriginRedirect": false,
+                  "followAllRedirects": true,
+                  "timeout": 300000,
+                  "qs": {
+                    "count": 2,
+                    "flag": true,
+                    "filter": "{\"a\":[1,0.5]}",
+                    "note": "none",
+                    "page": 1,
+                    "deep": false
+                  },
+                  "encoding": null,
+                  "json": false,
+                  "useStream": true
+                }
+              },
+              "functionality": "regular",
+              "node": {
+                "id": "types",
+                "name": "All types",
+                "type": "n8n-nodes-base.httpRequestTool",
+                "typeVersion": 4.5,
+                "position": [
+                  800,
+                  0
+                ],
+                "parameters": {
+                  "toolDescription": "Reads a record with every kind of parameter.",
+                  "curlImport": "",
+                  "method": "GET",
+                  "url": "=http://fakellm:8080/stub/{{ $fromAI('path') }}",
+                  "authentication": "none",
+                  "provideSslCertificates": false,
+                  "sendQuery": true,
+                  "specifyQuery": "keypair",
+                  "queryParameters": {
+                    "parameters": [
+                      {
+                        "name": "count",
+                        "value": "={{ $fromAI('count', `How many, at most (5)`, 'number') }}"
+                      },
+                      {
+                        "name": "flag",
+                        "value": "={{ $fromAI(\"flag\", \"Say \\\"yes\\\", or no\", \"boolean\") }}"
+                      },
+                      {
+                        "name": "filter",
+                        "value": "={{ JSON.stringify($fromAI('filter', 'Filter object', 'json')) }}"
+                      },
+                      {
+                        "name": "note",
+                        "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('note', ``, 'string', 'none') }}"
+                      },
+                      {
+                        "name": "page",
+                        "value": "={{ $fromAI('page', 'Page', 'number', 1) }}"
+                      },
+                      {
+                        "name": "deep",
+                        "value": "={{ $fromAI('deep', 'Deep', 'boolean', false) }}"
+                      }
+                    ]
+                  },
+                  "sendHeaders": false,
+                  "sendBody": false,
+                  "options": {},
+                  "optimizeResponse": false,
+                  "infoMessage": ""
+                },
+                "rewireOutputLogTo": "ai_tool"
+              },
+              "messages": [
+                "404 - \"{\\\"error\\\": \\\"not found\\\"}\""
+              ],
+              "httpCode": "404",
+              "message": "The resource you are requesting could not be found",
+              "stack": "NodeApiError: The resource you are requesting could not be found\n    at ExecuteContext.execute (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-nodes-base@file++++home+runner+_work+n8n+n8n+packages+nodes-base/node_modules/n8n-nodes-base/nodes/HttpRequest/V3/HttpRequestV3.node.ts:915:16)\n    at processTicksAndRejections (node:internal/process/task_queues:104:5)\n    at WorkflowExecute.executeNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1200:8)\n    at WorkflowExecute.runNode (/usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:1502:11)\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:2704:27\n    at /usr/local/lib/node_modules/n8n/node_modules/.pnpm/n8n-core@file++++home+runner+_work+n8n+n8n+packages+core/node_modules/n8n-core/src/execution-engine/workflow-execute.ts:3033:11"
+            },
+            "data": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "error": "The resource you are requesting could not be found"
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Plain code": [
+          {
+            "inputOverride": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "input": "2 + 2"
+                    },
+                    "pairedItem": {
+                      "item": 0,
+                      "input": 0,
+                      "sourceOverwrite": {
+                        "previousNode": "Webhook",
+                        "previousNodeOutput": 0,
+                        "previousNodeRun": 0
+                      }
+                    }
+                  }
+                ]
+              ]
+            },
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "executionIndex": 4,
+            "executionTime": 40,
+            "startTime": 1798553956688,
+            "hints": [],
+            "metadata": {
+              "preserveSourceOverwrite": true,
+              "preservedSourceOverwrite": {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "ai_tool": [
+                [
+                  {
+                    "json": {
+                      "response": "4"
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "AI Agent": [
+          {
+            "startTime": 1798553956729,
+            "executionIndex": 5,
+            "source": [
+              {
+                "previousNode": "Webhook",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 26,
+            "metadata": {
+              "nodeWasResumed": true,
+              "subNodeExecutionData": {
+                "actions": [
+                  {
+                    "action": {
+                      "actionType": "ExecutionNodeAction",
+                      "nodeName": "All types",
+                      "input": {
+                        "path": "orders/1042",
+                        "count": 2,
+                        "flag": true,
+                        "filter": {
+                          "a": [
+                            1,
+                            0.5
+                          ]
+                        }
+                      },
+                      "type": "ai_tool",
+                      "id": "call_S7-1-1798553955_0_0",
+                      "metadata": {
+                        "itemIndex": 0,
+                        "toolName": "All_types",
+                        "modelText": "I will check both.\nOne moment."
+                      }
+                    },
+                    "nodeName": "All types",
+                    "runIndex": 0
+                  },
+                  {
+                    "action": {
+                      "actionType": "ExecutionNodeAction",
+                      "nodeName": "Plain code",
+                      "input": {
+                        "input": "2 + 2"
+                      },
+                      "type": "ai_tool",
+                      "id": "call_S7-1-1798553955_0_1",
+                      "metadata": {
+                        "itemIndex": 0,
+                        "toolName": "Plain_code",
+                        "modelText": "I will check both.\nOne moment."
+                      }
+                    },
+                    "nodeName": "Plain code",
+                    "runIndex": 0
+                  }
+                ],
+                "metadata": {
+                  "previousRequests": [],
+                  "itemIndex": 0,
+                  "iterationCount": 1,
+                  "tracingTotals": {
+                    "toolCallsRequested": 2,
+                    "toolCallsCompleted": 0,
+                    "iterations": 1,
+                    "memoryLoads": 0,
+                    "memorySaves": 0
+                  }
+                }
+              },
+              "tracing": {
+                "llm.tokens.in": 66,
+                "llm.tokens.out": 12,
+                "llm.tokens.total": 78,
+                "llm.tokens.estimated": false,
+                "ai.agent.version": "v3",
+                "ai.agent.streaming.enabled": true,
+                "ai.agent.items.total": 1,
+                "ai.agent.items.failed": 0,
+                "ai.agent.tool_calls.requested": 2,
+                "ai.agent.tool_calls.completed": 2,
+                "ai.agent.iteration.count": 1,
+                "ai.agent.memory.loads": 0,
+                "ai.agent.memory.saves": 0,
+                "ai.agent.execution.succeeded": true
+              }
+            },
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "output": "Order 1042 has shipped and the sum is 4."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ],
+        "Respond to Webhook": [
+          {
+            "startTime": 1798553956755,
+            "executionIndex": 7,
+            "source": [
+              {
+                "previousNode": "AI Agent",
+                "previousNodeOutput": 0,
+                "previousNodeRun": 0
+              }
+            ],
+            "hints": [],
+            "executionTime": 6,
+            "executionStatus": "success",
+            "data": {
+              "main": [
+                [
+                  {
+                    "json": {
+                      "output": "Order 1042 has shipped and the sum is 4."
+                    },
+                    "pairedItem": {
+                      "item": 0
+                    }
+                  }
+                ]
+              ]
+            }
+          }
+        ]
+      },
+      "lastNodeExecuted": "Respond to Webhook",
+      "metadata": {
+        "response_ai_agent": "Order 1042 has shipped and the sum is 4."
+      }
+    },
+    "executionData": {
+      "contextData": {},
+      "nodeExecutionStack": [],
+      "metadata": {
+        "OpenAI Chat Model": [
+          {
+            "subRun": [
+              {
+                "node": "OpenAI Chat Model",
+                "runIndex": 0
+              }
+            ]
+          },
+          {
+            "subRun": [
+              {
+                "node": "OpenAI Chat Model",
+                "runIndex": 1
+              }
+            ]
+          }
+        ]
+      },
+      "waitingExecution": {},
+      "waitingExecutionSource": {},
+      "runtimeData": {
+        "version": 1,
+        "establishedAt": 1798553955966,
+        "source": "webhook",
+        "triggerNode": {
+          "name": "Webhook",
+          "type": "n8n-nodes-base.webhook"
+        },
+        "redaction": {
+          "version": 2,
+          "production": false,
+          "manual": false
+        }
+      }
+    },
+    "binaryDataAccess": [],
+    "resumeToken": "59c6e3a4e403e226b6b7b94c0e6a8b30365d61b6a69c26fc2b7aaacbf5f18689"
+  },
+  "customData": {},
+  "workflowData": {
+    "id": "9F0oXP0bsvwXm2Ev",
+    "name": "retrace agent_v3_tools",
+    "nodes": [
+      {
+        "id": "webhook",
+        "name": "Webhook",
+        "webhookId": "7c1f0a52-3d0e-4c1b-9b57-0d5a3c1e3a02",
+        "type": "n8n-nodes-base.webhook",
+        "typeVersion": 2.3,
+        "position": [
+          0,
+          0
+        ],
+        "parameters": {
+          "multipleMethods": false,
+          "httpMethod": "POST",
+          "path": "agent-v3-tools",
+          "authentication": "none",
+          "responseMode": "responseNode",
+          "webhookNotice": "",
+          "options": {}
+        }
+      },
+      {
+        "id": "agent",
+        "name": "AI Agent",
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3,
+        "position": [
+          200,
+          0
+        ],
+        "parameters": {
+          "promptType": "define",
+          "text": "={{ $json.body.message }}",
+          "hasOutputParser": false,
+          "needsFallback": false,
+          "options": {
+            "forceToolCallOnFirstIteration": true
+          }
+        }
+      },
+      {
+        "id": "respond",
+        "name": "Respond to Webhook",
+        "type": "n8n-nodes-base.respondToWebhook",
+        "typeVersion": 1.5,
+        "position": [
+          400,
+          0
+        ],
+        "parameters": {
+          "enableResponseOutput": false,
+          "generalNotice": "",
+          "respondWith": "json",
+          "webhookNotice": "",
+          "responseBody": "={{ { output: $json.output, executionId: $execution.id } }}",
+          "options": {}
+        }
+      },
+      {
+        "id": "model",
+        "name": "OpenAI Chat Model",
+        "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+        "typeVersion": 1.3,
+        "position": [
+          600,
+          0
+        ],
+        "parameters": {
+          "notice": "",
+          "model": {
+            "__rl": true,
+            "mode": "id",
+            "value": "fake-1"
+          },
+          "responsesApiEnabled": false,
+          "options": {}
+        },
+        "credentials": {
+          "openAiApi": {
+            "id": "tVXWx5IiIA4sJxrm",
+            "name": "retrace fakellm"
+          }
+        }
+      },
+      {
+        "id": "types",
+        "name": "All types",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          800,
+          0
+        ],
+        "parameters": {
+          "toolDescription": "Reads a record with every kind of parameter.",
+          "curlImport": "",
+          "method": "GET",
+          "url": "=http://fakellm:8080/stub/{{ $fromAI('path') }}",
+          "authentication": "none",
+          "provideSslCertificates": false,
+          "sendQuery": true,
+          "specifyQuery": "keypair",
+          "queryParameters": {
+            "parameters": [
+              {
+                "name": "count",
+                "value": "={{ $fromAI('count', `How many, at most (5)`, 'number') }}"
+              },
+              {
+                "name": "flag",
+                "value": "={{ $fromAI(\"flag\", \"Say \\\"yes\\\", or no\", \"boolean\") }}"
+              },
+              {
+                "name": "filter",
+                "value": "={{ JSON.stringify($fromAI('filter', 'Filter object', 'json')) }}"
+              },
+              {
+                "name": "note",
+                "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('note', ``, 'string', 'none') }}"
+              },
+              {
+                "name": "page",
+                "value": "={{ $fromAI('page', 'Page', 'number', 1) }}"
+              },
+              {
+                "name": "deep",
+                "value": "={{ $fromAI('deep', 'Deep', 'boolean', false) }}"
+              }
+            ]
+          },
+          "sendHeaders": false,
+          "sendBody": false,
+          "options": {},
+          "optimizeResponse": false,
+          "infoMessage": ""
+        },
+        "rewireOutputLogTo": "ai_tool"
+      },
+      {
+        "id": "noargs",
+        "name": "No arguments",
+        "type": "n8n-nodes-base.httpRequestTool",
+        "typeVersion": 4.5,
+        "position": [
+          1000,
+          0
+        ],
+        "parameters": {
+          "toolDescription": "Makes an HTTP request and returns the response data",
+          "curlImport": "",
+          "method": "GET",
+          "url": "http://fakellm:8080/stub/orders/1",
+          "authentication": "none",
+          "provideSslCertificates": false,
+          "sendQuery": false,
+          "sendHeaders": false,
+          "sendBody": false,
+          "options": {},
+          "optimizeResponse": false,
+          "infoMessage": ""
+        }
+      },
+      {
+        "id": "date",
+        "name": "Date (UTC)",
+        "type": "n8n-nodes-base.dateTimeTool",
+        "typeVersion": 2,
+        "position": [
+          0,
+          220
+        ],
+        "parameters": {
+          "descriptionType": "manual",
+          "toolDescription": "Formats a date.",
+          "operation": "formatDate",
+          "notice": "",
+          "date": "={{ $fromAI('date', 'ISO date') }}",
+          "format": "yyyy/MM/dd",
+          "outputFieldName": "formattedDate",
+          "options": {}
+        }
+      },
+      {
+        "id": "plain",
+        "name": "Plain code",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          200,
+          220
+        ],
+        "parameters": {
+          "notice": "",
+          "noticeTemplateExample": "",
+          "description": "Adds numbers.",
+          "language": "javaScript",
+          "jsCode": "return '4';",
+          "specifyInputSchema": false
+        },
+        "rewireOutputLogTo": "ai_tool"
+      },
+      {
+        "id": "rich",
+        "name": "Rich schema",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          400,
+          220
+        ],
+        "parameters": {
+          "notice": "",
+          "noticeTemplateExample": "",
+          "description": "Weather lookup.",
+          "language": "javaScript",
+          "jsCode": "return 'ok';",
+          "specifyInputSchema": true,
+          "schemaType": "manual",
+          "inputSchema": "{\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\", \"minLength\": 2, \"maxLength\": 40}, \"unit\": {\"type\": \"string\", \"enum\": [\"c\", \"f\"]}, \"days\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 7, \"default\": 3}, \"ratio\": {\"type\": \"number\"}, \"active\": {\"type\": \"boolean\", \"description\": \"Only active\"}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"place\": {\"type\": \"object\", \"description\": \"Where\", \"properties\": {\"lat\": {\"type\": \"number\"}, \"name\": {\"type\": \"string\"}}, \"required\": [\"lat\"]}, \"any\": {}, \"maybe\": {\"type\": [\"string\", \"null\"]}}, \"required\": [\"city\", \"unit\", \"place\"]}"
+        }
+      },
+      {
+        "id": "example",
+        "name": "From example",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          600,
+          220
+        ],
+        "parameters": {
+          "notice": "",
+          "noticeTemplateExample": "",
+          "description": "Takes an example.",
+          "language": "javaScript",
+          "jsCode": "return 'ok';",
+          "specifyInputSchema": true,
+          "schemaType": "fromJson",
+          "jsonSchemaExample": "{\"name\": \"Ann\", \"age\": 3, \"score\": 1.5, \"ok\": true, \"none\": null, \"list\": [\"a\"], \"rows\": [{\"x\": 1}], \"empty\": [], \"sub\": {\"k\": \"v\"}}"
+        }
+      },
+      {
+        "id": "calc",
+        "name": "Calculator",
+        "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+        "typeVersion": 1,
+        "position": [
+          800,
+          220
+        ],
+        "parameters": {
+          "notice": ""
+        }
+      },
+      {
+        "id": "off",
+        "name": "Switched off",
+        "disabled": true,
+        "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+        "typeVersion": 1,
+        "position": [
+          1000,
+          220
+        ],
+        "parameters": {
+          "notice": ""
+        }
+      },
+      {
+        "id": "extras",
+        "name": "Schema extras",
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.3,
+        "position": [
+          0,
+          440
+        ],
+        "parameters": {
+          "notice": "",
+          "noticeTemplateExample": "",
+          "description": "Takes less common schema keywords.",
+          "language": "javaScript",
+          "jsCode": "return 'ok';",
+          "specifyInputSchema": true,
+          "schemaType": "manual",
+          "inputSchema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"title\": \"Extras\", \"description\": \"Root text\", \"type\": \"object\", \"additionalProperties\": false, \"properties\": {\"mail\": {\"type\": \"string\", \"format\": \"email\"}, \"day\": {\"type\": \"string\", \"format\": \"date\"}, \"code\": {\"type\": \"string\", \"pattern\": \"^[A-Z]{2}$\"}, \"level\": {\"type\": \"string\", \"default\": \"low\"}, \"size\": {\"type\": \"integer\", \"enum\": [1, 2]}, \"titled\": {\"type\": \"string\", \"title\": \"T\", \"examples\": [\"a\"]}, \"list\": {\"type\": \"array\", \"minItems\": 1, \"maxItems\": 3, \"items\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"string\"}}, \"additionalProperties\": false}}, \"open\": {\"type\": \"object\", \"additionalProperties\": true, \"properties\": {\"k\": {\"type\": \"string\"}}}, \"bare\": {\"type\": \"object\"}, \"loose\": {\"type\": \"array\"}, \"either\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"number\"}]}, \"maybe\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}, \"fixed\": {\"const\": \"x\"}}, \"required\": [\"mail\", \"level\"]}"
+        }
+      }
+    ],
+    "connections": {
+      "Webhook": {
+        "main": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "AI Agent": {
+        "main": [
+          [
+            {
+              "node": "Respond to Webhook",
+              "type": "main",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "OpenAI Chat Model": {
+        "ai_languageModel": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_languageModel",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "All types": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "No arguments": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Date (UTC)": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Plain code": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Rich schema": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "From example": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Calculator": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Switched off": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      },
+      "Schema extras": {
+        "ai_tool": [
+          [
+            {
+              "node": "AI Agent",
+              "type": "ai_tool",
+              "index": 0
+            }
+          ]
+        ]
+      }
+    },
+    "settings": {
+      "saveDataErrorExecution": "all",
+      "saveDataSuccessExecution": "all",
+      "executionOrder": "v1"
+    },
+    "nodeGroups": []
+  }
+}

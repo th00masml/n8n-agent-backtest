@@ -1,0 +1,390 @@
+{
+  "name": "retrace agent_v3_tools",
+  "nodes": [
+    {
+      "id": "webhook",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.3,
+      "position": [
+        0,
+        0
+      ],
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "agent-v3-tools",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "webhookId": "7c1f0a52-3d0e-4c1b-9b57-0d5a3c1e3a02"
+    },
+    {
+      "id": "agent",
+      "name": "AI Agent",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3,
+      "position": [
+        200,
+        0
+      ],
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.body.message }}",
+        "options": {
+          "forceToolCallOnFirstIteration": true
+        }
+      }
+    },
+    {
+      "id": "respond",
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        400,
+        0
+      ],
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ { output: $json.output, executionId: $execution.id } }}",
+        "options": {}
+      }
+    },
+    {
+      "id": "model",
+      "name": "OpenAI Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        0
+      ],
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "mode": "id",
+          "value": "fake-1"
+        },
+        "responsesApiEnabled": false,
+        "options": {}
+      },
+      "credentials": {
+        "openAiApi": {
+          "id": "__OPENAI_CREDENTIAL_ID__",
+          "name": "retrace fakellm"
+        }
+      }
+    },
+    {
+      "id": "types",
+      "name": "All types",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        800,
+        0
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Reads a record with every kind of parameter.",
+        "url": "=http://fakellm:8080/stub/{{ $fromAI('path') }}",
+        "sendQuery": true,
+        "specifyQuery": "keypair",
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "count",
+              "value": "={{ $fromAI('count', `How many, at most (5)`, 'number') }}"
+            },
+            {
+              "name": "flag",
+              "value": "={{ $fromAI(\"flag\", \"Say \\\"yes\\\", or no\", \"boolean\") }}"
+            },
+            {
+              "name": "filter",
+              "value": "={{ JSON.stringify($fromAI('filter', 'Filter object', 'json')) }}"
+            },
+            {
+              "name": "note",
+              "value": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('note', ``, 'string', 'none') }}"
+            },
+            {
+              "name": "page",
+              "value": "={{ $fromAI('page', 'Page', 'number', 1) }}"
+            },
+            {
+              "name": "deep",
+              "value": "={{ $fromAI('deep', 'Deep', 'boolean', false) }}"
+            }
+          ]
+        },
+        "options": {}
+      }
+    },
+    {
+      "id": "noargs",
+      "name": "No arguments",
+      "type": "n8n-nodes-base.httpRequestTool",
+      "typeVersion": 4.5,
+      "position": [
+        1000,
+        0
+      ],
+      "parameters": {
+        "descriptionType": "auto",
+        "url": "http://fakellm:8080/stub/orders/1",
+        "options": {}
+      }
+    },
+    {
+      "id": "date",
+      "name": "Date (UTC)",
+      "type": "n8n-nodes-base.dateTimeTool",
+      "typeVersion": 2,
+      "position": [
+        0,
+        220
+      ],
+      "parameters": {
+        "descriptionType": "manual",
+        "toolDescription": "Formats a date.",
+        "operation": "formatDate",
+        "date": "={{ $fromAI('date', 'ISO date') }}",
+        "format": "yyyy/MM/dd",
+        "options": {}
+      }
+    },
+    {
+      "id": "plain",
+      "name": "Plain code",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        200,
+        220
+      ],
+      "parameters": {
+        "description": "Adds numbers.",
+        "language": "javaScript",
+        "jsCode": "return '4';",
+        "specifyInputSchema": false
+      }
+    },
+    {
+      "id": "rich",
+      "name": "Rich schema",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        400,
+        220
+      ],
+      "parameters": {
+        "description": "Weather lookup.",
+        "language": "javaScript",
+        "jsCode": "return 'ok';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"type\": \"object\", \"properties\": {\"city\": {\"type\": \"string\", \"description\": \"City name\", \"minLength\": 2, \"maxLength\": 40}, \"unit\": {\"type\": \"string\", \"enum\": [\"c\", \"f\"]}, \"days\": {\"type\": \"integer\", \"minimum\": 1, \"maximum\": 7, \"default\": 3}, \"ratio\": {\"type\": \"number\"}, \"active\": {\"type\": \"boolean\", \"description\": \"Only active\"}, \"tags\": {\"type\": \"array\", \"items\": {\"type\": \"string\"}}, \"place\": {\"type\": \"object\", \"description\": \"Where\", \"properties\": {\"lat\": {\"type\": \"number\"}, \"name\": {\"type\": \"string\"}}, \"required\": [\"lat\"]}, \"any\": {}, \"maybe\": {\"type\": [\"string\", \"null\"]}}, \"required\": [\"city\", \"unit\", \"place\"]}"
+      }
+    },
+    {
+      "id": "example",
+      "name": "From example",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        600,
+        220
+      ],
+      "parameters": {
+        "description": "Takes an example.",
+        "language": "javaScript",
+        "jsCode": "return 'ok';",
+        "specifyInputSchema": true,
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\"name\": \"Ann\", \"age\": 3, \"score\": 1.5, \"ok\": true, \"none\": null, \"list\": [\"a\"], \"rows\": [{\"x\": 1}], \"empty\": [], \"sub\": {\"k\": \"v\"}}"
+      }
+    },
+    {
+      "id": "calc",
+      "name": "Calculator",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        800,
+        220
+      ],
+      "parameters": {}
+    },
+    {
+      "id": "off",
+      "name": "Switched off",
+      "type": "@n8n/n8n-nodes-langchain.toolCalculator",
+      "typeVersion": 1,
+      "position": [
+        1000,
+        220
+      ],
+      "parameters": {},
+      "disabled": true
+    },
+    {
+      "id": "extras",
+      "name": "Schema extras",
+      "type": "@n8n/n8n-nodes-langchain.toolCode",
+      "typeVersion": 1.3,
+      "position": [
+        0,
+        440
+      ],
+      "parameters": {
+        "description": "Takes less common schema keywords.",
+        "language": "javaScript",
+        "jsCode": "return 'ok';",
+        "specifyInputSchema": true,
+        "schemaType": "manual",
+        "inputSchema": "{\"$schema\": \"http://json-schema.org/draft-07/schema#\", \"title\": \"Extras\", \"description\": \"Root text\", \"type\": \"object\", \"additionalProperties\": false, \"properties\": {\"mail\": {\"type\": \"string\", \"format\": \"email\"}, \"day\": {\"type\": \"string\", \"format\": \"date\"}, \"code\": {\"type\": \"string\", \"pattern\": \"^[A-Z]{2}$\"}, \"level\": {\"type\": \"string\", \"default\": \"low\"}, \"size\": {\"type\": \"integer\", \"enum\": [1, 2]}, \"titled\": {\"type\": \"string\", \"title\": \"T\", \"examples\": [\"a\"]}, \"list\": {\"type\": \"array\", \"minItems\": 1, \"maxItems\": 3, \"items\": {\"type\": \"object\", \"properties\": {\"k\": {\"type\": \"string\"}}, \"additionalProperties\": false}}, \"open\": {\"type\": \"object\", \"additionalProperties\": true, \"properties\": {\"k\": {\"type\": \"string\"}}}, \"bare\": {\"type\": \"object\"}, \"loose\": {\"type\": \"array\"}, \"either\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"number\"}]}, \"maybe\": {\"anyOf\": [{\"type\": \"string\"}, {\"type\": \"null\"}]}, \"fixed\": {\"const\": \"x\"}}, \"required\": [\"mail\", \"level\"]}"
+      }
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "All types": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "No arguments": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Date (UTC)": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Plain code": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Rich schema": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "From example": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Calculator": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switched off": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schema extras": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "all",
+    "saveDataErrorExecution": "all"
+  }
+}

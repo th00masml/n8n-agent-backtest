@@ -1,0 +1,414 @@
+{
+  "model": "fake-1",
+  "stream": false,
+  "tools": [
+    {
+      "type": "function",
+      "function": {
+        "name": "Schema_extras",
+        "description": "Takes less common schema keywords.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "mail": {
+              "type": "string",
+              "format": "email"
+            },
+            "day": {
+              "type": "string",
+              "format": "date"
+            },
+            "code": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$"
+            },
+            "level": {
+              "type": "string",
+              "default": "low"
+            },
+            "size": {
+              "type": "number",
+              "enum": [
+                1,
+                2
+              ]
+            },
+            "titled": {
+              "type": "string"
+            },
+            "list": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "k": {
+                    "type": "string"
+                  }
+                },
+                "additionalProperties": false
+              },
+              "minItems": 1,
+              "maxItems": 3
+            },
+            "open": {
+              "type": "object",
+              "properties": {
+                "k": {
+                  "type": "string"
+                }
+              },
+              "additionalProperties": {}
+            },
+            "bare": {
+              "type": "object",
+              "additionalProperties": {}
+            },
+            "loose": {
+              "type": "array"
+            },
+            "either": {
+              "type": [
+                "string",
+                "number"
+              ]
+            },
+            "maybe": {
+              "type": [
+                "string",
+                "null"
+              ]
+            },
+            "fixed": {
+              "type": "string",
+              "const": "x"
+            }
+          },
+          "required": [
+            "mail"
+          ],
+          "additionalProperties": false,
+          "description": "Root text",
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Calculator",
+        "description": "Useful for getting the result of a math expression. The input to this tool should be a valid mathematical expression that could be executed by a simple calculator.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "From_example",
+        "description": "Takes an example.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "name": {
+              "type": "string"
+            },
+            "age": {
+              "type": "number"
+            },
+            "score": {
+              "type": "number"
+            },
+            "ok": {
+              "type": "boolean"
+            },
+            "none": {
+              "type": "null"
+            },
+            "list": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "rows": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "properties": {
+                  "x": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "x"
+                ],
+                "additionalProperties": false
+              }
+            },
+            "empty": {
+              "type": "array"
+            },
+            "sub": {
+              "type": "object",
+              "properties": {
+                "k": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "k"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "name",
+            "age",
+            "score",
+            "ok",
+            "none",
+            "list",
+            "rows",
+            "empty",
+            "sub"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Rich_schema",
+        "description": "Weather lookup.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "city": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 40,
+              "description": "City name"
+            },
+            "unit": {
+              "type": "string",
+              "enum": [
+                "c",
+                "f"
+              ]
+            },
+            "days": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 7,
+              "default": 3
+            },
+            "ratio": {
+              "type": "number"
+            },
+            "active": {
+              "type": "boolean",
+              "description": "Only active"
+            },
+            "tags": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "place": {
+              "type": "object",
+              "properties": {
+                "lat": {
+                  "type": "number"
+                },
+                "name": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "lat"
+              ],
+              "additionalProperties": false,
+              "description": "Where"
+            },
+            "any": {},
+            "maybe": {
+              "type": [
+                "string",
+                "null"
+              ]
+            }
+          },
+          "required": [
+            "city",
+            "unit",
+            "place"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Plain_code",
+        "description": "Adds numbers.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "input": {
+              "type": "string"
+            }
+          },
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "Date_UTC_",
+        "description": "Formats a date.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "date": {
+              "type": "string",
+              "description": "ISO date"
+            }
+          },
+          "required": [
+            "date"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "No_arguments",
+        "description": "Makes an HTTP request and returns the response data",
+        "parameters": {
+          "type": "object",
+          "properties": {},
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    },
+    {
+      "type": "function",
+      "function": {
+        "name": "All_types",
+        "description": "Reads a record with every kind of parameter.",
+        "parameters": {
+          "type": "object",
+          "properties": {
+            "path": {
+              "type": "string"
+            },
+            "count": {
+              "type": "number",
+              "description": "How many, at most (5)"
+            },
+            "flag": {
+              "type": "boolean",
+              "description": "Say \"yes\", or no"
+            },
+            "filter": {
+              "description": "Filter object"
+            },
+            "note": {
+              "type": "string",
+              "default": "none"
+            },
+            "page": {
+              "type": "number",
+              "description": "Page",
+              "default": 1
+            },
+            "deep": {
+              "type": "boolean",
+              "description": "Deep",
+              "default": false
+            }
+          },
+          "required": [
+            "path",
+            "count",
+            "flag",
+            "filter"
+          ],
+          "additionalProperties": false,
+          "$schema": "http://json-schema.org/draft-07/schema#"
+        },
+        "strict": false
+      }
+    }
+  ],
+  "messages": [
+    {
+      "role": "user",
+      "content": "[S7:S7-1-1798553955] Check order 1042 and add 2 and 2."
+    },
+    {
+      "role": "assistant",
+      "content": "I will check both.\nOne moment.",
+      "tool_calls": [
+        {
+          "id": "call_S7-1-1798553955_0_0",
+          "type": "function",
+          "function": {
+            "name": "All_types",
+            "arguments": "{\"path\":\"orders/1042\",\"count\":2,\"flag\":true,\"filter\":{\"a\":[1,0.5]}}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"error\":\"The resource you are requesting could not be found\"}]",
+      "tool_call_id": "call_S7-1-1798553955_0_0"
+    },
+    {
+      "role": "assistant",
+      "content": [],
+      "tool_calls": [
+        {
+          "id": "call_S7-1-1798553955_0_1",
+          "type": "function",
+          "function": {
+            "name": "Plain_code",
+            "arguments": "{\"input\":\"2 + 2\"}"
+          }
+        }
+      ]
+    },
+    {
+      "role": "tool",
+      "content": "[{\"response\":\"4\"}]",
+      "tool_call_id": "call_S7-1-1798553955_0_1"
+    }
+  ]
+}

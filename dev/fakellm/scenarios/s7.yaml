@@ -1,0 +1,8 @@
+# Text beside two parallel tool calls. Runs in agent_v3_tools only.
+user: Check order 1042 and add 2 and 2.
+replies:
+  - content: "I will check both.\nOne moment."
+    tool_calls:
+      - {name: All_types, arguments: {path: orders/1042, count: 2, flag: true, filter: {a: [1, 0.5]}}}
+      - {name: Plain_code, arguments: {input: 2 + 2}}
+  - content: Order 1042 has shipped and the sum is 4.
