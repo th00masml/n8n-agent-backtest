@@ -150,3 +150,12 @@ For each of the 33 model calls, the messages in the wire log were compared with 
 | Tool call id, name, arguments and result from the agent metadata and tool runs equal the wire messages | 21 of 21 call and result pairs |
 
 Tool definitions were compared by eye only. The automatic comparison comes with Task 5.
+
+## List endpoint and single endpoint
+
+`snapshot` reads `GET /executions?includeData=true`. The fixtures come from `GET /executions/{id}?includeData=true`. For the 18 fixtures, `data` and `workflowData` are equal in both.
+
+- The list answer lacks `createdAt`, `deletedAt`, `binaryDataSizeBytes`, `deduplicationKey`, `tracingContext` and `usedPrivateCredentials`.
+- `customData` can be empty right after the execution ends. n8n fills it a moment later.
+- A redacted execution has `data.redactionInfo`, for example `{"isRedacted": true, "reason": "user_requested", "canReveal": true}`.
+- An execution above the size limit has `dataTooLargeToDisplay: true` at the top level.

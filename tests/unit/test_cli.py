@@ -13,7 +13,7 @@ def test_help_lists_six_commands():
         assert name in result.output
 
 
-@pytest.mark.parametrize("name", COMMANDS)
+@pytest.mark.parametrize("name", [c for c in COMMANDS if c != "snapshot"])
 def test_stub_exits_with_code_2(name):
     result = CliRunner().invoke(app, [name])
     assert result.exit_code == 2

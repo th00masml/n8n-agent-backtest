@@ -42,3 +42,13 @@ Paths are in `docs/execution-schema.md`.
 - The flattened prompt of a later model call repeats all earlier tool calls and results. It serves as a cross-check.
 - The boundary between system and user text is ambiguous if either text contains a line that starts with `Human: `. S6 covers this case, and Task 5 decides between a rule and a skip.
 - Fixture run ids contain a timestamp. A new capture therefore changes the ids in the fixtures.
+
+## Snapshot (Task 3)
+
+- `snapshot` first lists execution ids without run data, 250 per page. It requests run data, 20 per page, only if an id is new. A run with nothing new therefore downloads no run data.
+- `--limit` counts the newest matching executions, known ones included.
+- `--status` defaults to `success` and accepts final statuses only. A running or waiting execution would be stored half finished.
+- `--since` and `--until` without an offset are read as UTC.
+- `index.jsonl` gets one line per execution. An execution that was skipped and later stored with `--reveal` or `--allow-large` gets a second line, and the last line counts.
+- Skipped executions are not requested again until the matching option is given.
+- Snapshot folders replace the `:` before a port with `_`, because Windows does not allow `:` in names.

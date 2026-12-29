@@ -327,12 +327,12 @@ n8n-retrace/
 
 **Files:** `src/n8n_retrace/n8n_api.py`, `src/n8n_retrace/snapshot.py`, `tests/unit/test_n8n_api.py`, `tests/unit/test_snapshot.py`
 
-- [ ] Write failing tests with `respx`: cursor pagination, a 429 followed by success, a redacted execution, an oversized execution, and a second run that downloads nothing.
-- [ ] Write the client. With `includeData=true`, request 20 executions per page.
-- [ ] On 429, wait for `Retry-After`. Without that header, double the wait after each failure and add a random delay. Stop after five tries.
-- [ ] Write raw payloads unchanged to `.retrace/snapshots/<host>/<workflow>/<execution>.json`. Append one line per execution to `index.jsonl`.
-- [ ] If an execution arrives redacted, record the skip. With `--reveal`, send `redactExecutionData=false`.
-- [ ] If an execution exceeds the size limit, record the skip. With `--allow-large`, fetch it again with `ignoreDataSizeLimit=true`.
+- [x] Write failing tests with `respx`: cursor pagination, a 429 followed by success, a redacted execution, an oversized execution, and a second run that downloads nothing.
+- [x] Write the client. With `includeData=true`, request 20 executions per page.
+- [x] On 429, wait for `Retry-After`. Without that header, double the wait after each failure and add a random delay. Stop after five tries.
+- [x] Write raw payloads unchanged to `.retrace/snapshots/<host>/<workflow>/<execution>.json`. Append one line per execution to `index.jsonl`.
+- [x] If an execution arrives redacted, record the skip. With `--reveal`, send `redactExecutionData=false`.
+- [x] If an execution exceeds the size limit, record the skip. With `--allow-large`, fetch it again with `ignoreDataSizeLimit=true`.
 
 **Check:** unit tests pass. Against the test stack, the first run stores 18 files and the second run stores 0.
 
