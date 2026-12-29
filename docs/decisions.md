@@ -156,3 +156,11 @@ models:
 - The source package holds `src`, the README and the licence only. The default of `hatchling` takes every file that Git does not ignore in `.gitignore`, and that included hidden folders of local tools.
 - Task 12 was done before Task 11, on the decision of the owner. The full demo is open.
 - One short test with a real model came before the demo: `qwen2.5:7b` in Ollama 0.40.24 answered 33 of 33 recorded steps without an error. The record came from the fake model, so its agreement says nothing about the model and is not published. `docs/demo-protocol.md` must name this test, because it came before the protocol.
+
+## Demo (Task 11)
+
+- The demo uses `claude-sonnet-5-6` and `claude-haiku-5-5` instead of two local models, on the decision of the owner. The step from a larger to a cheaper model of one provider is the case that the tool is made for. The local endpoints were not probed.
+- `demo.py` reads the key from a hidden prompt. It passes the key to n8n and, as an environment variable, to its child process. It writes the key to no file. n8n stores it encrypted in the volume of the test instance.
+- `demo.py` creates a new credential and a new workflow for each call. `replay` uses every stored execution of a workflow, so the pilot would otherwise be part of the full run.
+- The stub shop answers an unknown record with status 200 and an error text. With an HTTP error, the agent would see a text made by n8n.
+- `replay` asks the fake model with the same tagged message as n8n, so it overwrites the wire log of a rehearsal. A comparison with the wire log must come before `replay`. For three tickets of this workflow, 12 of 12 rebuilt requests were equal to the ones n8n sent.
