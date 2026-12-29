@@ -76,7 +76,7 @@ class ComparedStep:
 class ToolAgreement:
     name: str
     called: Share  # answers that call the tool again, of those whose record calls it
-    same_calls: Share  # answers with equal calls of the tool, of the same total
+    same_calls: Share  # answers with equal calls, of the same total. Empty for the parser tool.
     extra: int  # answers that call it although the record does not
 
 
@@ -96,6 +96,7 @@ class Cost:
 @dataclass(frozen=True)
 class Summary:
     steps: int
+    repeated: int  # steps with two answers or more, only these can be unstable
     unstable: int
     missing: int
     type_match: Share
@@ -155,6 +156,7 @@ def summarize(steps: list[ComparedStep]) -> Summary:
     first = Counter(index for path in paths for index in path if index is not None)
     return Summary(
         steps=len(steps),
+        repeated=sum(len(s.answers) > 1 for s in steps),
         unstable=sum(s.unstable for s in steps),
         missing=sum(s.missing for s in steps),
         type_match=count(lambda a: a.type_match),
@@ -181,7 +183,10 @@ def _tool(name: str, executions: list[list[tuple[Move, Move]]]) -> ToolAgreement
     return ToolAgreement(
         name=name,
         called=share(_true_of([bool(new) for _, new in group]) for group in recorded),
-        same_calls=share(_true_of([old == new for old, new in group]) for group in recorded),
+        same_calls=share(
+            _true_of([None if name == PARSER_TOOL else old == new for old, new in group])
+            for group in recorded
+        ),
         extra=sum(bool(calls(m)) and not calls(r) for group in executions for r, m in group),
     )
 

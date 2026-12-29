@@ -6,7 +6,7 @@
   <div class="call"><b>{{ call.name }}</b><pre>{{ call.arguments }}</pre></div>
   {% endfor %}
   {% if not message.text and not message.calls %}
-  <p class="muted">{{ "no text and no call" if content else "no call" }}</p>
+  <p class="muted">{{ "text, left out" if message.left_out else "no text and no call" }}</p>
   {% endif %}
 {% endmacro %}
 {% macro pair(step, class) %}
@@ -97,16 +97,16 @@ summary { cursor: pointer; margin: 1rem 0; }
 <div class="headline">
   <div>Step agreement, {{ grade }}</div>
   <strong>{{ agreement | share }}</strong>
-  <div>{% if sides.baseline %}noise floor: {{ sides.baseline.metrics.step_agreement | share }}{% else %}{{ not_measured }}{% endif %}</div>
+  <div>noise floor: {{ floor(sides.baseline, "step_agreement") }}</div>
 </div>
 <div class="wide"><table>
 <caption>All metrics, {{ grade }}</caption>
 <thead><tr><th scope="col">Metric</th><th scope="col">Candidate</th><th scope="col">Noise floor</th></tr></thead>
 <tbody>
 {% for name, title in metric_titles.items() %}
-<tr><th scope="row">{{ title }}</th><td>{{ sides.candidate.metrics[name] | share }}</td><td>{% if sides.baseline %}{{ sides.baseline.metrics[name] | share }}{% else %}not measured{% endif %}</td></tr>
+<tr><th scope="row">{{ title }}</th><td>{{ sides.candidate.metrics[name] | share }}</td><td>{{ floor(sides.baseline, name) }}</td></tr>
 {% endfor %}
-<tr><th scope="row">Unstable steps</th><td>{{ sides.candidate.unstable }} of {{ sides.candidate.steps }}</td><td>{% if sides.baseline %}{{ sides.baseline.unstable }} of {{ sides.baseline.steps }}{% else %}not measured{% endif %}</td></tr>
+<tr><th scope="row">Unstable steps</th>{% for side in (sides.candidate, sides.baseline) %}<td>{% if side and side.repeated_steps %}{{ side.unstable }} of {{ side.repeated_steps }}{% else %}not measured{% endif %}</td>{% endfor %}</tr>
 </tbody>
 </table></div>
 {% endfor %}
@@ -119,7 +119,7 @@ summary { cursor: pointer; margin: 1rem 0; }
 <thead><tr><th scope="col">Tool</th><th scope="col">Called again</th><th scope="col">Same calls</th><th scope="col" class="number">Called without a record</th></tr></thead>
 <tbody>
 {% for tool in sides.candidate.tools %}
-<tr><th scope="row">{{ tool.name }}</th><td>{{ tool.called | share }}</td><td>{{ tool.same_calls | share }}</td><td class="number">{{ tool.extra }}</td></tr>
+<tr><th scope="row">{{ tool.name }}</th><td>{{ tool.called | share }}</td><td>{{ "not compared" if tool.called.total and not tool.same_calls.total else tool.same_calls | share }}</td><td class="number">{{ tool.extra }}</td></tr>
 {% else %}
 <tr><td colspan="4">no tool was called</td></tr>
 {% endfor %}
@@ -151,7 +151,7 @@ summary { cursor: pointer; margin: 1rem 0; }
 <tbody>
 {% for name, side in sides.items() if side %}
 {% set cost = side.cost %}
-<tr><th scope="row">{{ name }}</th><td class="number">{{ cost.answers }} of {{ side.answers }}</td><td class="number">{{ cost.recorded_input }}</td><td class="number">{{ cost.input }}</td><td class="number">{{ cost.recorded_output }}</td><td class="number">{{ cost.output }}</td>{% if currency %}{% for price in (cost.recorded_price, cost.price) %}<td class="number">{{ "no price" if price is none else "%.6f" % price }}</td>{% endfor %}{% endif %}</tr>
+<tr><th scope="row">{{ name }}</th><td class="number">{{ cost.answers }} of {{ side.answers }}</td><td class="number">{{ cost.recorded_input }}</td><td class="number">{{ cost.input }}</td><td class="number">{{ cost.recorded_output }}</td><td class="number">{{ cost.output }}</td>{% if currency %}{% for price in (cost.recorded_price, cost.price) %}<td class="number">{{ "unknown" if price is none else "%.6f" % price }}</td>{% endfor %}{% endif %}</tr>
 {% endfor %}
 </tbody>
 </table></div>

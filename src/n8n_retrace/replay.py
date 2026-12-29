@@ -38,6 +38,16 @@ FATAL = {401: "check the API key", 402: "check the credit", 404: "check the mode
 CHANGEABLE = {"max_steps", "concurrency", "api_key_env", "baseline_api_key_env"}
 
 
+CONFIG_KEYS = {
+    *("run_id", "started_at", "tool_version", "git_commit", "arguments", "system_prompt"),
+    *("endpoint_host", "baseline_endpoint_host", "without_temperature"),
+}
+ARGUMENT_KEYS = {
+    *("workflow", "model", "repeats", "seed", "baseline_model", "baseline_repeats"),
+}
+RESULT_KEYS = {
+    *("side", "source", "execution_id", "step", "repeat", "message", "usage", "error"),
+}
 UNUSABLE = (AttributeError, IndexError, KeyError, RecursionError, TypeError, ValueError)
 
 
@@ -81,7 +91,7 @@ Sources = list[tuple[str, Trajectory]]
 def _reading(path: Path) -> Iterator[None]:
     try:
         yield
-    except (KeyError, OSError, TypeError, ValueError) as error:
+    except (AttributeError, KeyError, OSError, TypeError, ValueError) as error:
         raise ReplayError(f"cannot read {path}: {type(error).__name__}: {error}") from error
 
 
@@ -172,7 +182,9 @@ class Run:
             raise ReplayError(f"there is no run {run_id} in {RUNS}")
         with _reading(path):
             stored = json.loads(path.read_text(encoding="utf-8"))
-            _ = stored["arguments"], stored["system_prompt"]
+            missing = CONFIG_KEYS - stored.keys() | ARGUMENT_KEYS - stored["arguments"].keys()
+            if missing:
+                raise ValueError(f"{sorted(missing)} missing")
         return cls(path.parent, stored)
 
     @classmethod
@@ -206,11 +218,14 @@ class Run:
         path = self.folder / "results.jsonl"
         if not path.is_file():
             return
-        for line in path.read_text(encoding="utf-8").split("\n"):
+        for line in path.read_text(encoding="utf-8", errors="replace").split("\n"):
             try:
-                yield json.loads(line)
+                result = json.loads(line)
             except ValueError:  # the end of the file, or a line cut off when the run was killed
                 continue
+            if not isinstance(result, dict) or RESULT_KEYS - result.keys():
+                raise ReplayError(f"cannot read {path}: a line is not a result: {line[:80]}")
+            yield result
 
     def add(self, result: dict[str, Any]) -> None:
         with self._lock, (self.folder / "results.jsonl").open("ab+") as file:

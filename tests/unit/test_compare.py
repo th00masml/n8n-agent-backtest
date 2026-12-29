@@ -362,7 +362,8 @@ def test_number_of_calls_per_tool():
 def test_parser_in_the_list_of_tools():
     record = [("h/w1", trajectory("1", PARSED))]
     (row,) = per_tool(compare(record, [answer("1", 0, PARSED)]))
-    assert (row.name, row.called.count, row.same_calls.count) == (TOOL_NAME, 1, 1)
+    # The arguments are the text of the answer, so nobody knows if the calls are equal.
+    assert (row.name, row.called.count, row.same_calls.total) == (TOOL_NAME, 1, 0)
 
 
 # Cost

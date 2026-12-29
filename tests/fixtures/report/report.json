@@ -25,7 +25,7 @@
     }
   },
   "args_compare": "strict",
-  "currency": null,
+  "currency": "EUR",
   "extraction": {
     "exact": 16,
     "approx": 1,
@@ -41,6 +41,7 @@
         "steps": 32,
         "answers": 32,
         "missing": 0,
+        "repeated_steps": 0,
         "unstable": 0,
         "metrics": {
           "step_agreement": {
@@ -170,10 +171,10 @@
               "interval": null
             },
             "same_calls": {
-              "count": 1,
-              "total": 1,
-              "executions": 1,
-              "share": 1.0,
+              "count": 0,
+              "total": 0,
+              "executions": 0,
+              "share": null,
               "interval": null
             },
             "extra": 0
@@ -187,8 +188,8 @@
           "recorded_output": 444,
           "input": 1614,
           "output": 437,
-          "recorded_price": null,
-          "price": null,
+          "recorded_price": 0.006054,
+          "price": 0.001681,
           "models_without_price": []
         }
       },
@@ -197,6 +198,7 @@
         "steps": 32,
         "answers": 64,
         "missing": 0,
+        "repeated_steps": 32,
         "unstable": 0,
         "metrics": {
           "step_agreement": {
@@ -322,10 +324,10 @@
               "interval": null
             },
             "same_calls": {
-              "count": 2,
-              "total": 2,
-              "executions": 1,
-              "share": 1.0,
+              "count": 0,
+              "total": 0,
+              "executions": 0,
+              "share": null,
               "interval": null
             },
             "extra": 0
@@ -339,8 +341,8 @@
           "recorded_output": 888,
           "input": 3228,
           "output": 888,
-          "recorded_price": null,
-          "price": null,
+          "recorded_price": 0.012108,
+          "price": 0.012108,
           "models_without_price": []
         }
       }
@@ -351,6 +353,7 @@
         "steps": 2,
         "answers": 2,
         "missing": 0,
+        "repeated_steps": 0,
         "unstable": 0,
         "metrics": {
           "step_agreement": {
@@ -418,8 +421,8 @@
           "recorded_output": 24,
           "input": 84,
           "output": 24,
-          "recorded_price": null,
-          "price": null,
+          "recorded_price": 0.000324,
+          "price": 9e-05,
           "models_without_price": []
         }
       },
@@ -428,6 +431,7 @@
         "steps": 2,
         "answers": 4,
         "missing": 0,
+        "repeated_steps": 2,
         "unstable": 0,
         "metrics": {
           "step_agreement": {
@@ -495,8 +499,8 @@
           "recorded_output": 48,
           "input": 168,
           "output": 48,
-          "recorded_price": null,
-          "price": null,
+          "recorded_price": 0.000648,
+          "price": 0.000648,
           "models_without_price": []
         }
       }

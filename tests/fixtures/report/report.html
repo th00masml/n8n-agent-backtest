@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Replay report demo</title>
+<style>
+:root { color-scheme: light dark; --page: #fff; --ink: #191919; --muted: #666; --line: #e7e7e7; --fill: #f6f6f6; --mark: #b3261e; }
+@media (prefers-color-scheme: dark) { :root { --page: #191919; --ink: #efefef; --muted: #9c9c9c; --line: #303030; --fill: #222; --mark: #ff8a80; } }
+body { margin: 0 auto; max-width: 70rem; padding: 2rem 1rem 4rem; background: var(--page); color: var(--ink); font: 1rem/1.5 system-ui, sans-serif; }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.25rem; margin-top: 2.5rem; } h3 { font-size: 1rem; margin-bottom: 0; } h4 { font-size: .875rem; margin: 0 0 .5rem; color: var(--muted); }
+.wide { overflow-x: auto; }
+table { border-collapse: collapse; margin: .5rem 0 1rem; font-variant-numeric: tabular-nums; }
+caption { text-align: left; font-weight: 600; padding: .5rem 0; }
+th, td { text-align: left; vertical-align: top; padding: .375rem 1.5rem .375rem 0; border-bottom: 1px solid var(--line); }
+thead th { color: var(--muted); font-weight: 500; } tbody th { font-weight: 500; }
+.number { text-align: right; }
+.muted { color: var(--muted); font-size: .875rem; margin: 0 0 .5rem; }
+.headline { margin: 1rem 0; } .headline strong { font-size: 2rem; line-height: 1.2; font-weight: 600; }
+.note { border-left: 3px solid var(--mark); padding-left: .75rem; }
+.reason { color: var(--mark); font-weight: 600; margin: 0 0 .5rem; }
+.step, .final { border-top: 1px solid var(--line); padding: .5rem 0 1rem; }
+.pair { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; } .pair section { min-width: 0; background: var(--fill); border-radius: .5rem; padding: .75rem; }
+@media (max-width: 40rem) { .pair { grid-template-columns: 1fr; } }
+.text, pre { white-space: pre-wrap; overflow-wrap: anywhere; } pre { margin: .25rem 0 .75rem; font: .875rem/1.5 ui-monospace, Consolas, monospace; }
+summary { cursor: pointer; margin: 1rem 0; }
+</style>
+</head>
+<body>
+<h1>Replay report demo</h1>
+
+<h2>Run</h2>
+<div class="wide"><table>
+<tbody>
+<tr><th scope="row">Workflow</th><td>lGppKJ8NCyP0GTl1</td></tr>
+<tr><th scope="row">Recorded model</th><td>fake-1</td></tr>
+<tr><th scope="row">Candidate</th><td>contrarian at 127.0.0.1:8090, repeats: 1</td></tr>
+<tr><th scope="row">System prompt</th><td>recorded</td></tr>
+<tr><th scope="row">Baseline</th><td>fake-1 at 127.0.0.1:8090, repeats: 2</td></tr>
+<tr><th scope="row">Seed</th><td>not set</td></tr>
+<tr><th scope="row">Arguments compared</th><td>strict</td></tr>
+<tr><th scope="row">Started</th><td>2026-12-29T16:12:28Z</td></tr>
+<tr><th scope="row">Tool version</th><td>0.1.0rc1, commit 0000000000000000000000000000000000000000</td></tr>
+</tbody>
+</table></div>
+
+<h2>Executions</h2>
+<div class="wide"><table>
+<thead><tr><th scope="col">Group</th><th scope="col" class="number">Extracted</th><th scope="col" class="number">Replayed</th></tr></thead>
+<tbody>
+<tr><th scope="row">exact</th><td class="number">16</td><td class="number">16</td></tr>
+<tr><th scope="row">approx</th><td class="number">1</td><td class="number">1</td></tr>
+<tr><th scope="row">skipped: multi_item</th><td class="number">1</td><td class="number">0</td></tr>
+<tr><th scope="row">skipped: redacted</th><td class="number">1</td><td class="number">0</td></tr>
+</tbody>
+</table></div>
+<p class="muted">exact: every part of the request comes from recorded data. approx: at least one part was inferred.</p>
+
+<h2>Agreement</h2>
+<div class="headline">
+  <div>Step agreement, exact</div>
+  <strong>25 of 32 (78.1%, 95% interval 65.5% to 90.0%)</strong>
+  <div>noise floor: 64 of 64 (100.0%, 95% interval 100.0% to 100.0%)</div>
+</div>
+<div class="wide"><table>
+<caption>All metrics, exact</caption>
+<thead><tr><th scope="col">Metric</th><th scope="col">Candidate</th><th scope="col">Noise floor</th></tr></thead>
+<tbody>
+<tr><th scope="row">Step agreement</th><td>25 of 32 (78.1%, 95% interval 65.5% to 90.0%)</td><td>64 of 64 (100.0%, 95% interval 100.0% to 100.0%)</td></tr>
+<tr><th scope="row">Type match</th><td>29 of 32 (90.6%, 95% interval 80.0% to 100.0%)</td><td>64 of 64 (100.0%, 95% interval 100.0% to 100.0%)</td></tr>
+<tr><th scope="row">Tool match</th><td>14 of 17 (82.4%, 95% interval 62.5% to 100.0%)</td><td>34 of 34 (100.0%, 95% interval 100.0% to 100.0%)</td></tr>
+<tr><th scope="row">Argument match</th><td>11 of 13 (84.6%, 95% interval 61.5% to 100.0%)</td><td>32 of 32 (100.0%, 95% interval 100.0% to 100.0%)</td></tr>
+<tr><th scope="row">Trajectory agreement</th><td>9 of 16 (56.2%, 95% interval 31.2% to 81.2%)</td><td>32 of 32 (100.0%, 95% interval 100.0% to 100.0%)</td></tr>
+<tr><th scope="row">Unstable steps</th><td>not measured</td><td>0 of 32</td></tr>
+</tbody>
+</table></div>
+<div class="headline">
+  <div>Step agreement, approx</div>
+  <strong>2 of 2</strong>
+  <div>noise floor: 4 of 4</div>
+</div>
+<div class="wide"><table>
+<caption>All metrics, approx</caption>
+<thead><tr><th scope="col">Metric</th><th scope="col">Candidate</th><th scope="col">Noise floor</th></tr></thead>
+<tbody>
+<tr><th scope="row">Step agreement</th><td>2 of 2</td><td>4 of 4</td></tr>
+<tr><th scope="row">Type match</th><td>2 of 2</td><td>4 of 4</td></tr>
+<tr><th scope="row">Tool match</th><td>1 of 1</td><td>2 of 2</td></tr>
+<tr><th scope="row">Argument match</th><td>1 of 1</td><td>2 of 2</td></tr>
+<tr><th scope="row">Trajectory agreement</th><td>1 of 1</td><td>2 of 2</td></tr>
+<tr><th scope="row">Unstable steps</th><td>not measured</td><td>0 of 2</td></tr>
+</tbody>
+</table></div>
+<p class="muted">Each answer counts once. Tool match covers recorded calls, argument match covers answers with the same tools. The interval comes from a bootstrap over executions. Below 10 executions, only counts are given. The report counts changes. It does not say which side is right.</p>
+
+<h2>Agreement per tool</h2>
+<div class="wide"><table>
+<caption>Candidate, exact</caption>
+<thead><tr><th scope="col">Tool</th><th scope="col">Called again</th><th scope="col">Same calls</th><th scope="col" class="number">Called without a record</th></tr></thead>
+<tbody>
+<tr><th scope="row">Calculator</th><td>2 of 3</td><td>2 of 3</td><td class="number">1</td></tr>
+<tr><th scope="row">Look_up_order</th><td>12 of 13 (92.3%, 95% interval 76.9% to 100.0%)</td><td>10 of 13 (76.9%, 95% interval 53.8% to 100.0%)</td><td class="number">2</td></tr>
+<tr><th scope="row">Order_label</th><td>2 of 3</td><td>2 of 3</td><td class="number">0</td></tr>
+<tr><th scope="row">format_final_json_response</th><td>1 of 1</td><td>not compared</td><td class="number">0</td></tr>
+</tbody>
+</table></div>
+<div class="wide"><table>
+<caption>Candidate, approx</caption>
+<thead><tr><th scope="col">Tool</th><th scope="col">Called again</th><th scope="col">Same calls</th><th scope="col" class="number">Called without a record</th></tr></thead>
+<tbody>
+<tr><th scope="row">Think_about_it</th><td>1 of 1</td><td>1 of 1</td><td class="number">0</td></tr>
+</tbody>
+</table></div>
+
+<h2>First divergence</h2>
+<div class="wide"><table>
+<caption>Candidate, exact</caption>
+<thead><tr><th scope="col">First step that differs</th><th scope="col" class="number">Replayed executions</th></tr></thead>
+<tbody>
+<tr><th scope="row">step 0</th><td class="number">5 of 16</td></tr>
+<tr><th scope="row">step 1</th><td class="number">1 of 16</td></tr>
+<tr><th scope="row">step 2</th><td class="number">1 of 16</td></tr>
+<tr><th scope="row">none</th><td class="number">9 of 16</td></tr>
+</tbody>
+</table></div>
+<div class="wide"><table>
+<caption>Candidate, approx</caption>
+<thead><tr><th scope="col">First step that differs</th><th scope="col" class="number">Replayed executions</th></tr></thead>
+<tbody>
+<tr><th scope="row">none</th><td class="number">1 of 1</td></tr>
+</tbody>
+</table></div>
+<p class="muted">Steps are counted from 0. Each repeat of an execution counts once. Repeats with a missing answer are left out.</p>
+
+<h2>Cost</h2>
+<div class="wide"><table>
+<caption>exact</caption>
+<thead><tr><th scope="col">Side</th><th scope="col" class="number">Answers</th><th scope="col" class="number">Recorded input</th><th scope="col" class="number">New input</th><th scope="col" class="number">Recorded output</th><th scope="col" class="number">New output</th><th scope="col" class="number">Recorded EUR</th><th scope="col" class="number">New EUR</th></tr></thead>
+<tbody>
+<tr><th scope="row">candidate</th><td class="number">32 of 32</td><td class="number">1614</td><td class="number">1614</td><td class="number">444</td><td class="number">437</td><td class="number">0.006054</td><td class="number">0.001681</td></tr>
+<tr><th scope="row">baseline</th><td class="number">64 of 64</td><td class="number">3228</td><td class="number">3228</td><td class="number">888</td><td class="number">888</td><td class="number">0.012108</td><td class="number">0.012108</td></tr>
+</tbody>
+</table></div>
+<div class="wide"><table>
+<caption>approx</caption>
+<thead><tr><th scope="col">Side</th><th scope="col" class="number">Answers</th><th scope="col" class="number">Recorded input</th><th scope="col" class="number">New input</th><th scope="col" class="number">Recorded output</th><th scope="col" class="number">New output</th><th scope="col" class="number">Recorded EUR</th><th scope="col" class="number">New EUR</th></tr></thead>
+<tbody>
+<tr><th scope="row">candidate</th><td class="number">2 of 2</td><td class="number">84</td><td class="number">84</td><td class="number">24</td><td class="number">24</td><td class="number">0.000324</td><td class="number">0.000090</td></tr>
+<tr><th scope="row">baseline</th><td class="number">4 of 4</td><td class="number">168</td><td class="number">168</td><td class="number">48</td><td class="number">48</td><td class="number">0.000648</td><td class="number">0.000648</td></tr>
+</tbody>
+</table></div>
+<p class="muted">Tokens of the answers with a token count on both sides. The recorded tokens of a step count once for each answer.</p>
+
+<h2>Changed steps</h2>
+  <article class="step">
+    <h3>Execution 8, step 0</h3>
+    <p class="muted">127.0.0.1_5678/lGppKJ8NCyP0GTl1, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">You can use email or chat.</div>
+</section>
+      <section>
+        <h4>Candidate</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;channels&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 10, step 0</h3>
+    <p class="muted">127.0.0.1_5678/lGppKJ8NCyP0GTl1, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;orders/1042&#34;
+}</pre></div>
+</section>
+      <section>
+        <h4>Candidate</h4>
+        <p class="reason">Another type of move</p>
+          <div class="text">Please give me your order number.</div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 12, step 0</h3>
+    <p class="muted">127.0.0.1_5678/lGppKJ8NCyP0GTl1, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;orders/1042&#34;
+}</pre></div>
+</section>
+      <section>
+        <h4>Candidate</h4>
+        <p class="reason">Other arguments</p>
+          <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;orders/1024&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 13, step 1</h3>
+    <p class="muted">127.0.0.1_5678/lGppKJ8NCyP0GTl1, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="call"><b>Order_label</b><pre>{
+  &#34;order_id&#34;: &#34;1042&#34;,
+  &#34;status&#34;: &#34;shipped&#34;
+}</pre></div>
+</section>
+      <section>
+        <h4>Candidate</h4>
+        <p class="reason">Other tools</p>
+          <div class="call"><b>Calculator</b><pre>{
+  &#34;input&#34;: &#34;1042&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 15, step 2</h3>
+    <p class="muted">127.0.0.1_5678/lGppKJ8NCyP0GTl1, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="text">The label is #1042 SHIPPED.</div>
+</section>
+      <section>
+        <h4>Candidate</h4>
+        <p class="reason">Another type of move</p>
+          <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;orders/1042&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 17, step 0</h3>
+    <p class="muted">127.0.0.1_5678/lGppKJ8NCyP0GTl1, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;orders/1042&#34;
+}</pre></div>
+  <div class="call"><b>Calculator</b><pre>{
+  &#34;input&#34;: &#34;42.5 * 2&#34;
+}</pre></div>
+</section>
+      <section>
+        <h4>Candidate</h4>
+        <p class="reason">Other tools</p>
+          <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;orders/1042&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+  <article class="step">
+    <h3>Execution 19, step 0</h3>
+    <p class="muted">127.0.0.1_5678/lGppKJ8NCyP0GTl1, exact</p>
+    <div class="pair">
+      <section><h4>Recorded</h4>  <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;fail&#34;
+}</pre></div>
+</section>
+      <section>
+        <h4>Candidate</h4>
+        <p class="reason">Other arguments</p>
+          <div class="call"><b>Look_up_order</b><pre>{
+  &#34;path&#34;: &#34;status&#34;
+}</pre></div>
+
+      </section>
+    </div>
+  </article>
+
+</body>
+</html>

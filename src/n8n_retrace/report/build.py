@@ -7,7 +7,7 @@ from typing import Annotated, Any
 
 import yaml
 from jinja2 import Environment, PackageLoader, StrictUndefined
-from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic import BaseModel, ConfigDict, Field
 
 from n8n_retrace.compare import (
     Answer,
@@ -28,7 +28,6 @@ METRICS = {
     "argument_match": "Argument match",
     "trajectory_agreement": "Trajectory agreement",
 }
-NOT_MEASURED = "noise floor: not measured"
 Amount = Annotated[float, Field(ge=0, allow_inf_nan=False)]
 
 
@@ -56,7 +55,7 @@ class Prices(BaseModel):
 def read_prices(path: Path) -> Prices:
     try:
         return Prices.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
-    except (OSError, UnicodeDecodeError, ValidationError, yaml.YAMLError) as error:
+    except (OSError, ValueError, yaml.YAMLError) as error:
         raise ReportError(f"cannot read {path}: {error}") from error
 
 
@@ -75,7 +74,10 @@ def build(run: Run, loose: bool, prices: Prices | None) -> Report:
     baseline = None
     if arguments["baseline_model"]:
         repeats = arguments["baseline_repeats"] or 1
-        baseline = compare(sources, results, "baseline", repeats, loose)
+        model = arguments["baseline_model"]
+        own = [(s, t) for s, t in sources if t.recorded_model == model]
+        # A model can agree with itself only. If no record has its name, it may be an alias.
+        baseline = compare(own or sources, results, "baseline", repeats, loose)
     grades = [g for g in ("exact", "approx") if any(s.fidelity == g for s in steps)]
 
     def side(compared: list[ComparedStep] | None, grade: str, model: str) -> dict | None:
@@ -143,10 +145,11 @@ def _run(run: Run, recorded_models: list[str]) -> dict[str, Any]:
 def _side(steps: list[ComparedStep], model: str, prices: Prices | None) -> dict[str, Any]:
     summary = summarize(steps)
     return {
-        "executions": len({step.execution for step in steps}),
+        "executions": len({step.execution for step in steps if step.answers}),
         "steps": summary.steps,
         "answers": sum(len(step.answers) for step in steps),
         "missing": summary.missing,
+        "repeated_steps": summary.repeated,
         "unstable": summary.unstable,
         "metrics": {name: _share(getattr(summary, name)) for name in METRICS},
         "first_divergence": {str(i): n for i, n in summary.first_divergence.items()},
@@ -179,9 +182,9 @@ def _cost(
     known = prices.models if prices else {}
     recorded = new = None
     pairs = usages(steps)
-    if all(name in known for name, _, _ in pairs):
+    if pairs and all(name in known for name, _, _ in pairs):
         recorded = sum(known[name].of(u.input_tokens, u.output_tokens) for name, u, _ in pairs)
-    if model in known:
+    if pairs and model in known:
         new = known[model].of(summary.cost.input, summary.cost.output)
     without = {name or "unknown" for name, _, _ in pairs if name not in known}
     without |= set() if model in known else {model}
@@ -214,7 +217,7 @@ def _missing(sides: dict[str, Any]) -> int:
 
 def show_share(share: dict[str, Any]) -> str:
     if not share["total"]:
-        return "none"
+        return "no cases"
     counts = f"{share['count']} of {share['total']}"
     if share["interval"] is None:
         return counts
@@ -229,13 +232,14 @@ def _percent(value: float) -> str:
 
 def notes(data: dict[str, Any]) -> list[str]:
     """Say what a reader must know before the numbers."""
-    found = []
+    found = _baseline_notes(data["run"])
     for grade, sides in data["grades"].items():
         for name, side in sides.items():
             if side and side["missing"]:
                 found.append(
                     f"{grade}, {name}: {side['missing']} questions without an answer. "
-                    "They are not in the numbers. See results.jsonl for the errors."
+                    f"They are not in the numbers. Repeat the replay command with --run-id "
+                    f"{data['run']['run_id']} to ask them. results.jsonl has the errors."
                 )
     for name in ("candidate", "baseline"):
         if (side := data["run"][name]) and side["temperature_rejected"]:
@@ -252,14 +256,33 @@ def notes(data: dict[str, Any]) -> list[str]:
     return found + [f"no price for {model}" for model in sorted(without)]
 
 
+def _baseline_notes(run: dict[str, Any]) -> list[str]:
+    if not run["baseline"]:
+        return []
+    model, recorded = run["baseline"]["model"], run["recorded_models"]
+    others = ", ".join(name for name in recorded if name != model)
+    if model not in recorded:
+        return [
+            f"the baseline {model} has another name than the recorded model {others}. "
+            "If it is another model, the noise floor is a difference between two models."
+        ]
+    if others:
+        return [f"the noise floor covers only the steps recorded by {model}, not by {others}."]
+    return []
+
+
+def show_floor(side: dict[str, Any] | None, metric: str) -> str:
+    if side is None or not side["answers"]:
+        return "not measured"
+    return show_share(side["metrics"][metric])
+
+
 def console_lines(data: dict[str, Any]) -> list[str]:
     lines = []
     for grade, sides in data["grades"].items():
         agreement = show_share(sides["candidate"]["metrics"]["step_agreement"])
-        floor = NOT_MEASURED
-        if sides["baseline"]:
-            floor = f"noise floor: {show_share(sides['baseline']['metrics']['step_agreement'])}"
-        lines.append(f"{grade}: step agreement {agreement}, {floor}")
+        floor = show_floor(sides["baseline"], "step_agreement")
+        lines.append(f"{grade}: step agreement {agreement}, noise floor: {floor}")
     return lines + [f"note: {note}" for note in notes(data)]
 
 
@@ -279,14 +302,13 @@ def to_markdown(data: dict[str, Any]) -> str:
             f"- Baseline: {_cell(run['baseline']['model'])}, repeats {run['baseline']['repeats']}"
         )
     else:
-        lines.append(f"- {NOT_MEASURED}")
+        lines.append("- noise floor: not measured")
     lines += [f"- {_cell(note)}" for note in notes(data)]
     lines += ["", "| Grade | Metric | Candidate | Noise floor |", "|---|---|---|---|"]
     for grade, sides in data["grades"].items():
         for name, title in METRICS.items():
             candidate = show_share(sides["candidate"]["metrics"][name])
-            base = sides["baseline"]
-            floor = show_share(base["metrics"][name]) if base else "not measured"
+            floor = show_floor(sides["baseline"], name)
             lines.append(f"| {grade} | {title} | {candidate} | {floor} |")
     lines += [
         "",
@@ -317,10 +339,10 @@ def to_html(report: Report, content: bool) -> str:
         **report.data,
         content=content,
         metric_titles=METRICS,
-        not_measured=NOT_MEASURED,
+        floor=show_floor,
         notes=notes(report.data),
-        steps=[_view(s, changed, content) for s, changed in _shown(report.steps, agree=False)],
-        final_answers=[_view(s, other, True) for s, other in _shown(report.steps, agree=True)]
+        steps=[_view(s, changed, content) for s, changed in _shown(report.steps, False, content)],
+        final_answers=[_view(s, other, True) for s, other in _shown(report.steps, True, True)]
         if content
         else [],
     )
@@ -329,19 +351,26 @@ def to_html(report: Report, content: bool) -> str:
 Group = tuple[Answer, list[int]]  # an answer and all repeats with the same one
 
 
-def _shown(steps: list[ComparedStep], agree: bool) -> list[tuple[ComparedStep, list[Group]]]:
-    """Return the steps with changed decisions, or those with another text of the final answer."""
+def _shown(
+    steps: list[ComparedStep], agree: bool, content: bool
+) -> list[tuple[ComparedStep, list[Group]]]:
+    """Return the steps with changed decisions, or those with another text of the final answer.
+
+    Repeats that look the same on the page become one group.
+    """
     shown = []
     for step in steps:
-        groups: dict[Any, Group] = {}
+        groups: dict[str, Group] = {}
         for answer in step.answers:
-            text = _message(answer.result["message"], True) if agree else None
-            if answer.agrees != agree or (
-                agree
-                and (answer.move.kind != "final_answer" or text == _message(_expected(step), True))
+            shown_message = _message(answer.result["message"], content)
+            if answer.agrees != agree:
+                continue
+            if agree and (
+                answer.move.kind != "final_answer"
+                or shown_message == _message(_expected(step), content)
             ):
                 continue
-            key = json.dumps(text) if agree else answer.move
+            key = json.dumps([answer.difference, shown_message])
             groups.setdefault(key, (answer, []))[1].append(answer.repeat)
         if groups:
             shown.append((step, list(groups.values())))
@@ -374,6 +403,7 @@ def _expected(step: ComparedStep) -> dict[str, Any]:
 def _message(message: dict[str, Any], content: bool) -> dict[str, Any]:
     return {
         "text": message["content"] if content else None,
+        "left_out": bool(message["content"]) and not content,
         "calls": [
             {"name": call["name"], "arguments": _arguments(call["arguments"], content)}
             for call in message["tool_calls"]
