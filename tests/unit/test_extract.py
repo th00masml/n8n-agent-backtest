@@ -409,6 +409,68 @@ def test_empty_answer_in_the_history_stays_empty_text():
     assert extract_trajectory(execution).steps[0].context[2].content == ""
 
 
+@pytest.mark.parametrize("version", [2.2, 3.1])
+@pytest.mark.parametrize("text", ["Here is the answer.", ""])
+def test_parser_call_is_found_without_the_finish_reason(version, text):
+    execution = parser_fixture()
+    if version == 2.2:
+        node(execution, "AI Agent")["typeVersion"] = version
+        one_call(
+            execution,
+            runs(execution, "OpenAI Chat Model")[0]["inputOverride"]["ai_languageModel"][0][0][
+                "json"
+            ]["messages"][0],
+        )
+        answer = runs(execution, "OpenAI Chat Model")[0]["data"]["ai_languageModel"]
+        answer[0][0]["json"]["response"]["generations"][0][0]["text"] = text
+    else:
+        answer_with_text(execution, text)
+    expected = extract_trajectory(execution).steps[-1].expected
+    assert [c.name for c in expected.tool_calls] == ["format_final_json_response"]
+    assert expected.content == (text or None)
+
+
+def parser_input(execution, text):
+    record = runs(execution, "Structured Output Parser")[0]["inputOverride"]
+    record["ai_outputParser"][0][0]["json"]["text"] = text
+
+
+@pytest.mark.parametrize(
+    ("answer", "recorded"),
+    [
+        ('{"answer": "x"}', '{"output":{"answer":"x"}}'),
+        ('{"output": {"answer": "x"}}', '{"output":{"answer":"x"}}'),
+        ("not JSON", "not JSON"),
+    ],
+)
+def test_answer_as_plain_text_beside_a_parser(answer, recorded):
+    execution = parser_fixture()
+    answer_with_text(execution, answer)
+    parser_input(execution, recorded)
+    expected = extract_trajectory(execution).steps[-1].expected
+    assert (expected.content, expected.tool_calls) == (answer, [])
+
+
+def test_parser_call_beside_other_tools_in_an_earlier_round():
+    execution = parser_fixture()
+    parser = runs(execution, "Structured Output Parser")
+    early = deepcopy(parser[0])
+    early["executionIndex"] = runs(execution, "OpenAI Chat Model")[0]["executionIndex"] + 0.5
+    parser.insert(0, early)
+    assert reason(execution) == "missing_run_data"
+    early["source"][0]["previousNode"] = "Another chain"
+    assert extract_trajectory(execution).fidelity == "exact"
+
+
+def test_tool_run_after_the_last_answer_proves_a_lost_call():
+    execution = fixture("S2-1", "v2-basic")
+    del runs(execution, "OpenAI Chat Model")[1]
+    answer = runs(execution, "OpenAI Chat Model")[0]["data"]["ai_languageModel"][0][0]["json"]
+    generation = answer["response"]["generations"][0][0]
+    generation["text"], generation["generationInfo"]["finish_reason"] = "Let me check.", "stop"
+    assert reason(execution) == "missing_run_data"
+
+
 # Tools without a derivable schema
 
 

@@ -45,16 +45,24 @@ def tool_exchanges(agent: Agent) -> list[ToolExchange]:
     earlier = [_from_previous_request(r) for r in record["metadata"].get("previousRequests", [])]
     exchanges = earlier + _from_last_round(agent, record["actions"])
     # n8n runs a call with a repeated id but leaves it out of the history.
-    runs = [
+    runs = _tool_runs(agent)
+    if len(runs) != len(exchanges):
+        detail = f"{len(runs)} tool runs, but {len(exchanges)} in the history"
+        raise Skip("missing_run_data", detail)
+    return exchanges
+
+
+def tool_ran_after(agent: Agent, call: ModelCall) -> bool:
+    return any(run["executionIndex"] > call.execution_index for run in _tool_runs(agent))
+
+
+def _tool_runs(agent: Agent) -> list[dict]:
+    return [
         run
         for node in agent.sub_nodes.get("ai_tool", [])
         for run in agent.run_data.get(node["name"], [])
         if run["source"][0]["previousNode"] == agent.name
     ]
-    if len(runs) != len(exchanges):
-        detail = f"{len(runs)} tool runs, but {len(exchanges)} in the history"
-        raise Skip("missing_run_data", detail)
-    return exchanges
 
 
 def _from_previous_request(request: dict) -> ToolExchange:

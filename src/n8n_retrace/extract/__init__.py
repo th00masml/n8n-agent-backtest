@@ -12,7 +12,7 @@ from n8n_retrace.extract.memory import (
 from n8n_retrace.extract.parser import INSTRUCTIONS_END, final_call, parser_node, parser_tool
 from n8n_retrace.extract.prompt import split_head
 from n8n_retrace.extract.skip import REASONS, Skip
-from n8n_retrace.extract.tool_rounds import tool_history
+from n8n_retrace.extract.tool_rounds import tool_history, tool_ran_after
 from n8n_retrace.extract.tools import (
     Observed,
     has_unknown_definition,
@@ -101,9 +101,12 @@ def _steps(agent: Agent, calls: list[ModelCall], parser: dict | None, force: boo
     for i, (call, end) in enumerate(zip(calls, ends, strict=True)):
         head, messages_seen, calls_seen = history.seen[i]
         asked = history.calls[calls_seen:end]
-        if parser and not asked and call.asked_for_tools and i == len(calls) - 1:
-            asked = [final_call(agent, parser, call)]
-        if not asked and (call.asked_for_tools or not call.text):
+        if parser and i == len(calls) - 1:
+            # n8n asks the parser about the last answer only if no other tool ran.
+            final = final_call(agent, parser, call)
+            asked = asked or ([final] if final else [])
+        lost = call.asked_for_tools or not call.text or tool_ran_after(agent, call)
+        if not asked and lost:
             raise Skip("missing_run_data", f"the answer of model call {i} is not recorded")
         context = _context(head, template, history_before(agent, call), parser is not None)
         steps.append(

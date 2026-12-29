@@ -48,10 +48,32 @@ def parser_tool(node: dict, notes: list[str]) -> ToolSpec:
     )
 
 
-def final_call(agent: Agent, node: dict, last: ModelCall) -> ToolCall:
-    """Return the call of the parser tool. n8n records its arguments, but not its id."""
+def final_call(agent: Agent, node: dict, last: ModelCall) -> ToolCall | None:
+    """Return the call of the parser tool, or None if the model answered with plain text.
+
+    n8n records the arguments of the call, but not its id. It also gives a plain answer to the
+    parser. The finish reason does not tell the two apart, because some servers report "stop"
+    for tool calls.
+    """
+    texts = []
     for run in agent.run_data.get(node["name"], []):
         record = run["inputOverride"]["ai_outputParser"][0][0]["json"]
-        if run["executionIndex"] > last.execution_index and record.get("action") == "parse":
-            return ToolCall(id=None, name=TOOL_NAME, arguments=json.loads(record["text"]))
-    raise Skip("missing_run_data", "the answer to the output parser is not recorded")
+        if run["source"][0]["previousNode"] == agent.name and record.get("action") == "parse":
+            if run["executionIndex"] < last.execution_index:
+                detail = "the model called the output parser beside other tools"
+                raise Skip("missing_run_data", detail)
+            texts.append(record["text"])
+    if last.asked_for_tools and not texts:
+        raise Skip("missing_run_data", "the answer to the output parser is not recorded")
+    if not texts or (not last.asked_for_tools and _is_plain_answer(texts[0], last.text)):
+        return None
+    return ToolCall(id=None, name=TOOL_NAME, arguments=json.loads(texts[0]))
+
+
+def _is_plain_answer(recorded: str, answer: str) -> bool:
+    """Say if n8n made the parser input from the text of the answer."""
+    try:
+        value = json.loads(answer)
+    except ValueError:
+        return recorded.strip() == answer.strip()
+    return json.loads(recorded) in (value, {"output": value})
