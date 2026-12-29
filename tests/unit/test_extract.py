@@ -560,6 +560,19 @@ def test_observed_arguments_of_several_calls_are_merged():
     }
 
 
+def test_guessed_schema_accepts_the_calls_it_comes_from():
+    assert guess({"tags": ["a", 1], "none": []})["properties"] == {
+        "tags": {"type": "array", "items": {}},
+        "none": {"type": "array"},
+    }
+    items = guess({"items": [{"sku": "A", "note": "x"}, {"sku": "B"}]})["properties"]["items"]
+    assert items["items"] == {
+        "type": "object",
+        "properties": {"sku": {"type": "string"}, "note": {"type": "string"}},
+        "required": ["sku"],
+    }
+
+
 def test_unknown_tool_without_a_recorded_call():
     execution = retype(noschema(), "Wikipedia", "n8n-nodes-acme.memo")
     t = extract_trajectory(execution)

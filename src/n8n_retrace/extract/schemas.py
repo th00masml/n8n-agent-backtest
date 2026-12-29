@@ -225,14 +225,23 @@ def schema_of_example(value: Any, found: list[str]) -> dict:
     return {"type": "null"} if value is None else {"type": "string"}
 
 
-def inferred_schema(calls: list[dict]) -> dict:
-    """Guess the schema of a tool from the arguments of its recorded calls."""
-    properties: dict[str, dict] = {}
-    for arguments in calls:
-        for key, value in arguments.items():
-            seen = schema_of_example(value, [])
-            properties[key] = seen if properties.get(key, seen) == seen else {}
-    schema: dict[str, Any] = {"type": "object", "properties": properties}
-    if required := [key for key in properties if all(key in call for call in calls)]:
-        schema["required"] = required
-    return schema
+def inferred_schema(values: list) -> dict:
+    """Guess a schema that accepts all recorded values."""
+    if all(isinstance(value, dict) for value in values):
+        keys = dict.fromkeys(key for value in values for key in value)
+        schema: dict[str, Any] = {
+            "type": "object",
+            "properties": {k: inferred_schema([v[k] for v in values if k in v]) for k in keys},
+        }
+        if required := [key for key in keys if all(key in value for value in values)]:
+            schema["required"] = required
+        return schema
+    if all(isinstance(value, list) for value in values):
+        items = [item for value in values for item in value]
+        return {"type": "array", "items": inferred_schema(items)} if items else {"type": "array"}
+    kinds = [{"type": _type(value)} for value in values]
+    return kinds[0] if all(kind == kinds[0] for kind in kinds) else {}
+
+
+def _type(value: Any) -> str:
+    return schema_of_example(value, [])["type"]
