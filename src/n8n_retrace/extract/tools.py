@@ -163,11 +163,14 @@ def _from_ai_schema(node: dict, notes: list[str], extra: dict[str, dict] | None 
 def _guessed_schema(
     node: dict, observed: list[Observation], version: str | None, notes: list[str]
 ) -> dict:
-    """Guess the schema from recorded calls."""
-    calls = [o.arguments for o in observed if o.node == _key(node)]
+    """Guess the schema from recorded calls, if possible of the same workflow version."""
+    seen = [o for o in observed if o.node == _key(node)]
+    calls = [o.arguments for o in seen if o.version == version]
     if not calls:
-        notes.append(f"{node['name']}: no recorded call, its parameters are unknown")
-    return inferred_schema(calls)
+        other = "the schema comes from calls in other versions of the workflow"
+        none = "no recorded call, its parameters are unknown"
+        notes.append(f"{node['name']}: {other if seen else none}")
+    return inferred_schema(calls or [o.arguments for o in seen])
 
 
 def _node_description(node: dict, notes: list[str]) -> str:

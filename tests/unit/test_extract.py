@@ -1198,3 +1198,23 @@ def test_extract_uses_arguments_from_all_executions(snapshots, tmp_path):
     seen, notes = extracted(tmp_path, "999")
     assert seen.keys() == {"input", "email"}
     assert not any("other versions" in note for note in notes)
+
+
+def test_extract_keeps_workflow_versions_apart(snapshots, tmp_path):
+    second = with_argument(unknown_tool(), "999", "email")
+    second["workflowVersionId"] = "v2"
+    snapshots(unknown_tool(), second)
+    invoke("extract", "--workflow", "w1")
+    assert extracted(tmp_path, "999")[0].keys() == {"email"}
+    assert extracted(tmp_path, unknown_tool()["id"])[0].keys() == {"input"}
+
+
+def test_extract_finds_the_calls_of_a_renamed_tool(snapshots, tmp_path):
+    renamed = without_call(unknown_tool(), "999")
+    renamed = json.loads(json.dumps(renamed).replace("Think about it", "Reflect on it"))
+    renamed["workflowVersionId"] = "v2"
+    snapshots(unknown_tool(), renamed)
+    invoke("extract", "--workflow", "w1")
+    seen, notes = extracted(tmp_path, "999")
+    assert seen.keys() == {"input"}
+    assert any("other versions" in note for note in notes)
