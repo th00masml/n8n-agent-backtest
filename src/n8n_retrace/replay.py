@@ -3,11 +3,13 @@
 import json
 import re
 import subprocess
+import sys
 import threading
 import time
 from collections import Counter
 from collections.abc import Iterator
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -20,6 +22,11 @@ from n8n_retrace.extract.parser import with_instructions
 from n8n_retrace.n8n_api import retry_wait
 from n8n_retrace.schema import Message, Step, Trajectory, Usage
 from n8n_retrace.wire import build_request
+
+if sys.platform == "win32":
+    import msvcrt
+else:
+    import fcntl
 
 RUNS = Path(".retrace") / "runs"
 TIMEOUT = 120
@@ -70,12 +77,22 @@ class Question:
 Sources = list[tuple[str, Trajectory]]
 
 
+@contextmanager
+def _reading(path: Path) -> Iterator[None]:
+    try:
+        yield
+    except (KeyError, OSError, TypeError, ValueError) as error:
+        raise ReplayError(f"cannot read {path}: {type(error).__name__}: {error}") from error
+
+
 def load_trajectories(folders: list[Path]) -> Sources:
-    return [
-        (f"{folder.parent.name}/{folder.name}", Trajectory.model_validate_json(path.read_bytes()))
-        for folder in folders
-        for path in sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem))
-    ]
+    sources = []
+    for folder in folders:
+        for path in sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem)):
+            with _reading(path):
+                trajectory = Trajectory.model_validate_json(path.read_bytes())
+            sources.append((f"{folder.parent.name}/{folder.name}", trajectory))
+    return sources
 
 
 def questions(sources: Sources, targets: list[Target]) -> list[Question]:
@@ -95,6 +112,19 @@ class Run:
         self.folder, self.config = folder, config
         self._lock = threading.Lock()
         self.stopped = threading.Event()  # no more requests
+        # The system frees this lock when the process ends, also when it is killed.
+        self._in_use = (folder / "lock").open("ab")
+        try:
+            if sys.platform == "win32":
+                msvcrt.locking(self._in_use.fileno(), msvcrt.LK_NBLCK, 1)
+            else:
+                fcntl.flock(self._in_use, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except OSError as error:
+            self.close()
+            raise ReplayError(f"another process works on run {folder.name}") from error
+
+    def close(self) -> None:
+        self._in_use.close()
 
     @classmethod
     def create(cls, config: dict[str, Any], sources: Sources) -> "Run":
@@ -133,8 +163,9 @@ class Run:
         path = RUNS / run_id / "config.json"
         if not path.is_file():
             raise ReplayError(f"there is no run {run_id} in {RUNS}")
-        stored = json.loads(path.read_text(encoding="utf-8"))
-        old = {**stored["arguments"], "text of system_prompt": stored["system_prompt"]}
+        with _reading(path):
+            stored = json.loads(path.read_text(encoding="utf-8"))
+            old = {**stored["arguments"], "text of system_prompt": stored["system_prompt"]}
         new = {**config["arguments"], "text of system_prompt": config["system_prompt"]}
         changed = sorted(k for k in new if k not in CHANGEABLE and new[k] != old.get(k))
         if changed:
@@ -142,11 +173,12 @@ class Run:
         return cls(path.parent, stored)
 
     def sources(self) -> Sources:
-        lines = (self.folder / "trajectories.jsonl").read_text(encoding="utf-8").splitlines()
-        return [
-            (line["source"], Trajectory.model_validate(line["trajectory"]))
-            for line in map(json.loads, lines)
-        ]
+        path = self.folder / "trajectories.jsonl"
+        with _reading(path):
+            return [
+                (line["source"], Trajectory.model_validate(line["trajectory"]))
+                for line in map(json.loads, path.read_text(encoding="utf-8").splitlines())
+            ]
 
     def answered(self) -> set[tuple]:
         return {

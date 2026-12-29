@@ -689,6 +689,38 @@ def test_unknown_run(fake, name):
     assert not fake.requests
 
 
+def test_damaged_trajectory(fake):
+    store("S1-1", "S2-1")
+    path = Path(".retrace/trajectories/host/w1/7.json")
+    path.write_text(path.read_text("utf-8")[:200], encoding="utf-8")
+    result = invoke(fake)
+    assert result.exit_code == 2 and "7.json" in result.output
+    assert not RUNS.exists()
+
+
+@pytest.mark.parametrize("name", ["config.json", "trajectories.jsonl"])
+@pytest.mark.parametrize("text", ["{", "{}"])
+def test_damaged_run(fake, name, text):
+    store("S1-1")
+    invoke(fake)
+    (run_folder() / name).write_text(text, encoding="utf-8")
+    result = invoke(fake, "--run-id", run_folder().name)
+    assert result.exit_code == 2 and name in result.output
+
+
+def test_file_that_cannot_be_written_during_a_run(fake):
+    store("S2-1")
+
+    def block(body, count):
+        (run_folder() / "config.json.new").mkdir(exist_ok=True)
+        return rejects_temperature(body, count)
+
+    fake.fault = block
+    result = invoke(fake, "--concurrency", "1")
+    assert result.exit_code == 2
+    assert "config.json.new" in result.output and "--run-id" in result.output
+
+
 def test_two_runs_do_not_share_a_folder(fake):
     store("S1-1")
     invoke(fake)
@@ -710,6 +742,8 @@ def test_killed_run_sends_each_step_once(fake, tmp_path):
     command = [sys.executable, "-m", "n8n_retrace.cli", *arguments, "--concurrency", "1"]
     process = subprocess.Popen(command, cwd=tmp_path, stdout=subprocess.PIPE, env=os.environ)
     assert reached.wait(30)
+    second = invoke(fake, "--run-id", run_folder().name)
+    assert second.exit_code == 2 and "another process" in second.output
     process.kill()
     process.communicate()
     release.set()

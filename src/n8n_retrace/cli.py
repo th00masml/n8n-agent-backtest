@@ -315,8 +315,9 @@ def replay(
             Target("baseline", baseline_model, baseline_base_url, repeated, baseline_key)
         )
         config["baseline_endpoint_host"] = httpx.URL(baseline_base_url).netloc.decode()
+    current = None
     try:
-        found = Run.resume(run_id, config) if run_id else None
+        current = found = Run.resume(run_id, config) if run_id else None
         sources = found.sources() if found else _replayable(workflow, include_approx)
         answered = found.answered() if found else set()
         asked = [q for q in questions(sources, targets) if q.key not in answered]
@@ -331,10 +332,13 @@ def replay(
         except KeyboardInterrupt:
             typer.echo(f"interrupted, {again}", err=True)
             raise typer.Exit(EXIT_INTERRUPTED) from None
-        except ReplayError as error:
+        except (OSError, ReplayError) as error:
             raise ReplayError(f"{error}\n{again}") from error
-    except ReplayError as error:
+    except (OSError, ReplayError) as error:
         raise _fail(str(error)) from error
+    finally:
+        if current:
+            current.close()
     typer.echo(f"{counts['answered']} answered, {counts['failed']} failed")
     if counts["failed"]:
         typer.echo(f"see results.jsonl for the errors, or {again}", err=True)
