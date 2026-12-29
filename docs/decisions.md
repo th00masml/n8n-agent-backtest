@@ -58,3 +58,12 @@ Paths are in `docs/execution-schema.md`.
 - `Step.context` holds the messages as n8n sends them. Parallel tool calls of one round are therefore separate assistant and tool pairs in the context. `Step.expected` holds all calls of the round in one message, as the model answered.
 - `build_request` sends `"strict": false` for each tool, because n8n does.
 - `overrides` sets top-level fields of the body, such as `temperature`. A new system prompt is not an override. The replay command changes the context for that.
+
+## Extractor (Task 5)
+
+- New reason code `unsupported_feature`. It covers chat memory, output parsers, several agents in one execution and tool types without a rule. The codes in plan section 6.2 do not describe these cases. Task 6 removes some of them.
+- `v3-tools` was added to the plan's fixtures. The basic workflow has three simple tools, so it cannot show most schema rules.
+- The system and user text have a sure boundary if only one is possible. If there are several, the fixed parts of the `systemMessage` parameter decide. This resolves S6. If more than one still fits, the execution is skipped.
+- The rebuilt history must equal the recorded prompt. This also shows which calls share a round, so `executionIndex` is not needed.
+- `extract` replaces earlier trajectories of the same workflow. They are derived from the snapshot and can be rebuilt at any time.
+- `extract` and `inspect` exit with code 3 if there is nothing to replay.

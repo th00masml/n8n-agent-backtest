@@ -2,7 +2,7 @@
 
 Where the parts of a model request are stored in an n8n execution.
 
-Observed on n8n 3.7.6 in `tests/fixtures/n8n-3.7.6/v3-basic/`: AI Agent 3.1, OpenAI Chat Model 1.3 with the Responses API off, 18 executions, 33 model calls. Each file is the unchanged answer of `GET /api/v1/executions/{id}?includeData=true`. Anything outside this setup is not verified here.
+The 12 items were observed on n8n 3.7.6 in `tests/fixtures/n8n-3.7.6/v3-basic/`: AI Agent 3.1, OpenAI Chat Model 1.3 with the Responses API off, 18 executions, 33 model calls. Each file is the unchanged answer of `GET /api/v1/executions/{id}?includeData=true`. Anything outside this setup is not verified here.
 
 Paths use these short names:
 
@@ -159,3 +159,13 @@ Tool definitions were compared by eye only. The automatic comparison comes with 
 - `customData` can be empty right after the execution ends. n8n fills it a moment later.
 - A redacted execution has `data.redactionInfo`, for example `{"isRedacted": true, "reason": "user_requested", "canReveal": true}`.
 - An execution above the size limit has `dataTooLargeToDisplay: true` at the top level.
+
+## Observed in `v3-tools`
+
+AI Agent 3, scenario S7. It adds cases that `v3-basic` lacks:
+
+- If the model writes text beside its tool calls, `actions[k].action.metadata.modelText` holds the text, for every call of the round. On the wire only the first assistant message of the round has it.
+- The flattened prompt puts that text directly before the tool call list: `AI: I will check both.[{"id": ...}]`.
+- Without the option `systemMessage` there is no system message. The flattened prompt starts with `Human: `.
+- With the option `forceToolCallOnFirstIteration`, the first request has `"tool_choice": "required"`. The next one has no `tool_choice`.
+- `tracing["ai.agent.streaming.enabled"]` repeats the node option. It is `true` even if nothing was streamed.
