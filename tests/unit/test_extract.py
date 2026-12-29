@@ -484,6 +484,16 @@ def test_tool_run_after_the_last_answer_proves_a_lost_call():
     assert reason(execution) == "missing_run_data"
 
 
+@pytest.mark.parametrize("value", [True, "={{ $json.force }}"])
+def test_agent_2_has_no_forced_tool_call(value):
+    execution = fixture("S2-1", "v2-basic")
+    options = node(execution, "AI Agent")["parameters"]["options"]
+    options["forceToolCallOnFirstIteration"] = value
+    t = extract_trajectory(execution)
+    assert t.steps[0].tool_choice is None
+    assert t.fidelity == "exact"
+
+
 # Tools without a derivable schema
 
 
