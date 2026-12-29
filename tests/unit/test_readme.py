@@ -35,6 +35,20 @@ def test_readme_uses_only_options_that_exist():
         assert required <= used <= options, line
 
 
+def test_options_in_the_text_and_in_the_docker_lines_exist():
+    known = typer.main.get_command(app).commands
+    ours = {opt for command in known.values() for param in command.params for opt in param.opts}
+    others = {"--help", "--rm", "--user", "--add-host", "--build"}  # docker
+    assert set(re.findall(r"(?<![\w-])--[a-z][\w-]*", README)) <= ours | others
+    docker = re.findall(r"^docker run .*? n8n-retrace (?!--help)(.+)$", README, re.MULTILINE)
+    assert len(docker) == 2  # one for each kind of shell
+    for line in docker:
+        name, *rest = shlex.split(line)
+        options = {opt for param in known[name].params for opt in param.opts}
+        assert {word for word in rest if word.startswith("--")} <= options, line
+    assert README.count("-e N8N_API_KEY") == len(docker)
+
+
 def test_every_placeholder_is_filled():
     values = {
         name: "x"

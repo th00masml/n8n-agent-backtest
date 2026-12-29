@@ -8,6 +8,7 @@ Start the stack first: docker compose -f dev/compose.yaml up -d --build
 import os
 import re
 import shlex
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -54,6 +55,9 @@ def main() -> None:
         "RECORDED_MODEL_URL": MODEL_URL,
     }
     environment = {**os.environ, "N8N_API_KEY": key, "PYTHONIOENCODING": "utf-8"}
+    program = shutil.which("n8n-retrace", path=str(Path(sys.executable).parent))
+    if not program:
+        sys.exit("n8n-retrace is not installed beside this Python")
     lines = commands((ROOT / "README.md").read_text(encoding="utf-8"))
     if not lines:
         sys.exit("the README has no n8n-retrace command")
@@ -62,7 +66,7 @@ def main() -> None:
             line = fill(line, values)
             print(f"$ {line}", flush=True)
             result = subprocess.run(
-                [sys.executable, "-m", "n8n_retrace.cli", *shlex.split(line)[1:]],
+                [program, *shlex.split(line)[1:]],
                 cwd=folder,
                 env=environment,
                 capture_output=True,
