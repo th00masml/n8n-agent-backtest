@@ -399,17 +399,24 @@ def _message(data: Any) -> dict[str, Any]:
     content = message.get("content")
     if isinstance(content, list):
         content = "".join(part.get("text") or "" for part in content)
+    calls = message.get("tool_calls") or []
+    if not all(isinstance(text, str) for text in (content or "", *(_name(c) for c in calls))):
+        raise TypeError("the content or a tool name is not a text")
     return {
         "content": content or None,
         "tool_calls": [
             {
                 "id": call.get("id"),
-                "name": call["function"]["name"],
+                "name": _name(call),
                 "arguments": _arguments(call["function"].get("arguments")),
             }
-            for call in message.get("tool_calls") or []
+            for call in calls
         ],
     }
+
+
+def _name(call: dict[str, Any]) -> Any:
+    return call["function"]["name"]
 
 
 def _arguments(value: Any) -> Any:

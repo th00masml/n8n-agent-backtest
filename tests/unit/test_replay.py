@@ -450,6 +450,21 @@ def test_content_parts(fake):
     assert results()[0]["message"] == {"content": "ab", "tool_calls": []}
 
 
+@pytest.mark.parametrize(
+    "message",
+    [
+        {"content": 42},
+        {"content": {"a": 1}},
+        {"tool_calls": [{"id": "a", "function": {"name": None, "arguments": "{}"}}]},
+    ],
+)
+def test_answer_with_a_wrong_type_is_a_failed_step(fake, message):
+    store("S1-1")
+    fake.fault = lambda body, count: reply(message)
+    invoke(fake)
+    assert "unusable answer" in results()[0]["error"] and results()[0]["message"] is None
+
+
 # Errors
 
 
