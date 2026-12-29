@@ -1107,6 +1107,35 @@ def invoke(*args):
     return CliRunner().invoke(app, list(args))
 
 
+def test_extract_lists_what_snapshot_skipped(snapshots, tmp_path):
+    snapshots(fixture("S2-1"))
+    lines = [
+        {"id": "1", "outcome": "skipped", "reason": "redacted"},
+        {"id": "2", "outcome": "skipped", "reason": "too_large"},
+        {"id": "1", "outcome": "stored"},  # revealed later, but the file was deleted
+        {"id": "10", "outcome": "stored"},
+        {"id": "3", "outcome": "skipped", "reason": "redacted"},
+    ]
+    index = tmp_path / ".retrace/snapshots/host/w1/index.jsonl"
+    index.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    result = invoke("extract", "--workflow", "w1")
+    assert "skipped redacted: 1, too_large: 1" in result.output
+    path = tmp_path / ".retrace/trajectories/host/w1/skips.jsonl"
+    skips = [json.loads(line) for line in path.read_text("utf-8").splitlines()]
+    assert [(s["id"], s["reason"], s["detail"]) for s in skips] == [
+        ("2", "too_large", "skipped by snapshot"),
+        ("3", "redacted", "skipped by snapshot"),
+    ]
+    assert "skipped by snapshot" in invoke("inspect", "3").output
+
+
+def test_extract_with_a_damaged_index(snapshots, tmp_path):
+    snapshots(fixture("S2-1"))
+    (tmp_path / ".retrace/snapshots/host/w1/index.jsonl").write_text("{", encoding="utf-8")
+    result = invoke("extract", "--workflow", "w1")
+    assert result.exit_code == 2 and "index.jsonl" in result.output
+
+
 def test_extract_writes_trajectories_and_skips(snapshots, tmp_path):
     bad = fixture("S1-2")
     bad["data"]["redactionInfo"] = {"isRedacted": True}

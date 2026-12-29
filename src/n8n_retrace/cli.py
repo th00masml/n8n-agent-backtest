@@ -35,7 +35,7 @@ from n8n_retrace.report.build import (
     write,
 )
 from n8n_retrace.schema import Message, Trajectory
-from n8n_retrace.snapshot import SNAPSHOTS, snapshot_dir, take_snapshot
+from n8n_retrace.snapshot import SNAPSHOTS, read_index, snapshot_dir, take_snapshot
 
 app = typer.Typer(
     help="Replay recorded n8n AI Agent decisions against another prompt or model.",
@@ -171,8 +171,19 @@ def extract(
         target = TRAJECTORIES / folder.relative_to(SNAPSHOTS)
         target.mkdir(parents=True, exist_ok=True)
         paths = sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem))
+        try:
+            index = read_index(folder)
+        except (KeyError, TypeError, ValueError) as error:
+            raise _fail(f"cannot read {folder / 'index.jsonl'}: {error}") from error
         observed = _observe_all(paths)
-        skips, written = [], set()
+        # These executions have no snapshot file.
+        skips = [
+            {"id": i, "reason": reason, "detail": "skipped by snapshot"}
+            for i, reason in index.items()
+            if reason and not (folder / f"{i}.json").is_file()
+        ]
+        counts.update(skip["reason"] for skip in skips)
+        written = set()
         for path in paths:
             try:
                 trajectory = extract_trajectory(_read_snapshot(path), observed)

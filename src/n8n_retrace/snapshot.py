@@ -58,13 +58,17 @@ def take_snapshot(
 
 def _known(folder: Path, reveal: bool, allow_large: bool) -> set[str]:
     """Return the ids that need no download. The last index line of an execution counts."""
+    retry = {reason for reason, on in (("redacted", reveal), ("too_large", allow_large)) if on}
+    return {i for i, reason in read_index(folder).items() if reason not in retry}
+
+
+def read_index(folder: Path) -> dict[str, str | None]:
+    """Return the skip reason of each execution, or None if it was stored."""
     index = folder / "index.jsonl"
     if not index.is_file():
-        return set()
-    retry = {reason for reason, on in (("redacted", reveal), ("too_large", allow_large)) if on}
+        return {}
     lines = [json.loads(line) for line in index.read_text(encoding="utf-8").splitlines()]
-    reasons = {line["id"]: line.get("reason") for line in lines}
-    return {i for i, reason in reasons.items() if reason not in retry}
+    return {line["id"]: line.get("reason") for line in lines}
 
 
 def _store(
