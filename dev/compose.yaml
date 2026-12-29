@@ -1,0 +1,38 @@
+# Test stack only. The owner account below is a throwaway for this local instance.
+# Both ports listen on 127.0.0.1 only.
+name: n8n-retrace-dev
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:3.7.6
+    ports: ["127.0.0.1:5678:5678"]
+    environment:
+      N8N_INSTANCE_OWNER_MANAGED_BY_ENV: "true"
+      N8N_INSTANCE_OWNER_EMAIL: owner@example.com
+      N8N_INSTANCE_OWNER_FIRST_NAME: Test
+      N8N_INSTANCE_OWNER_LAST_NAME: Owner
+      # bcrypt hash of OWNER_PASSWORD in provision.py
+      N8N_INSTANCE_OWNER_PASSWORD_HASH: '$$2a$$10$$TG3sVNfV4KzjHbCPpexTuewdWot2GaOSRzTMyvEhhN5gmNX/eLLau'
+      N8N_SECURE_COOKIE: "false"
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      EXECUTIONS_DATA_PRUNE: "false"
+    volumes: ["n8n-data:/home/node/.n8n"]
+    depends_on: [fakellm]
+
+  fakellm:
+    build:
+      context: .
+      dockerfile_inline: |
+        FROM python:3.12-slim
+        RUN pip install --no-cache-dir pyyaml==6.0.2
+    command: ["python", "/app/server.py", "--wire", "/wire"]
+    ports: ["127.0.0.1:8090:8080"]
+    init: true
+    volumes:
+      - ./fakellm:/app:ro
+      - ./.state/wire:/wire
+
+volumes:
+  n8n-data:

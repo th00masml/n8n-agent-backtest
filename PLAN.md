@@ -277,17 +277,17 @@ n8n-retrace/
 
 **Files:** `dev/compose.yaml`, `dev/fakellm/server.py`, `dev/fakellm/scenarios/s1.yaml` to `s6.yaml`, `dev/provision.py`, `dev/workflows/agent_v3_basic.json`
 
-- [ ] Pin the newest stable 3.x image tag. Record it in `docs/decisions.md`.
-- [ ] Write `compose.yaml` with two services: `n8n` and `fakellm`. Set `EXECUTIONS_DATA_PRUNE=false` and the owner variables.
-- [ ] Write `fakellm`: an OpenAI-compatible server with `GET /v1/models` and `POST /v1/chat/completions`.
-- [ ] Make `fakellm` choose its reply from the request alone. The user text starts with a tag such as `[S3:run-id]`. The tag names the scenario. The count of assistant messages in the request gives the call number.
-- [ ] Make `fakellm` write each request body to `dev/.state/wire/<run-id>/<call-number>.json`.
-- [ ] Add stub tool endpoints to `fakellm`: `GET /stub/orders/{id}` returns JSON, `GET /stub/fail` returns 500.
-- [ ] Write `agent_v3_basic.json`: Webhook, AI Agent 3.1, Respond to Webhook. The response returns the agent output and `$execution.id`. Set `enableStreaming` to `false`.
-- [ ] Attach four sub-nodes to the agent: an OpenAI Chat Model pointed at `fakellm`, a Calculator, an HTTP Request tool and a Code Tool. The HTTP Request tool takes a `$fromAI` path parameter. The Code Tool declares its input schema.
-- [ ] Write `provision.py`: wait for readiness, log in, create an API key, create the credential, import and activate the workflow. Store the key in `dev/.state/n8n.env`.
-- [ ] Give the key scopes for executions (list, read), workflows (create, activate) and credentials (create). `GET /rest/api-keys/scopes` lists the valid names.
-- [ ] Script six scenarios:
+- [x] Pin the newest stable 3.x image tag. Record it in `docs/decisions.md`.
+- [x] Write `compose.yaml` with two services: `n8n` and `fakellm`. Set `EXECUTIONS_DATA_PRUNE=false` and the owner variables.
+- [x] Write `fakellm`: an OpenAI-compatible server with `GET /v1/models` and `POST /v1/chat/completions`.
+- [x] Make `fakellm` choose its reply from the request alone. The user text starts with a tag such as `[S3:run-id]`. The tag names the scenario. The count of assistant messages in the request gives the call number.
+- [x] Make `fakellm` write each request body to `dev/.state/wire/<run-id>/<call-number>.json`.
+- [x] Add stub tool endpoints to `fakellm`: `GET /stub/orders/{id}` returns JSON, `GET /stub/fail` returns 500.
+- [x] Write `agent_v3_basic.json`: Webhook, AI Agent 3.1, Respond to Webhook. The response returns the agent output and `$execution.id`. Set `enableStreaming` to `false`.
+- [x] Attach four sub-nodes to the agent: an OpenAI Chat Model pointed at `fakellm`, a Calculator, an HTTP Request tool and a Code Tool. The HTTP Request tool takes a `$fromAI` path parameter. The Code Tool declares its input schema.
+- [x] Write `provision.py`: wait for readiness, log in, create an API key, create the credential, import and activate the workflow. Store the key in `dev/.state/n8n.env`.
+- [x] Give the key scopes for executions (list, read), workflows (create, activate) and credentials (create). `GET /rest/api-keys/scopes` lists the valid names.
+- [x] Script six scenarios:
   - S1: direct answer.
   - S2: one tool call.
   - S3: two tool calls in sequence.

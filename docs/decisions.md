@@ -17,3 +17,12 @@
 ## Added dependencies
 
 - `pyyaml`: reads `prices.yaml` in the report command and the scenario files of the fake model.
+
+## Test stack
+
+- n8n image: `docker.n8n.io/n8nio/n8n:3.7.6`, the newest stable 3.x release on 29 December 2026. Version 3.8.2 is a pre-release. Plan section 5 was read from 3.8.0, so its facts are checked against 3.7.6.
+- The fake model counts assistant rounds, not assistant messages. n8n sends parallel tool calls of one round back as separate assistant and tool pairs, so a message count skips a script entry. Seen in the wire log of S4.
+- Wire files are numbered from 0. The number equals `Step.index`.
+- The API key also gets `workflow:read`. `provision.py` needs it to wait until n8n has activated the webhook.
+- Workflows are published with `POST /workflows/{id}/publish`. `/activate` is deprecated in 3.7.6.
+- The owner password in `dev/provision.py` belongs to the local test instance only. Both ports listen on 127.0.0.1.

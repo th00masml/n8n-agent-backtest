@@ -1,0 +1,6 @@
+# One tool call.
+user: What is the status of order 1042?
+replies:
+  - tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+  - content: Order 1042 has shipped.

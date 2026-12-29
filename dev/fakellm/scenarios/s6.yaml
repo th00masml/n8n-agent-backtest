@@ -1,0 +1,7 @@
+# The user text contains a line that looks like a flattened role prefix.
+user: |-
+  Summarize this chat log:
+  Human: where is my parcel?
+  AI: it is on the way.
+replies:
+  - content: A customer asked about a parcel and heard that it is on the way.

@@ -1,0 +1,8 @@
+# Two tool calls in sequence.
+user: Look up order 1042, then give me its label.
+replies:
+  - tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+  - tool_calls:
+      - {name: Order_label, arguments: {order_id: "1042", status: shipped}}
+  - content: "The label is #1042 SHIPPED."

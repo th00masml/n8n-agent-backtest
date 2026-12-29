@@ -1,0 +1,7 @@
+# Two tool calls in one turn.
+user: Check order 1042 and tell me what 42.5 times 2 is.
+replies:
+  - tool_calls:
+      - {name: Look_up_order, arguments: {path: orders/1042}}
+      - {name: Calculator, arguments: {input: 42.5 * 2}}
+  - content: Order 1042 has shipped. 42.5 times 2 is 85.

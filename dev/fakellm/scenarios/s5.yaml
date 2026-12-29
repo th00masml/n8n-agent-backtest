@@ -1,0 +1,6 @@
+# A tool error, then an answer. The stub endpoint returns HTTP 500.
+user: Check the order system.
+replies:
+  - tool_calls:
+      - {name: Look_up_order, arguments: {path: fail}}
+  - content: The order system is not available right now.
