@@ -80,6 +80,8 @@ def _usage(answer: dict) -> Usage | None:
 def model_notes(agent: Agent, model: str | None) -> list[str]:
     """Say what makes the request differ from the wire-log fixtures."""
     notes = []
+    if agent.version not in (2.2, 3, 3.1):
+        notes.append(f"AI Agent {agent.version} has no wire-log fixture")
     if agent.streamed:
         notes.append("streaming has no wire-log fixture")
     if model and RESPONSES_MODELS.search(model):

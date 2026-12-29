@@ -11,7 +11,7 @@ from n8n_retrace.extract.memory import (
 )
 from n8n_retrace.extract.prompt import split_head
 from n8n_retrace.extract.skip import REASONS, Skip
-from n8n_retrace.extract.tool_rounds import read_history, tool_exchanges
+from n8n_retrace.extract.tool_rounds import tool_history
 from n8n_retrace.extract.tools import tool_specs
 from n8n_retrace.schema import Message, Step, Trajectory
 
@@ -62,24 +62,24 @@ def _extract(execution: dict) -> Trajectory:
 
 
 def _steps(agent: Agent, calls: list[ModelCall], force: bool) -> list[Step]:
-    exchanges = tool_exchanges(agent)
     template = agent.options.get("systemMessage")
     may_change = any(
         isinstance(value, str) and value.startswith("=")
         for value in (template, agent.node["parameters"].get("text"))
     )
-    seen = read_history([call.prompt for call in calls], exchanges, may_change)
-    ends = [count for _, count in seen[1:]] + [len(exchanges)]
+    history = tool_history(agent, calls, may_change)
+    ends = [count for _, _, count in history.seen[1:]] + [len(history.calls)]
     steps = []
-    for i, (call, (head, count), end) in enumerate(zip(calls, seen, ends, strict=True)):
-        context = _context(head, template, history_before(agent, call))
-        asked = [e.call for e in exchanges[count:end]]
+    for i, (call, end) in enumerate(zip(calls, ends, strict=True)):
+        head, messages_seen, calls_seen = history.seen[i]
+        asked = history.calls[calls_seen:end]
         if not asked and (call.asked_for_tools or not call.text):
             raise Skip("missing_run_data", f"the answer of model call {i} is not recorded")
+        context = _context(head, template, history_before(agent, call))
         steps.append(
             Step(
                 index=i,
-                context=context + [m for e in exchanges[:count] for m in e.messages()],
+                context=context + history.messages[:messages_seen],
                 expected=Message(role="assistant", content=call.text or None, tool_calls=asked),
                 tool_choice="required" if force and i == 0 else None,
                 usage=call.usage,

@@ -96,12 +96,6 @@ def test_no_agent():
     assert reason(execution) == "no_agent"
 
 
-def test_old_agent_version():
-    execution = fixture("S1-1")
-    node(execution, "AI Agent")["typeVersion"] = 2.2
-    assert reason(execution) == "unsupported_agent_version"
-
-
 def test_several_input_items():
     execution = fixture("S1-1")
     items = runs(execution, "Webhook")[0]["data"]["main"][0]
@@ -240,6 +234,63 @@ def test_other_memory_node_is_approx():
     execution = fixture("S10-1", "v3-memory")
     node(execution, "Simple Memory")["type"] = LANGCHAIN + "memoryPostgresChat"
     assert extract_trajectory(execution).fidelity == "approx"
+
+
+# Agent 2.2 runs its tools inside the node
+
+
+def test_parallel_calls_of_agent_2_are_one_message():
+    context = extract_trajectory(fixture("S11-1", "v2-basic")).steps[2].context
+    roles = ["system", "user", "assistant", "tool", "tool", "assistant", "tool"]
+    assert [m.role for m in context] == roles
+    assert [m.content for m in context[3:5]] == [
+        '[{"id":"1042","status":"shipped","total":42.5}]',
+        "85",
+    ]
+
+
+@pytest.mark.parametrize("version", [2, 2.1, 2.3])
+def test_other_versions_of_agent_2_are_approx(version):
+    execution = fixture("S2-1", "v2-basic")
+    node(execution, "AI Agent")["typeVersion"] = version
+    t = extract_trajectory(execution)
+    assert t.fidelity == "approx"
+    assert str(version) in t.fidelity_notes[0]
+
+
+def test_agent_1_is_not_supported():
+    execution = fixture("S2-1", "v2-basic")
+    node(execution, "AI Agent")["typeVersion"] = 1.9
+    assert reason(execution) == "unsupported_agent_version"
+
+
+def edit_prompt(execution, number, old, new):
+    record = runs(execution, "OpenAI Chat Model")[number]["inputOverride"]
+    prompts = record["ai_languageModel"][0][0]["json"]["messages"]
+    assert old in prompts[0]
+    prompts[0] = prompts[0].replace(old, new, 1)
+
+
+def test_result_that_looks_like_two_results_is_ambiguous():
+    execution = fixture("S4-1", "v2-basic")
+    edit_prompt(execution, 1, "\nTool: 85", "\nTool: 85\nTool: 86")
+    assert reason(execution) == "missing_run_data"
+    execution = fixture("S2-1", "v2-basic")
+    edit_prompt(execution, 1, "\nTool: [", "\nTool: a\nTool: [")
+    result = extract_trajectory(execution).steps[1].context[-1].content
+    assert result.startswith("a\nTool: [")
+
+
+def test_prompt_that_does_not_continue_the_last_one():
+    execution = fixture("S2-1", "v2-basic")
+    edit_prompt(execution, 1, "Test Shop", "Other Shop")
+    assert reason(execution) == "missing_run_data"
+
+
+def test_agent_2_that_stopped_before_it_recorded_its_calls():
+    execution = fixture("S2-1", "v2-basic")
+    del runs(execution, "OpenAI Chat Model")[1]
+    assert reason(execution) == "missing_run_data"
 
 
 # Grades

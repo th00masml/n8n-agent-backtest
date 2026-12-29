@@ -20,6 +20,10 @@ class Agent:
         return self.node["name"]
 
     @property
+    def version(self) -> float:
+        return self.node["typeVersion"]
+
+    @property
     def options(self) -> dict:
         return self.node["parameters"].get("options") or {}
 
@@ -40,7 +44,7 @@ def find_agent(execution: dict) -> Agent:
         raise Skip("unsupported_feature", "several agents ran in one execution")
     node = ran[0]
     version = node["typeVersion"]
-    if version not in (3, 3.1):
+    if not 2 <= version <= 3.1:
         raise Skip("unsupported_agent_version", f"AI Agent {version}")
 
     runs = run_data[node["name"]]

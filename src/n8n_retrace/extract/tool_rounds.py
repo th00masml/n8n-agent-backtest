@@ -1,7 +1,10 @@
 """Read the tool calls of the agent with their results, and sort them into rounds."""
 
+import json
 from dataclasses import dataclass
+from itertools import pairwise
 
+from n8n_retrace.extract.llm_calls import ModelCall
 from n8n_retrace.extract.locate import Agent
 from n8n_retrace.extract.prompt import js_json
 from n8n_retrace.extract.skip import Skip
@@ -97,6 +100,60 @@ def _result(run: dict) -> str:
     if not items:
         raise Skip("missing_run_data", "a tool run has no output")
     return js_json([item["json"] for item in items])
+
+
+@dataclass
+class Exchanges:
+    """The tool history of a run and the part of it that each model call saw."""
+
+    messages: list[Message]
+    calls: list[ToolCall]
+    seen: list[tuple[str, int, int]]  # prompt before the history, messages seen, calls seen
+
+
+def tool_history(agent: Agent, calls: list[ModelCall], may_change: bool) -> Exchanges:
+    if agent.version < 3:
+        return _from_prompts(calls)
+    exchanges = tool_exchanges(agent)
+    seen = read_history([call.prompt for call in calls], exchanges, may_change)
+    return Exchanges(
+        messages=[m for e in exchanges for m in e.messages()],
+        calls=[e.call for e in exchanges],
+        seen=[(head, 2 * count, count) for head, count in seen],
+    )
+
+
+def _from_prompts(calls: list[ModelCall]) -> Exchanges:
+    """Read the history of agent 2, which records tool call ids in the prompts only.
+
+    Each prompt repeats the last one and adds the answer with its tool results.
+    """
+    head = calls[0].prompt
+    history = Exchanges(messages=[], calls=[], seen=[(head, 0, 0)])
+    for number, (last, call) in enumerate(pairwise(calls), start=1):
+        start = f"{last.prompt}\nAI: {last.text}"
+        if not call.prompt.startswith(start + "["):
+            detail = f"the prompt of model call {number} does not continue the last one"
+            raise Skip("missing_run_data", detail)
+        text = call.prompt.removeprefix(start)
+        asked, end = json.JSONDecoder().raw_decode(text)
+        label = "\nTool: "
+        # A result can contain the label. With one call, all text belongs to its result.
+        results = text[end:].split(label, 1 if len(asked) == 1 else -1)
+        if results[0] or len(results) != len(asked) + 1:
+            detail = f"cannot tell the tool results in model call {number} apart"
+            raise Skip("missing_run_data", detail)
+        round_calls = [ToolCall(id=c["id"], name=c["name"], arguments=c["args"]) for c in asked]
+        history.messages.append(
+            Message(role="assistant", content=last.text or None, tool_calls=round_calls)
+        )
+        history.messages += [
+            Message(role="tool", content=result, tool_call_id=c.id)
+            for c, result in zip(round_calls, results[1:], strict=True)
+        ]
+        history.calls += round_calls
+        history.seen.append((head, len(history.messages), len(history.calls)))
+    return history
 
 
 def read_history(

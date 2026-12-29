@@ -379,7 +379,7 @@ If one class of mismatch survives three attempts, stop. Write `docs/gate-report.
 Add one fixture set per item, in this order. For each item: capture, extend the extractor, extend the fidelity test. Give each item one attempt. If the attempt fails, list the item under "Unsupported in v0.1" in `docs/limits.md` and move on.
 
 - [x] 6a. Simple Memory, two turns per session.
-- [ ] 6b. Agent version 2.2. `AgentV2` runs tools inside the node.
+- [x] 6b. Agent version 2.2. `AgentV2` runs tools inside the node.
 - [ ] 6c. Structured Output Parser.
 - [ ] 6d. Streaming on. Add server-sent events to `fakellm`.
 - [ ] 6e. A tool with no derivable schema. Infer the schema from observed arguments and grade the trajectory `approx`.
