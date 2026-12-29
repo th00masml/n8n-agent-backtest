@@ -37,7 +37,13 @@ from n8n_retrace.report.build import (
     write,
 )
 from n8n_retrace.schema import Message, Trajectory
-from n8n_retrace.snapshot import SNAPSHOTS, read_index, snapshot_dir, take_snapshot
+from n8n_retrace.snapshot import (
+    SNAPSHOTS,
+    SnapshotError,
+    read_index,
+    snapshot_dir,
+    take_snapshot,
+)
 
 app = typer.Typer(
     help="Replay recorded n8n AI Agent decisions against another prompt or model.",
@@ -147,7 +153,7 @@ def snapshot(
     try:
         with N8nClient(url, api_key) as client:
             counts = take_snapshot(client, folder, filters, limit, reveal, allow_large)
-    except ApiError as error:
+    except (ApiError, OSError, SnapshotError) as error:
         raise _fail(str(error)) from error
     typer.echo(f"stored {counts['stored']}, already known {counts['known']} in {folder}")
     for reason, option in (("redacted", "--reveal"), ("too_large", "--allow-large")):
@@ -160,6 +166,20 @@ def extract(
     workflow: Annotated[str, typer.Option(callback=_workflow_id, help="Workflow id.")],
 ) -> None:
     """Rebuild what the model saw and did."""
+    try:
+        counts = _extract(workflow)
+    except (OSError, SnapshotError) as error:
+        raise _fail(str(error)) from error
+    grades = [f"{grade}: {counts.pop(grade, 0)}" for grade in ("exact", "approx")]
+    typer.echo(", ".join(grades))
+    if counts:
+        typer.echo("skipped " + ", ".join(f"{r}: {n}" for r, n in sorted(counts.items())))
+    if grades == ["exact: 0", "approx: 0"]:
+        raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
+
+
+def _extract(workflow: str) -> Counter[str]:
+    """Write the trajectories. Return the counts of each grade and skip reason."""
     folders = [f for f in SNAPSHOTS.glob(f"*/{workflow}") if f.is_dir()]
     if not folders:
         raise _fail(f"no snapshot of workflow {workflow} in {SNAPSHOTS}, run snapshot first")
@@ -168,10 +188,7 @@ def extract(
         target = TRAJECTORIES / folder.relative_to(SNAPSHOTS)
         target.mkdir(parents=True, exist_ok=True)
         paths = sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem))
-        try:
-            index = read_index(folder)
-        except (KeyError, TypeError, ValueError) as error:
-            raise _fail(f"cannot read {folder / 'index.jsonl'}: {error}") from error
+        index = read_index(folder)
         observed = _observe_all(paths)
         # These executions have no snapshot file.
         skips = [
@@ -197,12 +214,7 @@ def extract(
                 old.unlink()
         lines = "".join(json.dumps(skip) + "\n" for skip in skips)
         (target / "skips.jsonl").write_text(lines, encoding="utf-8")
-    grades = [f"{grade}: {counts.pop(grade, 0)}" for grade in ("exact", "approx")]
-    typer.echo(", ".join(grades))
-    if counts:
-        typer.echo("skipped " + ", ".join(f"{r}: {n}" for r, n in sorted(counts.items())))
-    if grades == ["exact: 0", "approx: 0"]:
-        raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
+    return counts
 
 
 def _observe_all(paths: list[Path]) -> list[Observation]:

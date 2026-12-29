@@ -14,6 +14,10 @@ ID_PAGE = 250  # maximum of the API
 DATA_PAGE = 20
 
 
+class SnapshotError(Exception):
+    """A file of an earlier snapshot is damaged."""
+
+
 def snapshot_dir(url: str, workflow_id: str) -> Path:
     parsed = httpx.URL(url)
     host = f"{parsed.host}_{parsed.port}" if parsed.port else parsed.host
@@ -67,8 +71,11 @@ def read_index(folder: Path) -> dict[str, str | None]:
     index = folder / "index.jsonl"
     if not index.is_file():
         return {}
-    lines = [json.loads(line) for line in index.read_text(encoding="utf-8").splitlines()]
-    return {line["id"]: line.get("reason") for line in lines}
+    try:
+        lines = [json.loads(line) for line in index.read_text(encoding="utf-8").splitlines()]
+        return {line["id"]: line.get("reason") for line in lines}
+    except (AttributeError, KeyError, TypeError, ValueError) as error:
+        raise SnapshotError(f"cannot read {index}: {error}") from error
 
 
 def _store(

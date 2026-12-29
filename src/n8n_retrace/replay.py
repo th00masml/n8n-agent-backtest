@@ -148,10 +148,11 @@ class Run:
     def create(cls, config: dict[str, Any], sources: Sources) -> "Run":
         now = datetime.now(UTC)
         name = f"{now:%Y%m%d-%H%M%S}"
+        RUNS.mkdir(parents=True, exist_ok=True)
         folder, number = RUNS / name, 1
         while True:
             try:
-                folder.mkdir(parents=True)
+                folder.mkdir()
                 break
             except FileExistsError:
                 number += 1

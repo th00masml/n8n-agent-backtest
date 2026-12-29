@@ -144,3 +144,19 @@ def test_run_continues_a_run(n8n):
     second = invoke(n8n, "--run-id", run_folder().name)
     assert second.exit_code == 0 and "10 requests" in second.output, second.output
     assert "step agreement 23 of 30" in second.output
+
+
+@pytest.mark.parametrize("stage", ["snapshots", "trajectories", "runs"])
+def test_folder_that_cannot_be_written_gives_exit_code_2(n8n, tmp_path, stage):
+    (tmp_path / ".retrace").mkdir()
+    (tmp_path / ".retrace" / stage).write_text("a file, not a folder", encoding="utf-8")
+    result = invoke(n8n)  # exit code 1 would mean that the model changed
+    assert result.exit_code == 2 and "error: " in result.output and stage in result.output
+
+
+def test_damaged_index_gives_exit_code_2(n8n, tmp_path):
+    folder = tmp_path / ".retrace" / "snapshots" / "n8n.test" / "w1"
+    folder.mkdir(parents=True)
+    (folder / "index.jsonl").write_text('{"id": "1", "outc', encoding="utf-8")
+    result = invoke(n8n)
+    assert result.exit_code == 2 and "index.jsonl" in result.output

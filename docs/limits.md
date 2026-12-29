@@ -49,7 +49,7 @@ Both facts come from the n8n source. No fixture shows them.
 
 ## Snapshot
 
-- A half-written last line in `index.jsonl` stops `snapshot`. It takes a power loss or a full disk during the write.
+- A half-written last line in `index.jsonl` stops `snapshot` and `extract` with exit code 2. It takes a power loss or a full disk during the write.
 - Two n8n instances on one host under different paths share one snapshot folder.
 
 ## Intervals
