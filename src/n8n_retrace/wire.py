@@ -71,6 +71,8 @@ def canonicalize(body: dict[str, Any]) -> dict[str, Any]:
 
 
 def _canonical_message(message: dict[str, Any]) -> dict[str, Any]:
+    if message["role"] == "developer":  # the system role of OpenAI reasoning models
+        message = {**message, "role": "system"}
     if not message.get("tool_calls"):
         return message
     calls = [

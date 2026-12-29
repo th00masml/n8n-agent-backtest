@@ -40,7 +40,18 @@ def tool_exchanges(agent: Agent) -> list[ToolExchange]:
     if not record:
         return []
     earlier = [_from_previous_request(r) for r in record["metadata"].get("previousRequests", [])]
-    return earlier + _from_last_round(agent, record["actions"])
+    exchanges = earlier + _from_last_round(agent, record["actions"])
+    # n8n runs a call with a repeated id but leaves it out of the history.
+    runs = [
+        run
+        for node in agent.sub_nodes.get("ai_tool", [])
+        for run in agent.run_data.get(node["name"], [])
+        if run["source"][0]["previousNode"] == agent.name
+    ]
+    if len(runs) != len(exchanges):
+        detail = f"{len(runs)} tool runs, but {len(exchanges)} in the history"
+        raise Skip("missing_run_data", detail)
+    return exchanges
 
 
 def _from_previous_request(request: dict) -> ToolExchange:
@@ -88,21 +99,29 @@ def _result(run: dict) -> str:
     return js_json([item["json"] for item in items])
 
 
-def known_calls(prompts: list[str], exchanges: list[ToolExchange]) -> list[int]:
-    """Return for each model call how many exchanges it saw.
+def read_history(
+    prompts: list[str], exchanges: list[ToolExchange], may_change: bool
+) -> list[tuple[str, int]]:
+    """Return for each model call the prompt before the tool history and how many exchanges it saw.
 
-    The rebuilt history must equal the recorded prompt character by character. This proves the
-    history and shows which calls belong to one round.
+    The rebuilt history must equal the end of the recorded prompt character by character. This
+    proves the history and shows which calls belong to one round. The text before it differs
+    between calls if n8n evaluated an expression such as `$now` again.
     """
-    counts = [0]
-    history = prompts[0]
+    seen = [(prompts[0], 0)]
     for number, prompt in enumerate(prompts[1:], start=1):
-        count = counts[-1]
-        while history != prompt and count < len(exchanges):
-            history += exchanges[count].flattened()
-            count += 1
-        if history != prompt or count == counts[-1]:
+        history, match = "", None
+        for count, exchange in enumerate(exchanges, start=1):
+            history += exchange.flattened()
+            if count > seen[-1][1] and prompt.endswith(history):
+                match = (prompt.removesuffix(history), count)
+        if match is None:
             detail = f"the tool history does not match the prompt of model call {number}"
             raise Skip("missing_run_data", detail)
-        counts.append(count)
-    return counts
+        # An unknown message in between would add lines.
+        same_lines = match[0].count("\n") == prompts[0].count("\n")
+        if match[0] != prompts[0] and not (may_change and same_lines):
+            detail = f"the text before the tool history changed in model call {number}"
+            raise Skip("missing_run_data", detail)
+        seen.append(match)
+    return seen

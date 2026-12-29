@@ -13,6 +13,7 @@ class Agent:
     run: dict
     run_data: dict[str, list[dict]]
     sub_nodes: dict[str, list[dict]]  # connection type -> nodes in connection order
+    streamed: bool
 
     @property
     def name(self) -> str:
@@ -45,13 +46,27 @@ def find_agent(execution: dict) -> Agent:
     runs = run_data[node["name"]]
     if len(runs) != 1:
         raise Skip("multi_item", f"the agent ran {len(runs)} times")
-    agent = Agent(node, runs[0], run_data, _sub_nodes(workflow, node["name"]))
+    options = node["parameters"].get("options") or {}
+    agent = Agent(
+        node,
+        runs[0],
+        run_data,
+        _sub_nodes(workflow, node["name"]),
+        streamed=options.get("enableStreaming", True) is not False
+        and any(_may_stream(n) for n in workflow["nodes"]),
+    )
     _check_input(agent)
     if agent.sub_nodes.get("ai_memory"):
         raise Skip("unsupported_feature", "chat memory")
     if node["parameters"].get("hasOutputParser"):
         raise Skip("unsupported_feature", "output parser")
     return agent
+
+
+def _may_stream(node: dict) -> bool:
+    parameters = node["parameters"]
+    modes = (parameters.get("responseMode"), (parameters.get("options") or {}).get("responseMode"))
+    return "streaming" in modes or bool(parameters.get("availableInChat"))
 
 
 def _sub_nodes(workflow: dict, agent_name: str) -> dict[str, list[dict]]:

@@ -246,6 +246,12 @@ def test_canonicalize_keeps(different):
     assert canonicalize(different) != canonicalize(body())
 
 
+def test_developer_is_the_system_role_of_reasoning_models():
+    system = body(messages=[{"role": "system", "content": "a"}])
+    developer = body(messages=[{"role": "developer", "content": "a"}])
+    assert canonicalize(system) == canonicalize(developer)
+
+
 def test_canonicalize_keeps_arguments_that_are_not_json_and_leaves_its_input_alone():
     broken = body(messages=[wire_call("c", "t", '{"a": ')])
     before = json.dumps(broken)

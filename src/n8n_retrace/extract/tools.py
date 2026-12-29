@@ -4,8 +4,9 @@ import json
 import re
 from typing import Any
 
-from n8n_retrace.extract.fromai import FromAiError, object_schema, schema_from_parameters
+from n8n_retrace.extract.fromai import FromAiError, schema_from_parameters
 from n8n_retrace.extract.locate import LANGCHAIN, Agent
+from n8n_retrace.extract.schemas import DRAFT_7, object_schema, schema_of_example, sent_root
 from n8n_retrace.extract.skip import Skip
 from n8n_retrace.schema import ToolSpec
 
@@ -16,21 +17,6 @@ CALCULATOR_DESCRIPTION = (
     "valid mathematical expression that could be executed by a simple calculator."
 )
 TEXT_INPUT = object_schema({"input": {"type": "string"}}, [])
-
-PLAIN_TYPES = ("string", "number", "integer", "boolean", "null")
-DROPPED = {"$schema", "title", "examples"}
-COPIED = {
-    "type",
-    "description",
-    "default",
-    "minLength",
-    "maxLength",
-    "pattern",
-    "minimum",
-    "maximum",
-    "minItems",
-    "maxItems",
-}
 
 
 def tool_specs(agent: Agent) -> tuple[list[ToolSpec], list[str]]:
@@ -67,7 +53,8 @@ def _tool(node: dict, notes: list[str]) -> ToolSpec:
     elif kind.endswith("Tool") and not kind.startswith(LANGCHAIN):
         description = _node_description(node, notes)
         try:
-            schema = schema_from_parameters(parameters)
+            schema = schema_from_parameters(parameters, found := [])
+            notes += [f"{node['name']}: {item}" for item in found]
         except FromAiError as error:
             raise Skip("missing_run_data", f"{node['name']}: {error}") from error
     else:
@@ -102,116 +89,17 @@ def _code_schema(node: dict, notes: list[str]) -> dict:
         return TEXT_INPUT
     found: list[str] = []
     if parameters.get("schemaType", "fromJson") == "manual":
-        declared = _json_parameter(parameters["inputSchema"])
-        root = _sent_schema(declared, found)
+        schema = sent_root(_json_parameter(parameters["inputSchema"]), found)
     else:
         if node["typeVersion"] < 1.3:
             found.append(f"Code Tool {node['typeVersion']} with an example")
-        root = _schema_of_example(_json_parameter(parameters["jsonSchemaExample"]), found)
-    if root.get("type") != "object" or "properties" not in root:
-        found.append("a schema without properties")
+        example = _json_parameter(parameters["jsonSchemaExample"])
+        if not isinstance(example, dict):
+            found.append("an example that is not an object")
+        schema = {**schema_of_example(example, found), "$schema": DRAFT_7}
     notes += [f"{node['name']}: no wire-log fixture for {item}" for item in found]
-    return {**root, "$schema": "http://json-schema.org/draft-07/schema#"}
+    return schema
 
 
 def _json_parameter(value: Any) -> Any:
     return json.loads(value) if isinstance(value, str) else value
-
-
-def _sent_schema(schema: Any, found: list[str]) -> Any:
-    """Return the schema as it leaves n8n, which converts it to Zod and back.
-
-    Each rule was seen in the wire log of the fixture v3-tools. Anything else is copied and
-    named in `found`.
-    """
-    if not isinstance(schema, dict):
-        found.append(f"the schema {schema!r}")
-        return schema
-    sent = {k: v for k, v in schema.items() if k in COPIED}
-    rest = schema.keys() - COPIED - DROPPED
-    kind = schema.get("type")
-    if isinstance(kind, list):
-        if not set(kind) <= set(PLAIN_TYPES) or schema.keys() - {"type", "description"}:
-            found.append("a type list with other keywords")
-    elif kind == "object":
-        rest -= {"properties", "required", "additionalProperties"}
-        sent |= _sent_object(schema, found)
-    elif kind == "array":
-        rest -= {"items"}
-        if "items" in schema:
-            sent["items"] = _sent_schema(schema["items"], found)
-
-    if "enum" in schema:
-        rest.discard("enum")
-        sent["enum"] = schema["enum"]
-        if all(isinstance(v, str) for v in schema["enum"]):
-            sent["type"] = "string"
-        elif all(type(v) in (int, float) for v in schema["enum"]):
-            sent["type"] = "number"
-        else:
-            found.append("a mixed enum")
-    if isinstance(schema.get("const"), str):
-        rest.discard("const")
-        sent |= {"type": "string", "const": schema["const"]}
-    if schema.get("format") in ("email", "date"):
-        rest.discard("format")
-        sent["format"] = schema["format"]
-    branches = schema.get("anyOf")
-    if isinstance(branches, list) and all(
-        isinstance(b, dict) and b.keys() == {"type"} and b["type"] in PLAIN_TYPES for b in branches
-    ):
-        rest.discard("anyOf")
-        sent["type"] = [b["type"] for b in branches]
-
-    for keyword in sorted(rest):
-        found.append(f"the keyword {keyword}")
-        sent[keyword] = schema[keyword]
-    return sent
-
-
-def _sent_object(schema: dict, found: list[str]) -> dict:
-    extra = schema.get("additionalProperties")
-    if extra not in (None, True, False):
-        found.append("additionalProperties with a schema")
-        return {
-            k: schema[k] for k in ("properties", "required", "additionalProperties") if k in schema
-        }
-    if "properties" not in schema:
-        if extra is False or "required" in schema:
-            found.append("a closed object without properties")
-        return {"additionalProperties": {}}
-    properties = schema["properties"]
-    sent: dict[str, Any] = {
-        "properties": {k: _sent_schema(v, found) for k, v in properties.items()},
-        "additionalProperties": {} if extra else False,
-    }
-    # A property with a default is optional, even if the schema requires it.
-    wanted = set(schema.get("required", []))
-    required = [k for k, v in properties.items() if k in wanted and "default" not in v]
-    if required:
-        sent["required"] = required
-    return sent
-
-
-def _schema_of_example(value: Any, found: list[str]) -> dict:
-    """Infer the schema of an example. Every property is required."""
-    if isinstance(value, dict):
-        if not value:
-            found.append("an empty object in the example")
-        properties = {k: _schema_of_example(v, found) for k, v in value.items()}
-        return {
-            "type": "object",
-            "properties": properties,
-            "required": list(properties),
-            "additionalProperties": False,
-        }
-    if isinstance(value, list):
-        items = [_schema_of_example(v, found) for v in value]
-        if any(item != items[0] for item in items):
-            found.append("a list of different items in the example")
-        return {"type": "array", "items": items[0]} if items else {"type": "array"}
-    if isinstance(value, bool):
-        return {"type": "boolean"}
-    if isinstance(value, int | float):
-        return {"type": "number"}
-    return {"type": "null"} if value is None else {"type": "string"}

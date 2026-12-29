@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import sys
 from collections import Counter
 from datetime import UTC, datetime
 from enum import StrEnum
@@ -26,6 +27,12 @@ app = typer.Typer(
 EXIT_USAGE = 2
 EXIT_NOTHING_TO_REPLAY = 3
 TRAJECTORIES = Path(".retrace") / "trajectories"
+
+
+@app.callback()
+def main() -> None:
+    # A Windows console or pipe may lack characters such as emoji.
+    sys.stdout.reconfigure(errors="backslashreplace")
 
 
 def _stub(name: str) -> None:
@@ -126,18 +133,21 @@ def extract(
     for folder in folders:
         target = TRAJECTORIES / folder.relative_to(SNAPSHOTS)
         target.mkdir(parents=True, exist_ok=True)
-        skips = []
+        skips, written = [], set()
         for path in sorted(folder.glob("*.json"), key=lambda p: (len(p.stem), p.stem)):
-            output = target / path.name
             try:
-                trajectory = extract_trajectory(json.loads(path.read_text(encoding="utf-8")))
+                trajectory = extract_trajectory(_read_snapshot(path))
             except Skip as skip:
-                output.unlink(missing_ok=True)
                 skips.append({"id": path.stem, "reason": skip.reason, "detail": skip.detail})
                 counts[skip.reason] += 1
             else:
-                output.write_text(trajectory.model_dump_json(indent=2), encoding="utf-8")
+                text = trajectory.model_dump_json(indent=2)
+                (target / path.name).write_text(text, encoding="utf-8")
+                written.add(path.name)
                 counts[trajectory.fidelity] += 1
+        for old in target.glob("*.json"):
+            if old.name not in written:
+                old.unlink()
         lines = "".join(json.dumps(skip) + "\n" for skip in skips)
         (target / "skips.jsonl").write_text(lines, encoding="utf-8")
     grades = [f"{grade}: {counts.pop(grade, 0)}" for grade in ("exact", "approx")]
@@ -148,21 +158,32 @@ def extract(
         raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
 
 
+def _read_snapshot(path: Path) -> dict:
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (ValueError, RecursionError) as error:
+        raise Skip("missing_run_data", f"unreadable snapshot file: {error}") from error
+
+
 @app.command()
 def inspect(execution_id: str) -> None:
-    """Show one rebuilt trajectory."""
-    for path in TRAJECTORIES.glob("*/*/*.json"):
+    """Show one rebuilt trajectory. Ids can repeat between n8n instances, so show every match."""
+    found, skipped = 0, 0
+    for path in sorted(TRAJECTORIES.glob("*/*/*.json")):
         if path.stem == execution_id:
+            typer.echo(path.parent.relative_to(TRAJECTORIES).as_posix())
             _show(Trajectory.model_validate_json(path.read_text(encoding="utf-8")))
-            return
-    for path in TRAJECTORIES.glob("*/*/skips.jsonl"):
-        for line in path.read_text(encoding="utf-8").splitlines():
-            skip = json.loads(line)
+            found += 1
+    for path in sorted(TRAJECTORIES.glob("*/*/skips.jsonl")):
+        for skip in map(json.loads, path.read_text(encoding="utf-8").splitlines()):
             if skip["id"] == execution_id:
-                typer.echo(f"execution {execution_id} was skipped: {skip['reason']}")
-                typer.echo(skip["detail"])
-                raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
-    raise _fail(f"execution {execution_id} is not in {TRAJECTORIES}, run extract first")
+                typer.echo(path.parent.relative_to(TRAJECTORIES).as_posix())
+                typer.echo(f"skipped, {skip['reason']}: {skip['detail']}")
+                skipped += 1
+    if not found:
+        if skipped:
+            raise typer.Exit(EXIT_NOTHING_TO_REPLAY)
+        raise _fail(f"execution {execution_id} is not in {TRAJECTORIES}, run extract first")
 
 
 def _show(t: Trajectory) -> None:
@@ -204,3 +225,7 @@ def report() -> None:
 def run() -> None:
     """Snapshot, extract, replay and report in one call."""
     _stub("run")
+
+
+if __name__ == "__main__":
+    app()

@@ -1,5 +1,6 @@
 """Read the recorded model calls of the agent."""
 
+import re
 from dataclasses import dataclass
 
 from n8n_retrace.extract.locate import LANGCHAIN, Agent
@@ -16,12 +17,15 @@ HARMLESS_OPTIONS = {
     "timeout",
     "maxRetries",
 }
+# LangChain uses the Responses API for these models, whatever the node says.
+RESPONSES_MODELS = re.compile(r"codex|gpt-5\.[24]-pro")
 
 
 @dataclass
 class ModelCall:
     prompt: str  # all messages, flattened to text by LangChain
     text: str
+    asked_for_tools: bool
     model: str | None
     usage: Usage | None
 
@@ -45,13 +49,16 @@ def _call(run: dict) -> ModelCall:
         raise Skip("missing_run_data", "a model call failed")
     request = run["inputOverride"]["ai_languageModel"][0][0]["json"]
     answer = run["data"]["ai_languageModel"][0][0]["json"]
+    generation = answer["response"]["generations"][0][0]
+    info = generation.get("generationInfo") or {}
     prompts = request["messages"]
     if len(prompts) != 1:
         raise Skip("missing_run_data", f"{len(prompts)} prompts in one model call")
     tracing = (run.get("metadata") or {}).get("tracing") or {}
     return ModelCall(
         prompt=prompts[0],
-        text=answer["response"]["generations"][0][0]["text"],
+        text=generation["text"],
+        asked_for_tools=info.get("finish_reason") == "tool_calls",
         model=tracing.get("gen_ai.request.model"),
         usage=_usage(answer),
     )
@@ -68,9 +75,13 @@ def _usage(answer: dict) -> Usage | None:
     return None
 
 
-def model_notes(agent: Agent) -> list[str]:
+def model_notes(agent: Agent, model: str | None) -> list[str]:
     """Say what makes the request differ from the wire-log fixtures."""
     notes = []
+    if agent.streamed:
+        notes.append("streaming has no wire-log fixture")
+    if model and RESPONSES_MODELS.search(model):
+        notes.append(f"{model} uses the Responses API, which has no wire-log fixture")
     for node in agent.sub_nodes["ai_languageModel"]:
         kind = node["type"].removeprefix(LANGCHAIN)
         parameters = node["parameters"]

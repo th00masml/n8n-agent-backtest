@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 from copy import deepcopy
 from datetime import datetime
 from pathlib import Path
@@ -9,6 +12,7 @@ from typer.testing import CliRunner
 from n8n_retrace.cli import app
 from n8n_retrace.extract import Skip, extract_trajectory
 from n8n_retrace.extract.prompt import js_json, split_head
+from n8n_retrace.extract.tools import tool_name
 
 FIXTURES = Path(__file__).parents[1] / "fixtures" / "n8n-3.7.6"
 LANGCHAIN = "@n8n/n8n-nodes-langchain."
@@ -204,6 +208,230 @@ def test_schema_keyword_without_a_fixture_is_approx():
     assert extract_trajectory(execution).fidelity == "approx"
 
 
+def code_tool(execution, schema, **parameters):
+    found = node(execution, "Order label")["parameters"]
+    found.update({"inputSchema": json.dumps(schema), **parameters})
+    return execution
+
+
+def prop(schema):
+    return {"type": "object", "properties": {"x": schema}}
+
+
+@pytest.mark.parametrize(
+    "schema",
+    [
+        prop({"type": "string", "default": None}),
+        prop({"type": "integer", "default": "5"}),
+        prop({"type": "string", "minLength": 1, "default": ""}),
+        prop({"type": "string", "enum": ["a", "b"], "default": "k"}),
+        prop({"type": "integer", "minimum": 5, "default": 1}),
+        prop({"type": "object", "properties": {}, "default": {}}),
+        prop({"type": "float"}),
+        prop({"type": "string", "enum": []}),
+        prop({"enum": [1, 1, 2]}),
+        prop({"enum": ["a", 1]}),
+        prop({"type": "string", "maximum": 10}),
+        prop({"type": "string", "pattern": ""}),
+        prop({"type": "string", "format": "uuid"}),
+        prop({"type": ["string", "null"], "minLength": 2}),
+        prop({"type": "number", "const": 4}),
+        prop({"type": "number", "multipleOf": 2}),
+        prop({"anyOf": []}),
+        prop({"anyOf": [{"type": ["string", "null"]}, {"type": "null"}]}),
+        prop({"type": ["integer", "null"], "description": "Text"}),
+        prop({"type": ["integer"], "description": "Text"}),
+        prop({"type": ["integer"]}),
+        prop({"type": ["number"], "default": 1}),
+        prop({"enum": [1, 2], "default": True}),
+        prop({"const": "x", "default": "a"}),
+        prop({"anyOf": [{"type": "string"}, {"type": "string"}]}),
+        prop({"anyOf": [{"type": "object"}, {"type": "null"}]}),
+        prop({"type": "object", "additionalProperties": {"type": "string"}}),
+        prop({"type": "object", "additionalProperties": False}),
+        prop({"type": "array", "items": [{"type": "string"}]}),
+        prop(True),
+        {"type": "string"},
+        {"type": "object"},
+    ],
+)
+def test_schema_forms_without_a_fixture_are_approx(schema):
+    assert extract_trajectory(code_tool(fixture("S1-1"), schema)).fidelity == "approx"
+
+
+@pytest.mark.parametrize(
+    "example", [{"a": {}}, {"a": [1, "x"]}, {"arguments": 1}, {"constructor": 1}, [1]]
+)
+def test_examples_without_a_fixture_are_approx(example):
+    execution = code_tool(
+        fixture("S1-1"), {}, schemaType="fromJson", jsonSchemaExample=json.dumps(example)
+    )
+    assert extract_trajectory(execution).fidelity == "approx"
+
+
+@pytest.mark.parametrize(
+    "call",
+    [
+        "$fromAI('t', '', 'number', 'abc')",
+        "$fromAI('t', '', 'number', NaN)",
+        "$fromAI('t', '', 'boolean', 'yes')",
+        "$fromAI('t', '', 'boolean', '')",
+        "$fromAI('t', '', 'json', '{}')",
+        "$fromAI('t', '', 'json', 'text')",
+    ],
+)
+def test_fromai_defaults_that_do_not_fit_the_type_are_approx(call):
+    execution = fixture("S1-1")
+    node(execution, "Look up order")["parameters"]["url"] = "={{ " + call + " }}"
+    assert extract_trajectory(execution).fidelity == "approx"
+
+
+def test_automatic_description_of_another_node_is_approx():
+    execution = fixture("S7-1", "v3-tools")
+    node(execution, "Date (UTC)")["parameters"]["descriptionType"] = "auto"
+    assert extract_trajectory(execution).fidelity == "approx"
+
+
+@pytest.mark.parametrize("model", ["gpt-5.1-codex", "gpt-5.2-pro", "gpt-5.4-pro-2026-03-05"])
+def test_models_that_always_use_the_responses_api_are_approx(model):
+    execution = fixture("S1-1")
+    tracing = runs(execution, "OpenAI Chat Model")[0]["metadata"]["tracing"]
+    tracing["gen_ai.request.model"] = model
+    assert extract_trajectory(execution).fidelity == "approx"
+
+
+def test_responses_api_switch_is_approx():
+    execution = fixture("S1-1")
+    node(execution, "OpenAI Chat Model")["parameters"]["responsesApiEnabled"] = True
+    assert extract_trajectory(execution).fidelity == "approx"
+
+
+def test_streamed_execution_is_approx():
+    execution = fixture("S1-1")
+    node(execution, "Webhook")["parameters"]["responseMode"] = "streaming"
+    assert extract_trajectory(execution).fidelity == "exact"  # the agent has streaming off
+    del node(execution, "AI Agent")["parameters"]["options"]["enableStreaming"]
+    assert extract_trajectory(execution).fidelity == "approx"
+
+
+def test_forced_tool_call_from_an_expression_is_not_assumed():
+    execution = fixture("S2-1")
+    options = node(execution, "AI Agent")["parameters"]["options"]
+    options["forceToolCallOnFirstIteration"] = "={{ $json.body.force }}"
+    t = extract_trajectory(execution)
+    assert t.steps[0].tool_choice is None
+    assert t.fidelity == "approx"
+
+
+# Guards
+
+
+def test_two_agents_in_one_execution():
+    execution = fixture("S1-1")
+    second = {**deepcopy(node(execution, "AI Agent")), "name": "Second"}
+    execution["workflowData"]["nodes"].append(second)
+    data = execution["data"]["resultData"]["runData"]
+    data["Second"] = deepcopy(data["AI Agent"])
+    assert reason(execution) == "unsupported_feature"
+
+
+def test_failed_model_call():
+    execution = fixture("S2-1")
+    runs(execution, "OpenAI Chat Model")[1]["executionStatus"] = "error"
+    assert reason(execution) == "missing_run_data"
+
+
+def test_tool_request_that_n8n_did_not_store():
+    execution = fixture("S2-1")
+    del runs(execution, "OpenAI Chat Model")[1]
+    del execution["data"]["resultData"]["runData"]["Look up order"]
+    del runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]
+    assert reason(execution) == "missing_run_data"
+
+
+def test_tool_run_that_is_missing_from_the_history():
+    execution = fixture("S3-1")
+    tool = runs(execution, "Look up order")
+    tool.append(deepcopy(tool[0]))
+    assert reason(execution) == "missing_run_data"
+
+
+@pytest.mark.parametrize("key", ["google", "deepseek"])
+def test_other_thinking_metadata(key):
+    execution = fixture("S2-1")
+    action = runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]["actions"][0]
+    action["action"]["metadata"][key] = {"x": 1}
+    assert reason(execution) == "thinking_blocks"
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        lambda action: action.update(messageLog=[]),
+        lambda action: action["messageLog"][0]["kwargs"].update(content=[{"type": "thinking"}]),
+        lambda action: action["messageLog"][0]["kwargs"].update(additional_kwargs={"a": 1}),
+    ],
+)
+def test_thinking_in_an_earlier_round(change):
+    execution = fixture("S3-1")
+    record = runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]
+    change(record["metadata"]["previousRequests"][0]["action"])
+    assert reason(execution) == "thinking_blocks"
+
+
+def test_approval_metadata():
+    execution = fixture("S2-1")
+    action = runs(execution, "AI Agent")[0]["metadata"]["subNodeExecutionData"]["actions"][0]
+    action["action"]["metadata"]["hitl"] = {"toolName": "x"}
+    assert reason(execution) == "hitl"
+
+
+def test_tools_of_another_agent_are_left_out():
+    execution = fixture("S1-1")
+    attach(execution, "Foreign", "toolCalculator", "ai_tool")
+    execution["workflowData"]["connections"]["Foreign"]["ai_tool"][0][0]["node"] = "Other"
+    assert "Foreign" not in [t.name for t in extract_trajectory(execution).tools]
+
+
+def test_long_tool_names_are_cut():
+    assert tool_name("a" * 63 + "  b") == "a" * 63
+    assert tool_name("Zażółć (x)") == "Za_x_"
+
+
+# Changing prompt
+
+
+def shift_clock(execution, texts):
+    for run, text in zip(runs(execution, "OpenAI Chat Model"), texts, strict=True):
+        json_part = run["inputOverride"]["ai_languageModel"][0][0]["json"]
+        json_part["messages"][0] = json_part["messages"][0].replace("Test Shop", text)
+
+
+def test_each_step_has_the_system_text_of_its_own_call():
+    execution = fixture("S3-1")
+    shift_clock(execution, ["10:00", "10:01", "10:02"])
+    steps = extract_trajectory(execution).steps
+    assert [f"10:0{i}" in s.context[0].content for i, s in enumerate(steps)] == [True] * 3
+    assert steps[2].context[1] == steps[0].context[1]
+
+
+def test_changed_prompt_without_an_expression_is_not_trusted():
+    execution = fixture("S2-1")
+    parameters = node(execution, "AI Agent")["parameters"]
+    parameters["options"]["systemMessage"], parameters["text"] = "fixed", "fixed"
+    shift_clock(execution, ["10:00", "10:01"])
+    assert reason(execution) == "missing_run_data"
+
+
+def test_unknown_messages_are_not_taken_for_user_text():
+    execution = fixture("S2-1")
+    request = runs(execution, "OpenAI Chat Model")[1]["inputOverride"]["ai_languageModel"][0][0]
+    request["json"]["messages"][0] = request["json"]["messages"][0].replace(
+        "\nAI: [", "\nAI: something else\nAI: [", 1
+    )
+    assert reason(execution) == "missing_run_data"
+
+
 # System and user text
 
 
@@ -233,6 +461,15 @@ def test_template_that_fits_several_boundaries_is_ambiguous():
     with pytest.raises(Skip) as skip:
         split_head("System: a\nHuman: b\nHuman: c", "={{ $json.prompt }}")
     assert skip.value.reason == "prompt_boundary_ambiguous"
+
+
+def test_long_template_is_matched_quickly():
+    template = "=" + "\n".join(f"{{{{ $json.f{i} }}}}" for i in range(6)) + "\nEND."
+    system = "\n".join(["line"] * 300) + "\nEND."
+    assert split_head(f"System: {system}\nHuman: a\nHuman: b", template) == (
+        system,
+        "a\nHuman: b",
+    )
 
 
 @pytest.mark.parametrize(
@@ -316,3 +553,72 @@ def test_inspect_shows_steps_and_skip_reasons(snapshots):
     result = invoke("inspect", bad["id"])
     assert result.exit_code == 3 and "redacted" in result.output
     assert invoke("inspect", "999").exit_code == 2
+
+
+def test_bad_files_are_skipped_and_stale_output_is_removed(snapshots, tmp_path):
+    good, stale = fixture("S1-1"), fixture("S1-2")
+    snapshots(good, stale)
+    invoke("extract", "--workflow", "w1")
+    folder = tmp_path / ".retrace" / "snapshots" / "host" / "w1"
+    (folder / f"{stale['id']}.json").unlink()
+    (folder / "1.json").write_text('{"id', encoding="utf-8")
+    (folder / "2.json").write_bytes(b"\xff\xfe\xff")
+    nested = fixture("S2-1")
+    items = runs(nested, "Look up order")[0]["data"]["ai_tool"][0]
+    items[0]["json"] = deep = {}
+    for _ in range(900):
+        deep["a"] = deep = {}
+    snapshots(nested)
+    result = invoke("extract", "--workflow", "w1")
+    assert result.exit_code == 0, result.output
+    output = tmp_path / ".retrace" / "trajectories" / "host" / "w1"
+    assert [p.stem for p in output.glob("*.json")] == [good["id"]]
+    assert "missing_run_data: 3" in result.output
+
+
+def test_execution_that_becomes_a_skip_loses_its_trajectory(snapshots, tmp_path):
+    execution = fixture("S1-1")
+    snapshots(execution, fixture("S1-2"))
+    invoke("extract", "--workflow", "w1")
+    execution["data"]["redactionInfo"] = {"isRedacted": True}
+    snapshots(execution)
+    invoke("extract", "--workflow", "w1")
+    output = tmp_path / ".retrace" / "trajectories" / "host" / "w1"
+    assert [p.stem for p in output.glob("*.json")] == [fixture("S1-2")["id"]]
+
+
+def test_half_an_emoji_does_not_stop_the_others(snapshots):
+    execution = fixture("S1-1")
+    answer = runs(execution, "OpenAI Chat Model")[0]["data"]["ai_languageModel"][0][0]["json"]
+    answer["response"]["generations"][0][0]["text"] = "hi \ud83d"
+    snapshots(execution, fixture("S1-2"))
+    result = invoke("extract", "--workflow", "w1")
+    assert result.exit_code == 0, result.output
+    assert "missing_run_data: 1" in result.output
+
+
+def test_inspect_shows_every_host(snapshots, tmp_path):
+    execution = fixture("S1-1")
+    snapshots(execution)
+    other = tmp_path / ".retrace" / "snapshots" / "other" / "w1"
+    other.mkdir(parents=True)
+    execution["data"]["redactionInfo"] = {"isRedacted": True}
+    (other / f"{execution['id']}.json").write_text(json.dumps(execution), encoding="utf-8")
+    invoke("extract", "--workflow", "w1")
+    result = invoke("inspect", execution["id"])
+    assert result.exit_code == 0
+    assert "host/w1" in result.output and "other/w1" in result.output
+    assert "redacted" in result.output
+
+
+def test_inspect_prints_emoji_on_a_console_without_them(snapshots, tmp_path):
+    execution = fixture("S1-1")
+    answer = runs(execution, "OpenAI Chat Model")[0]["data"]["ai_languageModel"][0][0]["json"]
+    answer["response"]["generations"][0][0]["text"] = "Za\u017c \U0001f680 end"
+    snapshots(execution)
+    invoke("extract", "--workflow", "w1")
+    command = [sys.executable, "-m", "n8n_retrace.cli", "inspect", execution["id"]]
+    env = {**os.environ, "PYTHONIOENCODING": "cp1250", "PYTHONUTF8": "0"}
+    result = subprocess.run(command, capture_output=True, env=env, cwd=tmp_path)
+    assert result.returncode == 0, result.stderr
+    assert "Za\u017c" in result.stdout.decode("cp1250") and b"end" in result.stdout

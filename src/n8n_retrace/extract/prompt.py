@@ -26,19 +26,29 @@ def split_head(prompt: str, template: str | None) -> tuple[str | None, str]:
         for m in re.finditer(re.escape(boundary), body)
     ]
     if len(splits) > 1 and template is not None:
-        pattern = _pattern(template)
-        splits = [s for s in splits if pattern.fullmatch(s[0])]
+        splits = [s for s in splits if _can_produce(template, s[0])]
     if len(splits) != 1:
         raise Skip("prompt_boundary_ambiguous", f"{len(splits)} possible boundaries")
     return splits[0]
 
 
-def _pattern(template: str) -> re.Pattern[str]:
-    """Match every text the parameter can produce. Expressions match anything."""
+def _can_produce(template: str, text: str) -> bool:
+    """Say if the parameter can have this value. Expressions stand for any text."""
     if not template.startswith("="):
-        return re.compile(re.escape(template))
-    fixed = re.split(r"\{\{.*?\}\}", template[1:], flags=re.DOTALL)
-    return re.compile(".*".join(re.escape(part) for part in fixed), re.DOTALL)
+        return text == template
+    first, *middle = re.split(r"\{\{.*?\}\}", template[1:], flags=re.DOTALL)
+    if not middle:
+        return text == first
+    last = middle.pop()
+    if not text.startswith(first) or not text.endswith(last):
+        return False
+    position, end = len(first), len(text) - len(last)
+    for part in middle:
+        found = text.find(part, position, max(end, 0))
+        if found < 0:
+            return False
+        position = found + len(part)
+    return position <= end
 
 
 def js_json(value: Any) -> str:
