@@ -6,6 +6,21 @@ No tool of the workflow runs again. The replay uses the recorded tool results.
 
 This project is unofficial. It has no affiliation with n8n GmbH.
 
+## Example
+
+A support agent in n8n was recorded with Claude Sonnet 5.6. Would it make the same decisions with Claude Haiku 5.5? 60 invented tickets, 152 recorded model calls, each asked three times:
+
+| | Haiku 5.5 | Sonnet 5.6 again |
+|---|---|---|
+| Same decision as the record | 439 of 456 (96.3%, 95% interval 93.7% to 98.3%) | 455 of 456 (99.8%, 95% interval 99.3% to 100.0%) |
+| Cost of the 456 calls | 0.09 USD | 1.63 USD |
+
+The second column is the noise floor: the recorded model does not always repeat itself either. The report lists each changed decision. Here the record explains why there is no refund, and Haiku calls `refund_order` in two of three repeats. No tool runs in a replay, so nothing was paid:
+
+![Two columns of the report. Recorded: a text that explains why order 2208 gets no refund. Candidate, repeats 0 and 1: a call of refund_order with the amount 79.5.](docs/images/report-changed-step.png)
+
+The report does not say which side is right. `docs/demo-results.md` has all numbers and commands, `docs/demo-protocol.md` the rules that were fixed before the run, and `runs/demo-2026-12-29` the files.
+
 ## Install
 
 Python 3.12 or later is required. In a clone of this repository, make a virtual environment and install into it.
