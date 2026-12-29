@@ -476,9 +476,9 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
 
 ### Task 12: Release candidate
 
-- [ ] Run the whole suite on a clean clone.
-- [ ] Write `docs/release-checklist.md` for the owner: name check, licence check, push, PyPI, Docker image, announcement.
-- [ ] Tag `v0.1.0-rc1`. Stop.
+- [x] Run the whole suite on a clean clone.
+- [x] Write `docs/release-checklist.md` for the owner: name check, licence check, push, PyPI, Docker image, announcement.
+- [x] Tag `v0.1.0-rc1`. Stop.
 
 ## 8. After v0.1
 
