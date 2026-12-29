@@ -7,7 +7,7 @@ import threading
 import time
 from collections import Counter
 from collections.abc import Iterator
-from concurrent.futures import ThreadPoolExecutor, as_completed
+from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from importlib.metadata import version
@@ -94,6 +94,7 @@ class Run:
     def __init__(self, folder: Path, config: dict[str, Any]) -> None:
         self.folder, self.config = folder, config
         self._lock = threading.Lock()
+        self.stopped = threading.Event()  # no more requests
 
     @classmethod
     def create(cls, config: dict[str, Any], sources: Sources) -> "Run":
@@ -210,10 +211,14 @@ def send(run: Run, asked: list[Question], seed: int | None, concurrency: int) ->
     with httpx.Client(timeout=httpx.Timeout(TIMEOUT, connect=CONNECT_TIMEOUT)) as http:
         pool = ThreadPoolExecutor(concurrency)
         try:
-            futures = [pool.submit(_ask, http, run, question, seed) for question in asked]
-            for future in as_completed(futures):
-                counts["answered" if future.result() else "failed"] += 1
+            waiting = {pool.submit(_ask, http, run, question, seed) for question in asked}
+            while waiting:
+                # Windows handles Ctrl+C only between two waits.
+                done, waiting = wait(waiting, timeout=0.2, return_when=FIRST_COMPLETED)
+                for future in done:
+                    counts["answered" if future.result() else "failed"] += 1
         finally:
+            run.stopped.set()
             # Requests in flight may cost money, so wait for their answers.
             pool.shutdown(wait=True, cancel_futures=True)
     return counts
@@ -224,10 +229,10 @@ def _ask(http: httpx.Client, run: Run, question: Question, seed: int | None) -> 
     body = _body(question, seed)
     if not run.sends_temperature(target.side):
         del body["temperature"]
-    response, latency, error = _post(http, target, body)
+    response, latency, error = _post(http, run.stopped, target, body)
     if response is not None and _rejects_temperature(response) and "temperature" in body:
         del body["temperature"]
-        response, latency, error = _post(http, target, body)
+        response, latency, error = _post(http, run.stopped, target, body)
         if response is not None and response.is_success:
             run.stop_temperature(target.side)
     data = message = usage = None
@@ -303,37 +308,51 @@ def _rejects_temperature(response: httpx.Response) -> bool:
 
 
 def _post(
-    http: httpx.Client, target: Target, body: dict[str, Any]
+    http: httpx.Client, stopped: threading.Event, target: Target, body: dict[str, Any]
 ) -> tuple[httpx.Response | None, float | None, str | None]:
     """Return the answer with its latency, or the reason why there is none."""
     url = f"{target.base_url}/chat/completions"
     headers = {"Authorization": f"Bearer {target.key}"} if target.key else {}
     for attempt in range(RETRIES + 1):
+        if stopped.is_set():
+            return None, None, "the run was stopped"
         start = time.perf_counter()
         last = attempt == RETRIES
         try:
-            response = http.post(url, json=body, headers=headers)
+            response = _receive(http, url, body, headers)
         except (httpx.ConnectError, httpx.ConnectTimeout) as error:
             if last:
                 raise ReplayError(f"cannot reach {target.base_url}: {error}") from error
-            wait = 2.0**attempt
+            pause = 2.0**attempt
         except httpx.TimeoutException:
             return None, None, f"no answer within {TIMEOUT} seconds"
         except httpx.HTTPError as error:
             if last:
                 return None, None, f"{type(error).__name__}: {error}"
-            wait = 2.0**attempt
+            pause = 2.0**attempt
         else:
             latency = round(time.perf_counter() - start, 3)
             if last or not (response.status_code == 429 or response.status_code >= 500):
                 return response, latency, None
-            wait = min(retry_wait(response, attempt), TIMEOUT)
-        _sleep(wait)
+            pause = min(retry_wait(response, attempt), TIMEOUT)
+        _sleep(stopped, pause)
     raise AssertionError("unreachable")
 
 
-def _sleep(seconds: float) -> None:
-    time.sleep(seconds)
+def _receive(http: httpx.Client, url: str, body: dict, headers: dict) -> httpx.Response:
+    """Return the whole answer. The limit of httpx alone starts again with each byte."""
+    end = time.perf_counter() + TIMEOUT
+    chunks = []
+    with http.stream("POST", url, json=body, headers=headers) as response:
+        for chunk in response.iter_raw():
+            chunks.append(chunk)
+            if time.perf_counter() > end:
+                raise httpx.ReadTimeout("the answer is not complete")
+    return httpx.Response(response.status_code, headers=response.headers, content=b"".join(chunks))
+
+
+def _sleep(stopped: threading.Event, seconds: float) -> None:
+    stopped.wait(seconds)
 
 
 def _message(data: Any) -> dict[str, Any]:

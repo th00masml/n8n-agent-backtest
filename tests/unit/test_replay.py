@@ -1,3 +1,5 @@
+import _thread
+import gzip
 import io
 import json
 import os
@@ -20,6 +22,7 @@ from n8n_retrace.cli import app
 from n8n_retrace.extract import extract_trajectory
 
 ROOT = Path(__file__).parents[2]
+REAL_SLEEP = replay._sleep
 FIXTURES = ROOT / "tests" / "fixtures" / "n8n-3.7.6"
 SCENARIOS = ROOT / "dev" / "fakellm" / "scenarios"
 RUNS = Path(".retrace") / "runs"
@@ -71,7 +74,7 @@ def serve(tmp_path):
 @pytest.fixture
 def fake(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setattr(replay, "_sleep", lambda seconds: None)
+    monkeypatch.setattr(replay, "_sleep", lambda stopped, seconds: None)
     with serve(tmp_path) as server:
         yield server
 
@@ -564,6 +567,23 @@ def test_timeout_is_a_failed_step(fake, monkeypatch):
     assert [bool(r["error"]) for r in results()] == [True, False]
 
 
+def test_time_limit_is_for_the_whole_answer(fake, monkeypatch):
+    monkeypatch.setattr(replay, "TIMEOUT", 0.4)
+    store("S2-1")
+    drip = [b" "] * 20
+    fake.fault = lambda body, count: (lambda h: send_raw(h, drip, 0.1)) if count == 1 else None
+    invoke(fake, "--concurrency", "1")
+    assert "no answer within" in results()[0]["error"] and results()[1]["error"] is None
+
+
+def test_compressed_answer(fake):
+    store("S1-1")
+    raw = gzip.compress(json.dumps(reply({"content": "Zażółć"})[1]).encode())
+    fake.fault = lambda body, count: lambda h: send_raw(h, [raw], Content_Encoding="gzip")
+    invoke(fake)
+    assert results()[0]["message"]["content"] == "Zażółć"
+
+
 @pytest.mark.parametrize("payload", [{}, {"choices": []}, {"error": {"message": "x"}}, [], None])
 def test_unusable_answer_is_a_failed_step(fake, payload):
     store("S2-1")
@@ -702,13 +722,49 @@ def test_killed_run_sends_each_step_once(fake, tmp_path):
     assert len(sent) == 30 and sum(sent.values()) == 31
 
 
+def test_interrupt_waits_for_the_requests_in_flight(fake):
+    store("S2-1")
+
+    def fault(body, count):
+        if count == 2:
+            _thread.interrupt_main()
+        return lambda h: (time.sleep(0.8), send_raw(h, [json.dumps(ok).encode()]))
+
+    ok = reply({"content": "Yes."})[1]
+    fake.fault = fault
+    assert invoke(fake, "--concurrency", "2").exit_code == 130
+    assert [r["error"] for r in results()] == [None, None]
+
+
+def test_no_retry_after_an_interrupt(fake, monkeypatch):
+    monkeypatch.setattr(replay, "_sleep", REAL_SLEEP)
+    store("S2-1")
+
+    def fault(body, count):
+        if count == 2:
+            _thread.interrupt_main()
+        return 503, {}
+
+    fake.fault = fault
+    assert invoke(fake, "--concurrency", "2").exit_code == 130
+    assert len(fake.requests) == 2
+
+
+def test_no_retry_after_an_error_that_stops_the_run(fake, monkeypatch):
+    monkeypatch.setattr(replay, "_sleep", REAL_SLEEP)
+    store("S2-1")
+    fake.fault = lambda body, count: (503, {}) if count == 1 else (401, {})
+    assert invoke(fake, "--concurrency", "2").exit_code == 2
+    assert len(fake.requests) == 2
+
+
 def test_interrupt_keeps_answers_and_says_how_to_resume(fake, monkeypatch):
     store("S1-1", "S2-1")
 
     def interrupt(*args, **kwargs):
         raise KeyboardInterrupt
 
-    monkeypatch.setattr(httpx.Client, "post", interrupt)
+    monkeypatch.setattr(httpx.Client, "send", interrupt)
     result = invoke(fake, "--concurrency", "1")
     assert result.exit_code == 130
     assert f"--run-id {run_folder().name}" in result.output
