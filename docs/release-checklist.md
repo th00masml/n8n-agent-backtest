@@ -9,12 +9,12 @@ For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.
 | Test suite on a clean clone, Windows and Linux | see the message of the tag |
 | Commands of the README against n8n 3.7.6 | `python scripts/check_readme.py` |
 | Search for keys and personal data in the whole Git history | nothing found in the files |
-| Demo with two real models (Task 11) | open |
+| Demo with two real models (Task 11) | done after the tag, see `docs/demo-results.md` |
 | CI on GitHub | not run yet, it starts with the first push |
 
 ## 1. Decide
 
-- [ ] Do the demo of Task 11 first, or release without it. Without it, publish no agreement numbers.
+- [ ] The tag `v0.1.0-rc1` was set before the demo. Set a new tag on the commit to release, for example `v0.1.0-rc2`, with the same version in `pyproject.toml`. Use its name in the steps below.
 - [ ] The author name and e-mail address of every commit become public with the push. To hide the address, change it before the first push. Afterwards it stays in copies.
 - [ ] Decide if `PLAN.md` stays in the repository.
 
