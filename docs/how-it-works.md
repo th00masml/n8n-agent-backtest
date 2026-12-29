@@ -15,13 +15,13 @@ A trajectory is one execution as a list of steps. A step is one model call: ever
 
 ## The four sources
 
-n8n stores no complete model request. It stores the prompt as plain text, without the tool calls and without the tool definitions. `extract` puts each request together from four parts of the execution:
+n8n stores no complete model request. It stores the prompt as plain text and leaves out the tool definitions. In the record of an answer it leaves out the tool calls. `extract` puts each request together from four parts of the execution:
 
 | Source | Gives |
 |---|---|
 | The recorded prompt of the first model call | the system text and the user text, with all expressions evaluated |
 | The record of the memory node | the chat history |
-| The runs of the tool nodes and the data of the resumed agent | the tool calls of each round and their results |
+| The runs of the tool nodes and the data of the resumed agent. For AI Agent 2.x, the prompts of the later model calls. | the tool calls of each round and their results |
 | The workflow as it was saved for this execution | the tool definitions |
 
 The rebuilt history is compared with the recorded prompt of every later model call. If one character differs, the execution is skipped.
@@ -45,9 +45,9 @@ Each step is asked on its own. The model gets the recorded history up to that st
 The report compares the answer with the record:
 
 - **Type match.** Both call a tool, or both give a final answer.
-- **Tool match.** The same tools were called, each the same number of times. It is counted over the steps in which the record has a call.
-- **Argument match.** The arguments are equal too. It is counted over the answers with the same tools. Key order and `1` against `1.0` make no difference.
-- **Step agreement.** All of these hold. For a final answer, the type is enough.
+- **Tool match.** The same set of tools was called. It is counted over the steps in which the record has a call.
+- **Argument match.** Each tool was called the same number of times with equal arguments. It is counted over the answers with the same tools. Key order and `1` against `1.0` make no difference.
+- **Step agreement.** All of these hold. For a final answer, the type is enough. With a Structured Output Parser, the model gives its final answer through a tool. An answer in plain text then does not agree.
 - **Trajectory agreement.** All steps of an execution agree. The new model would then have followed the recorded path from start to end, if it answers in the same way again.
 - **First divergence.** The first step that does not agree.
 

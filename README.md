@@ -8,11 +8,25 @@ This project is unofficial. It has no affiliation with n8n GmbH.
 
 ## Install
 
-Python 3.12 or later is required. In a clone of this repository:
+Python 3.12 or later is required. In a clone of this repository, make a virtual environment and install into it.
 
-```sh
+PowerShell:
+
+```powershell
+py -m venv .venv
+.venv\Scripts\Activate.ps1
 python -m pip install .
 ```
+
+Linux and macOS. Debian and Ubuntu also need the package `python3-venv`.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install .
+```
+
+Activate the environment again in each new terminal. If PowerShell does not allow the script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
 
 Or with Docker:
 
@@ -66,8 +80,8 @@ n8n-retrace run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MO
 ### Costs and data
 
 - `replay` sends the recorded prompts and tool results to the address you give. They can contain personal data.
-- `replay` sends one request for each step and repeat. It sends nothing if there are more than 500, see `--max-steps`.
-- A model that needs an API key gets it from an environment variable. `--api-key-env OPENAI_API_KEY` names the variable. No option takes a key as its value.
+- `replay` sends one request for each step and repeat to the model, and the same again to the recorded model if you name one. It sends nothing if there are more than 500 in total, see `--max-steps`.
+- A model that needs an API key gets it from an environment variable. `--api-key-env OPENAI_API_KEY` names the variable. The recorded model gets the same key only if it has the same address. Otherwise name its variable with `--baseline-api-key-env`. No option takes a key as its value.
 - All files stay in `.retrace` in the current folder. Keep this folder out of version control.
 - `replay` and `run` use every stored execution of the workflow, also those of an earlier `snapshot`.
 
@@ -76,7 +90,7 @@ n8n-retrace run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base-url MO
 | Task | Option |
 |---|---|
 | Test another system prompt | `--system-prompt FILE`, with the recorded model as `--model` |
-| Ask each question several times | `--repeats 3` and `--baseline-repeats 3` |
+| Ask each question several times | `--repeats 3`, and `--baseline-repeats 3` if you name the recorded model |
 | Use executions with an uncertain part | `--include-approx` |
 | Continue an interrupted run | the same command with `--run-id RUN_ID` |
 | Fail a CI job below 90% step agreement | `--fail-under 0.90` |
@@ -107,14 +121,14 @@ In PowerShell:
 docker run --rm -e N8N_API_KEY -v "${PWD}:/data" n8n-retrace snapshot --url N8N_URL --workflow WORKFLOW_ID
 ```
 
-Inside a container, `localhost` is the container. For a server on your own machine, use `host.docker.internal`. On Linux, also add `--add-host host.docker.internal:host-gateway`.
+Pass the variable of a model key in the same way, for example `-e OPENAI_API_KEY`. Inside a container, `localhost` is the container. For a server on your own machine, use `host.docker.internal`. On Linux, also add `--add-host host.docker.internal:host-gateway`.
 
 ## How to read the report
 
 `report` writes `report.html`, `report.md` and `report.json` into `.retrace/runs/RUN_ID`. Open the HTML file first.
 
 1. **Executions.** How many were rebuilt, how many were skipped, and why. `exact` and `approx` have separate numbers in the whole report.
-2. **Step agreement.** The share of model calls with the same decision as the record. A final answer agrees with any other final answer. The report does not score texts.
+2. **Step agreement.** The share of model calls with the same decision as the record. A final answer agrees with any other final answer, except that an answer in plain text does not agree with one through a Structured Output Parser. The report does not score texts.
 3. **Noise floor.** The step agreement of the recorded model with its own record. Compare the candidate with this number and not with 100%.
 4. **Trajectory agreement.** The share of executions in which every step agrees.
 5. **Changed steps.** The recorded decision and the new one side by side.
@@ -126,6 +140,7 @@ The report counts changes. It does not say which side is right.
 ## Limits
 
 - Checked with n8n 3.7.6 and the AI Agent versions 2.2, 3 and 3.1. Other 2.x versions are graded `approx`, 1.x is skipped.
+- Chat models other than the OpenAI Chat Model node are graded `approx` and need `--include-approx`.
 - One input item per execution, text only.
 - Sub-agents, tools with human approval and MCP tools are skipped.
 - The replay judges each step with the recorded history. It does not show where an agent would end up after a changed step.
@@ -134,6 +149,8 @@ The report counts changes. It does not say which side is right.
 `docs/limits.md` has the full list. `docs/how-it-works.md` explains the method.
 
 ## Development
+
+In the virtual environment:
 
 ```sh
 python -m pip install -e ".[dev]"
