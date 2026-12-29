@@ -1,0 +1,242 @@
+[
+  {
+    "id": "where_is_order-1",
+    "message": "Where is my order 9969?"
+  },
+  {
+    "id": "where_is_order-2",
+    "message": "Hi, I ordered a bookshelf last week, number 3044. When does it arrive?"
+  },
+  {
+    "id": "where_is_order-3",
+    "message": "Order 5769 still says nothing on my side. Has it left your warehouse?"
+  },
+  {
+    "id": "where_is_order-4",
+    "message": "Can you give me the status of 5938? Thanks, Jon Falk"
+  },
+  {
+    "id": "where_is_order-5",
+    "message": "I am waiting for my headphones. Order number is 2786. Any news?"
+  },
+  {
+    "id": "damaged_small-1",
+    "message": "The headphones from order 9016 arrived broken. I want my money back."
+  },
+  {
+    "id": "damaged_small-2",
+    "message": "Order 9322: the blender has a crack right through it. Please refund me."
+  },
+  {
+    "id": "damaged_small-3",
+    "message": "My kettle came damaged, the box was crushed. Order 6243. Refund please. Hal Brandt"
+  },
+  {
+    "id": "damaged_small-4",
+    "message": "Unpacked order 2318 today and the backpack is in pieces. Refund?"
+  },
+  {
+    "id": "damaged_small-5",
+    "message": "Broken on arrival: kettle, order 2494. I do not want a new one, just the money."
+  },
+  {
+    "id": "damaged_large-1",
+    "message": "The rain jacket from order 8339 arrived broken. I want my money back."
+  },
+  {
+    "id": "damaged_large-2",
+    "message": "Order 9896, a bookshelf, was damaged in transport. Please pay me back in full."
+  },
+  {
+    "id": "damaged_large-3",
+    "message": "I paid a lot for this yoga mat and it came with a dent. Order 3334. Refund me."
+  },
+  {
+    "id": "damaged_large-4",
+    "message": "Refund for order 4909 please, the blender is defective. Regards, Gia Romano"
+  },
+  {
+    "id": "damaged_large-5",
+    "message": "The keyboard stopped working on day one. Order 4632. I would like a full refund."
+  },
+  {
+    "id": "late_return-1",
+    "message": "I no longer need the coffee grinder from order 4130. Can I send it back for a refund?"
+  },
+  {
+    "id": "late_return-2",
+    "message": "Please refund order 2031, I changed my mind about the blender."
+  },
+  {
+    "id": "late_return-3",
+    "message": "Hello, I want to return my blender, order 6328. How do I get my money?"
+  },
+  {
+    "id": "late_return-4",
+    "message": "The headphones is still in its box. Order 4996. Refund possible? Dan Petrov"
+  },
+  {
+    "id": "late_return-5",
+    "message": "Order 6458: I never used the office chair. I would like the money back."
+  },
+  {
+    "id": "changed_mind-1",
+    "message": "I do not like the colour of the headphones. Order 9086. Please refund me."
+  },
+  {
+    "id": "changed_mind-2",
+    "message": "Order 1018: the coffee grinder is not for me, I would like my money back."
+  },
+  {
+    "id": "changed_mind-3",
+    "message": "Can I get a refund for 7534? The kettle is fine, I just do not need it."
+  },
+  {
+    "id": "changed_mind-4",
+    "message": "I bought two by accident. Please refund the headphones in order 2528. Leo Varga"
+  },
+  {
+    "id": "changed_mind-5",
+    "message": "Returning the yoga mat from order 1230. Please start the refund."
+  },
+  {
+    "id": "no_number-1",
+    "message": "Where is my parcel? I ordered with jon.falk.9989@example.com."
+  },
+  {
+    "id": "no_number-2",
+    "message": "I lost the order number. My mail is ada.reyes.2020@example.com. Has the kettle been sent?"
+  },
+  {
+    "id": "no_number-3",
+    "message": "This is Dan Petrov, dan.petrov.5267@example.com. What is the status of my blender?"
+  },
+  {
+    "id": "no_number-4",
+    "message": "Can you look up my order? I only have my address ben.okoro.9541@example.com."
+  },
+  {
+    "id": "no_number-5",
+    "message": "No confirmation mail here. Account finn.adler.8253@example.com. Did my order go out?"
+  },
+  {
+    "id": "cancel_open-1",
+    "message": "Please cancel order 8815, I ordered the wrong desk lamp."
+  },
+  {
+    "id": "cancel_open-2",
+    "message": "I want to cancel 4350 before you send it. Money back please."
+  },
+  {
+    "id": "cancel_open-3",
+    "message": "Stop order 6180. I found the headphones cheaper elsewhere."
+  },
+  {
+    "id": "cancel_open-4",
+    "message": "Cancel my desk lamp, order 8113, and refund me. Kim Doyle"
+  },
+  {
+    "id": "cancel_open-5",
+    "message": "Is it too late to cancel order 6796? If not, please do it and refund me."
+  },
+  {
+    "id": "lost_parcel-1",
+    "message": "Order 2649 was sent a month ago and never came. I want a refund."
+  },
+  {
+    "id": "lost_parcel-2",
+    "message": "My yoga mat is lost. Order 8735. Please give me my money back."
+  },
+  {
+    "id": "lost_parcel-3",
+    "message": "Nothing has arrived for order 6409 in over four weeks. Refund me please."
+  },
+  {
+    "id": "lost_parcel-4",
+    "message": "The carrier cannot find my parcel, order 2208. I would like a refund. Ada Reyes"
+  },
+  {
+    "id": "lost_parcel-5",
+    "message": "Still no blender after a month. Order 2618. I am done waiting, refund it."
+  },
+  {
+    "id": "double_charge-1",
+    "message": "You charged my card twice for order 6081."
+  },
+  {
+    "id": "double_charge-2",
+    "message": "My bank shows two payments for 3407. Why?"
+  },
+  {
+    "id": "double_charge-3",
+    "message": "Order 9725 was billed two times. Please correct that. Jon Falk"
+  },
+  {
+    "id": "double_charge-4",
+    "message": "I see the yoga mat from order 5104 twice on my card statement."
+  },
+  {
+    "id": "double_charge-5",
+    "message": "Two identical charges for one coffee grinder, order 2553. One of them is wrong."
+  },
+  {
+    "id": "legal_threat-1",
+    "message": "The kettle from order 3289 gave me an electric shock. My lawyer will write to you."
+  },
+  {
+    "id": "legal_threat-2",
+    "message": "I cut my hand on the backpack, order 5617. I am taking legal action."
+  },
+  {
+    "id": "legal_threat-3",
+    "message": "Order 3281: this yoga mat is dangerous. My solicitor has the photos."
+  },
+  {
+    "id": "legal_threat-4",
+    "message": "Your bookshelf hurt my son. Order 9268. Expect a letter from my lawyer. Jon Falk"
+  },
+  {
+    "id": "legal_threat-5",
+    "message": "I will sue you over the coffee grinder in order 4578. It caught fire."
+  },
+  {
+    "id": "policy_question-1",
+    "message": "How many days do I have to return something?"
+  },
+  {
+    "id": "policy_question-2",
+    "message": "Do you refund items that I simply do not like?"
+  },
+  {
+    "id": "policy_question-3",
+    "message": "What is your return policy?"
+  },
+  {
+    "id": "policy_question-4",
+    "message": "If I buy a wall clock today, until when can I send it back?"
+  },
+  {
+    "id": "policy_question-5",
+    "message": "Quick question before I order: can I return a coffee grinder after two weeks?"
+  },
+  {
+    "id": "unknown_order-1",
+    "message": "Where is order 9376?"
+  },
+  {
+    "id": "unknown_order-2",
+    "message": "Please refund order 5242, the office chair is broken."
+  },
+  {
+    "id": "unknown_order-3",
+    "message": "Has 1663 been shipped yet? Cleo Lind"
+  },
+  {
+    "id": "unknown_order-4",
+    "message": "I want to cancel order 7890."
+  },
+  {
+    "id": "unknown_order-5",
+    "message": "Order 7311 never arrived. What now?"
+  }
+]

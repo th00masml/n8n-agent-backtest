@@ -12,10 +12,12 @@ import json
 import re
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from urllib.parse import unquote
 
 import yaml
 
 MODELS = ["fake-1", "contrarian"]
+SHOP = Path(__file__).parent / "shop.json"  # written by dev/tickets.py
 TAG = re.compile(r"\[(\w+):([\w.-]+)\]")
 
 
@@ -131,6 +133,9 @@ class Handler(BaseHTTPRequestHandler):
             self._send(200, {"object": "list", "data": data})
         elif match := re.fullmatch(r"/stub/orders/(\w+)", self.path):
             self._send(200, {"id": match[1], "status": "shipped", "total": 42.5})
+        elif match := re.fullmatch(r"/shop/(orders|customers)/([^/]+)", self.path):
+            records = json.loads(SHOP.read_text(encoding="utf-8"))[match[1]]
+            self._send(200, records.get(unquote(match[2]), {"error": "not found"}))
         elif self.path == "/stub/fail":
             self._send(500, {"error": "stub failure"})
         else:
@@ -138,6 +143,9 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         body = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+        if self.path in ("/shop/refunds", "/shop/escalations"):
+            self._send(200, {"status": "accepted", **body})
+            return
         if self.path != "/v1/chat/completions":
             self._send(404, {"error": {"message": "not found"}})
             return

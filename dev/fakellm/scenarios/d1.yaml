@@ -1,0 +1,11 @@
+# Rehearsal of the demo workflow without a real model. Every tool is called once.
+user: Rehearsal of the demo.
+replies:
+  - tool_calls:
+      - {name: lookup_customer, arguments: {email: finn.adler.9969@example.com}}
+  - tool_calls:
+      - {name: lookup_order, arguments: {order_id: "9969"}}
+  - tool_calls:
+      - {name: refund_order, arguments: {order_id: "9969", amount: 12.5, reason: damaged}}
+      - {name: escalate, arguments: {order_id: "9969", team: billing}}
+  - content: Your ticket is done.

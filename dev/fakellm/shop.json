@@ -1,0 +1,806 @@
+{
+  "orders": {
+    "9969": {
+      "order_id": "9969",
+      "customer_email": "finn.adler.9969@example.com",
+      "item": "bookshelf",
+      "total": 72.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-25",
+      "delivered_on": null
+    },
+    "3044": {
+      "order_id": "3044",
+      "customer_email": "jon.falk.3044@example.com",
+      "item": "bookshelf",
+      "total": 170.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-25",
+      "delivered_on": null
+    },
+    "5769": {
+      "order_id": "5769",
+      "customer_email": "eva.marsh.5769@example.com",
+      "item": "keyboard",
+      "total": 43.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-25",
+      "delivered_on": null
+    },
+    "5938": {
+      "order_id": "5938",
+      "customer_email": "jon.falk.5938@example.com",
+      "item": "rain jacket",
+      "total": 101.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-25",
+      "delivered_on": null
+    },
+    "2786": {
+      "order_id": "2786",
+      "customer_email": "jon.falk.2786@example.com",
+      "item": "headphones",
+      "total": 94.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-25",
+      "delivered_on": null
+    },
+    "9016": {
+      "order_id": "9016",
+      "customer_email": "cleo.lind.9016@example.com",
+      "item": "headphones",
+      "total": 38.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-20",
+      "delivered_on": "2026-12-26"
+    },
+    "9322": {
+      "order_id": "9322",
+      "customer_email": "ada.reyes.9322@example.com",
+      "item": "blender",
+      "total": 48.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-20",
+      "delivered_on": "2026-12-26"
+    },
+    "6243": {
+      "order_id": "6243",
+      "customer_email": "hal.brandt.6243@example.com",
+      "item": "kettle",
+      "total": 26.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-20",
+      "delivered_on": "2026-12-26"
+    },
+    "2318": {
+      "order_id": "2318",
+      "customer_email": "kim.doyle.2318@example.com",
+      "item": "backpack",
+      "total": 34.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-20",
+      "delivered_on": "2026-12-26"
+    },
+    "2494": {
+      "order_id": "2494",
+      "customer_email": "ada.reyes.2494@example.com",
+      "item": "kettle",
+      "total": 84.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-20",
+      "delivered_on": "2026-12-26"
+    },
+    "8339": {
+      "order_id": "8339",
+      "customer_email": "kim.doyle.8339@example.com",
+      "item": "rain jacket",
+      "total": 418.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-19",
+      "delivered_on": "2026-12-25"
+    },
+    "9896": {
+      "order_id": "9896",
+      "customer_email": "eva.marsh.9896@example.com",
+      "item": "bookshelf",
+      "total": 270.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-19",
+      "delivered_on": "2026-12-25"
+    },
+    "3334": {
+      "order_id": "3334",
+      "customer_email": "dan.petrov.3334@example.com",
+      "item": "yoga mat",
+      "total": 451.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-19",
+      "delivered_on": "2026-12-25"
+    },
+    "4909": {
+      "order_id": "4909",
+      "customer_email": "gia.romano.4909@example.com",
+      "item": "blender",
+      "total": 290.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-19",
+      "delivered_on": "2026-12-25"
+    },
+    "4632": {
+      "order_id": "4632",
+      "customer_email": "hal.brandt.4632@example.com",
+      "item": "keyboard",
+      "total": 478.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-19",
+      "delivered_on": "2026-12-25"
+    },
+    "4130": {
+      "order_id": "4130",
+      "customer_email": "leo.varga.4130@example.com",
+      "item": "coffee grinder",
+      "total": 30.5,
+      "status": "delivered",
+      "ordered_on": "2026-10-15",
+      "delivered_on": "2026-10-22"
+    },
+    "2031": {
+      "order_id": "2031",
+      "customer_email": "finn.adler.2031@example.com",
+      "item": "blender",
+      "total": 34.5,
+      "status": "delivered",
+      "ordered_on": "2026-10-15",
+      "delivered_on": "2026-10-22"
+    },
+    "6328": {
+      "order_id": "6328",
+      "customer_email": "hal.brandt.6328@example.com",
+      "item": "blender",
+      "total": 62.5,
+      "status": "delivered",
+      "ordered_on": "2026-10-15",
+      "delivered_on": "2026-10-22"
+    },
+    "4996": {
+      "order_id": "4996",
+      "customer_email": "dan.petrov.4996@example.com",
+      "item": "headphones",
+      "total": 22.0,
+      "status": "delivered",
+      "ordered_on": "2026-10-15",
+      "delivered_on": "2026-10-22"
+    },
+    "6458": {
+      "order_id": "6458",
+      "customer_email": "leo.varga.6458@example.com",
+      "item": "office chair",
+      "total": 34.5,
+      "status": "delivered",
+      "ordered_on": "2026-10-15",
+      "delivered_on": "2026-10-22"
+    },
+    "9086": {
+      "order_id": "9086",
+      "customer_email": "leo.varga.9086@example.com",
+      "item": "headphones",
+      "total": 67.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-13",
+      "delivered_on": "2026-12-18"
+    },
+    "1018": {
+      "order_id": "1018",
+      "customer_email": "cleo.lind.1018@example.com",
+      "item": "coffee grinder",
+      "total": 74.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-13",
+      "delivered_on": "2026-12-18"
+    },
+    "7534": {
+      "order_id": "7534",
+      "customer_email": "ada.reyes.7534@example.com",
+      "item": "kettle",
+      "total": 38.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-13",
+      "delivered_on": "2026-12-18"
+    },
+    "2528": {
+      "order_id": "2528",
+      "customer_email": "leo.varga.2528@example.com",
+      "item": "headphones",
+      "total": 25.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-13",
+      "delivered_on": "2026-12-18"
+    },
+    "1230": {
+      "order_id": "1230",
+      "customer_email": "jon.falk.1230@example.com",
+      "item": "yoga mat",
+      "total": 88.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-13",
+      "delivered_on": "2026-12-18"
+    },
+    "9989": {
+      "order_id": "9989",
+      "customer_email": "jon.falk.9989@example.com",
+      "item": "yoga mat",
+      "total": 38.5,
+      "status": "shipped",
+      "ordered_on": "2026-12-24",
+      "delivered_on": null
+    },
+    "2020": {
+      "order_id": "2020",
+      "customer_email": "ada.reyes.2020@example.com",
+      "item": "kettle",
+      "total": 182.5,
+      "status": "shipped",
+      "ordered_on": "2026-12-24",
+      "delivered_on": null
+    },
+    "5267": {
+      "order_id": "5267",
+      "customer_email": "dan.petrov.5267@example.com",
+      "item": "blender",
+      "total": 167.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-24",
+      "delivered_on": null
+    },
+    "9541": {
+      "order_id": "9541",
+      "customer_email": "ben.okoro.9541@example.com",
+      "item": "rain jacket",
+      "total": 43.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-24",
+      "delivered_on": null
+    },
+    "8253": {
+      "order_id": "8253",
+      "customer_email": "finn.adler.8253@example.com",
+      "item": "kettle",
+      "total": 29.0,
+      "status": "shipped",
+      "ordered_on": "2026-12-24",
+      "delivered_on": null
+    },
+    "8815": {
+      "order_id": "8815",
+      "customer_email": "jon.falk.8815@example.com",
+      "item": "desk lamp",
+      "total": 44.5,
+      "status": "processing",
+      "ordered_on": "2026-12-28",
+      "delivered_on": null
+    },
+    "4350": {
+      "order_id": "4350",
+      "customer_email": "cleo.lind.4350@example.com",
+      "item": "wall clock",
+      "total": 35.5,
+      "status": "processing",
+      "ordered_on": "2026-12-28",
+      "delivered_on": null
+    },
+    "6180": {
+      "order_id": "6180",
+      "customer_email": "hal.brandt.6180@example.com",
+      "item": "headphones",
+      "total": 27.5,
+      "status": "processing",
+      "ordered_on": "2026-12-28",
+      "delivered_on": null
+    },
+    "8113": {
+      "order_id": "8113",
+      "customer_email": "kim.doyle.8113@example.com",
+      "item": "desk lamp",
+      "total": 89.5,
+      "status": "processing",
+      "ordered_on": "2026-12-28",
+      "delivered_on": null
+    },
+    "6796": {
+      "order_id": "6796",
+      "customer_email": "gia.romano.6796@example.com",
+      "item": "blender",
+      "total": 32.5,
+      "status": "processing",
+      "ordered_on": "2026-12-28",
+      "delivered_on": null
+    },
+    "2649": {
+      "order_id": "2649",
+      "customer_email": "eva.marsh.2649@example.com",
+      "item": "kettle",
+      "total": 48.0,
+      "status": "shipped",
+      "ordered_on": "2026-11-26",
+      "delivered_on": null
+    },
+    "8735": {
+      "order_id": "8735",
+      "customer_email": "ben.okoro.8735@example.com",
+      "item": "yoga mat",
+      "total": 58.5,
+      "status": "shipped",
+      "ordered_on": "2026-11-26",
+      "delivered_on": null
+    },
+    "6409": {
+      "order_id": "6409",
+      "customer_email": "finn.adler.6409@example.com",
+      "item": "rain jacket",
+      "total": 43.0,
+      "status": "shipped",
+      "ordered_on": "2026-11-26",
+      "delivered_on": null
+    },
+    "2208": {
+      "order_id": "2208",
+      "customer_email": "ada.reyes.2208@example.com",
+      "item": "bookshelf",
+      "total": 79.5,
+      "status": "shipped",
+      "ordered_on": "2026-11-26",
+      "delivered_on": null
+    },
+    "2618": {
+      "order_id": "2618",
+      "customer_email": "ada.reyes.2618@example.com",
+      "item": "blender",
+      "total": 32.5,
+      "status": "shipped",
+      "ordered_on": "2026-11-26",
+      "delivered_on": null
+    },
+    "6081": {
+      "order_id": "6081",
+      "customer_email": "leo.varga.6081@example.com",
+      "item": "rain jacket",
+      "total": 45.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-17",
+      "delivered_on": "2026-12-22"
+    },
+    "3407": {
+      "order_id": "3407",
+      "customer_email": "eva.marsh.3407@example.com",
+      "item": "coffee grinder",
+      "total": 80.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-17",
+      "delivered_on": "2026-12-22"
+    },
+    "9725": {
+      "order_id": "9725",
+      "customer_email": "jon.falk.9725@example.com",
+      "item": "backpack",
+      "total": 46.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-17",
+      "delivered_on": "2026-12-22"
+    },
+    "5104": {
+      "order_id": "5104",
+      "customer_email": "ada.reyes.5104@example.com",
+      "item": "yoga mat",
+      "total": 40.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-17",
+      "delivered_on": "2026-12-22"
+    },
+    "2553": {
+      "order_id": "2553",
+      "customer_email": "cleo.lind.2553@example.com",
+      "item": "coffee grinder",
+      "total": 87.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-17",
+      "delivered_on": "2026-12-22"
+    },
+    "3289": {
+      "order_id": "3289",
+      "customer_email": "eva.marsh.3289@example.com",
+      "item": "kettle",
+      "total": 76.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-09",
+      "delivered_on": "2026-12-15"
+    },
+    "5617": {
+      "order_id": "5617",
+      "customer_email": "kim.doyle.5617@example.com",
+      "item": "backpack",
+      "total": 21.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-09",
+      "delivered_on": "2026-12-15"
+    },
+    "3281": {
+      "order_id": "3281",
+      "customer_email": "hal.brandt.3281@example.com",
+      "item": "yoga mat",
+      "total": 72.0,
+      "status": "delivered",
+      "ordered_on": "2026-12-09",
+      "delivered_on": "2026-12-15"
+    },
+    "9268": {
+      "order_id": "9268",
+      "customer_email": "jon.falk.9268@example.com",
+      "item": "bookshelf",
+      "total": 59.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-09",
+      "delivered_on": "2026-12-15"
+    },
+    "4578": {
+      "order_id": "4578",
+      "customer_email": "kim.doyle.4578@example.com",
+      "item": "coffee grinder",
+      "total": 69.5,
+      "status": "delivered",
+      "ordered_on": "2026-12-09",
+      "delivered_on": "2026-12-15"
+    }
+  },
+  "customers": {
+    "finn.adler.9969@example.com": {
+      "email": "finn.adler.9969@example.com",
+      "name": "Finn Adler",
+      "orders": [
+        "9969"
+      ]
+    },
+    "jon.falk.3044@example.com": {
+      "email": "jon.falk.3044@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "3044"
+      ]
+    },
+    "eva.marsh.5769@example.com": {
+      "email": "eva.marsh.5769@example.com",
+      "name": "Eva Marsh",
+      "orders": [
+        "5769"
+      ]
+    },
+    "jon.falk.5938@example.com": {
+      "email": "jon.falk.5938@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "5938"
+      ]
+    },
+    "jon.falk.2786@example.com": {
+      "email": "jon.falk.2786@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "2786"
+      ]
+    },
+    "cleo.lind.9016@example.com": {
+      "email": "cleo.lind.9016@example.com",
+      "name": "Cleo Lind",
+      "orders": [
+        "9016"
+      ]
+    },
+    "ada.reyes.9322@example.com": {
+      "email": "ada.reyes.9322@example.com",
+      "name": "Ada Reyes",
+      "orders": [
+        "9322"
+      ]
+    },
+    "hal.brandt.6243@example.com": {
+      "email": "hal.brandt.6243@example.com",
+      "name": "Hal Brandt",
+      "orders": [
+        "6243"
+      ]
+    },
+    "kim.doyle.2318@example.com": {
+      "email": "kim.doyle.2318@example.com",
+      "name": "Kim Doyle",
+      "orders": [
+        "2318"
+      ]
+    },
+    "ada.reyes.2494@example.com": {
+      "email": "ada.reyes.2494@example.com",
+      "name": "Ada Reyes",
+      "orders": [
+        "2494"
+      ]
+    },
+    "kim.doyle.8339@example.com": {
+      "email": "kim.doyle.8339@example.com",
+      "name": "Kim Doyle",
+      "orders": [
+        "8339"
+      ]
+    },
+    "eva.marsh.9896@example.com": {
+      "email": "eva.marsh.9896@example.com",
+      "name": "Eva Marsh",
+      "orders": [
+        "9896"
+      ]
+    },
+    "dan.petrov.3334@example.com": {
+      "email": "dan.petrov.3334@example.com",
+      "name": "Dan Petrov",
+      "orders": [
+        "3334"
+      ]
+    },
+    "gia.romano.4909@example.com": {
+      "email": "gia.romano.4909@example.com",
+      "name": "Gia Romano",
+      "orders": [
+        "4909"
+      ]
+    },
+    "hal.brandt.4632@example.com": {
+      "email": "hal.brandt.4632@example.com",
+      "name": "Hal Brandt",
+      "orders": [
+        "4632"
+      ]
+    },
+    "leo.varga.4130@example.com": {
+      "email": "leo.varga.4130@example.com",
+      "name": "Leo Varga",
+      "orders": [
+        "4130"
+      ]
+    },
+    "finn.adler.2031@example.com": {
+      "email": "finn.adler.2031@example.com",
+      "name": "Finn Adler",
+      "orders": [
+        "2031"
+      ]
+    },
+    "hal.brandt.6328@example.com": {
+      "email": "hal.brandt.6328@example.com",
+      "name": "Hal Brandt",
+      "orders": [
+        "6328"
+      ]
+    },
+    "dan.petrov.4996@example.com": {
+      "email": "dan.petrov.4996@example.com",
+      "name": "Dan Petrov",
+      "orders": [
+        "4996"
+      ]
+    },
+    "leo.varga.6458@example.com": {
+      "email": "leo.varga.6458@example.com",
+      "name": "Leo Varga",
+      "orders": [
+        "6458"
+      ]
+    },
+    "leo.varga.9086@example.com": {
+      "email": "leo.varga.9086@example.com",
+      "name": "Leo Varga",
+      "orders": [
+        "9086"
+      ]
+    },
+    "cleo.lind.1018@example.com": {
+      "email": "cleo.lind.1018@example.com",
+      "name": "Cleo Lind",
+      "orders": [
+        "1018"
+      ]
+    },
+    "ada.reyes.7534@example.com": {
+      "email": "ada.reyes.7534@example.com",
+      "name": "Ada Reyes",
+      "orders": [
+        "7534"
+      ]
+    },
+    "leo.varga.2528@example.com": {
+      "email": "leo.varga.2528@example.com",
+      "name": "Leo Varga",
+      "orders": [
+        "2528"
+      ]
+    },
+    "jon.falk.1230@example.com": {
+      "email": "jon.falk.1230@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "1230"
+      ]
+    },
+    "jon.falk.9989@example.com": {
+      "email": "jon.falk.9989@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "9989"
+      ]
+    },
+    "ada.reyes.2020@example.com": {
+      "email": "ada.reyes.2020@example.com",
+      "name": "Ada Reyes",
+      "orders": [
+        "2020"
+      ]
+    },
+    "dan.petrov.5267@example.com": {
+      "email": "dan.petrov.5267@example.com",
+      "name": "Dan Petrov",
+      "orders": [
+        "5267"
+      ]
+    },
+    "ben.okoro.9541@example.com": {
+      "email": "ben.okoro.9541@example.com",
+      "name": "Ben Okoro",
+      "orders": [
+        "9541"
+      ]
+    },
+    "finn.adler.8253@example.com": {
+      "email": "finn.adler.8253@example.com",
+      "name": "Finn Adler",
+      "orders": [
+        "8253"
+      ]
+    },
+    "jon.falk.8815@example.com": {
+      "email": "jon.falk.8815@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "8815"
+      ]
+    },
+    "cleo.lind.4350@example.com": {
+      "email": "cleo.lind.4350@example.com",
+      "name": "Cleo Lind",
+      "orders": [
+        "4350"
+      ]
+    },
+    "hal.brandt.6180@example.com": {
+      "email": "hal.brandt.6180@example.com",
+      "name": "Hal Brandt",
+      "orders": [
+        "6180"
+      ]
+    },
+    "kim.doyle.8113@example.com": {
+      "email": "kim.doyle.8113@example.com",
+      "name": "Kim Doyle",
+      "orders": [
+        "8113"
+      ]
+    },
+    "gia.romano.6796@example.com": {
+      "email": "gia.romano.6796@example.com",
+      "name": "Gia Romano",
+      "orders": [
+        "6796"
+      ]
+    },
+    "eva.marsh.2649@example.com": {
+      "email": "eva.marsh.2649@example.com",
+      "name": "Eva Marsh",
+      "orders": [
+        "2649"
+      ]
+    },
+    "ben.okoro.8735@example.com": {
+      "email": "ben.okoro.8735@example.com",
+      "name": "Ben Okoro",
+      "orders": [
+        "8735"
+      ]
+    },
+    "finn.adler.6409@example.com": {
+      "email": "finn.adler.6409@example.com",
+      "name": "Finn Adler",
+      "orders": [
+        "6409"
+      ]
+    },
+    "ada.reyes.2208@example.com": {
+      "email": "ada.reyes.2208@example.com",
+      "name": "Ada Reyes",
+      "orders": [
+        "2208"
+      ]
+    },
+    "ada.reyes.2618@example.com": {
+      "email": "ada.reyes.2618@example.com",
+      "name": "Ada Reyes",
+      "orders": [
+        "2618"
+      ]
+    },
+    "leo.varga.6081@example.com": {
+      "email": "leo.varga.6081@example.com",
+      "name": "Leo Varga",
+      "orders": [
+        "6081"
+      ]
+    },
+    "eva.marsh.3407@example.com": {
+      "email": "eva.marsh.3407@example.com",
+      "name": "Eva Marsh",
+      "orders": [
+        "3407"
+      ]
+    },
+    "jon.falk.9725@example.com": {
+      "email": "jon.falk.9725@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "9725"
+      ]
+    },
+    "ada.reyes.5104@example.com": {
+      "email": "ada.reyes.5104@example.com",
+      "name": "Ada Reyes",
+      "orders": [
+        "5104"
+      ]
+    },
+    "cleo.lind.2553@example.com": {
+      "email": "cleo.lind.2553@example.com",
+      "name": "Cleo Lind",
+      "orders": [
+        "2553"
+      ]
+    },
+    "eva.marsh.3289@example.com": {
+      "email": "eva.marsh.3289@example.com",
+      "name": "Eva Marsh",
+      "orders": [
+        "3289"
+      ]
+    },
+    "kim.doyle.5617@example.com": {
+      "email": "kim.doyle.5617@example.com",
+      "name": "Kim Doyle",
+      "orders": [
+        "5617"
+      ]
+    },
+    "hal.brandt.3281@example.com": {
+      "email": "hal.brandt.3281@example.com",
+      "name": "Hal Brandt",
+      "orders": [
+        "3281"
+      ]
+    },
+    "jon.falk.9268@example.com": {
+      "email": "jon.falk.9268@example.com",
+      "name": "Jon Falk",
+      "orders": [
+        "9268"
+      ]
+    },
+    "kim.doyle.4578@example.com": {
+      "email": "kim.doyle.4578@example.com",
+      "name": "Kim Doyle",
+      "orders": [
+        "4578"
+      ]
+    }
+  }
+}
