@@ -114,3 +114,28 @@ Paths are in `docs/execution-schema.md`.
 - Trajectory agreement and first divergence are counted per execution and repeat. A repeat without an answer to every step is left out, and the missing answers are counted.
 - Cost covers the answers that have a token count in the record and in the replay. The recorded tokens of a step count once for each such answer, so both sums cover the same calls.
 - The interval needs 10 executions that have at least one case of the metric.
+
+## Report (Task 9)
+
+- The three files are written into the folder of the run. A second report replaces the first.
+- `replay` stores in `config.json` how many executions `extract` graded and skipped, with the reasons. A later `extract` would change these counts.
+- `report.json` has numbers, ids and tool names. It has no texts and no argument values. These are in `results.jsonl`.
+- `--no-content` leaves the texts of messages out of the HTML, as the plan says, and also the values of arguments. They can hold the same data, for example an e-mail address. The names of the arguments stay.
+- `--fail-under` checks step agreement. Every grade in the run must reach the threshold.
+- For `--fail-under`, a missing answer counts as one that disagrees. Otherwise a run in which most requests failed could pass.
+- The noise floor covers only the steps that the baseline model recorded. Steps of another recorded model would add the difference between two models. If no recorded model has the name of the baseline, all steps count and the report gives a note, because the name can be an alias.
+- A baseline without answers gives "not measured", the same as a run without a baseline.
+- Unstable steps are counted over the steps with two answers or more. With one repeat, the report says "not measured".
+- The arguments of `format_final_json_response` are not compared, so the table of tools gives no number for them.
+- `extract` also lists the executions that `snapshot` skipped (`redacted`, `too_large`). They have no snapshot file, and the counts in the report would leave them out.
+- A damaged file in the run folder ends with exit code 2. Exit code 1 is only for `--fail-under`. A line of `results.jsonl` that is not JSON is ignored, because a stopped run can leave one.
+- `report` refuses a run without any answer of the candidate with exit code 2.
+- Final answers with another text are not changed decisions. The HTML lists them in a closed section below the changed steps.
+- The table of tools also counts calls that the candidate made and the record did not.
+- `prices.yaml` has this form. The prices are for one million tokens. A model without a price gives a note and no amount.
+
+```yaml
+currency: USD
+models:
+  model-name: {input: 0.25, output: 2.00}
+```

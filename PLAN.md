@@ -424,9 +424,9 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
 
 **Files:** `src/n8n_retrace/report/build.py`, `src/n8n_retrace/report/template.html.j2`, `tests/unit/test_report.py`
 
-- [ ] Write `report.json` with every number.
-- [ ] Write `report.md` with one summary table.
-- [ ] Write `report.html` as one file with no external assets. Use these sections in order:
+- [x] Write `report.json` with every number.
+- [x] Write `report.md` with one summary table.
+- [x] Write `report.html` as one file with no external assets. Use these sections in order:
   1. Run header.
   2. Counts by fidelity grade and skip reason.
   3. Headline metrics with intervals and noise floor.
@@ -434,10 +434,10 @@ Add one fixture set per item, in this order. For each item: capture, extend the 
   5. First-divergence table.
   6. Cost table.
   7. Changed steps.
-- [ ] Show each changed step with the recorded call and the candidate call side by side.
-- [ ] With `--no-content`, leave message texts out of the HTML.
-- [ ] With `--fail-under`, exit with code 1 below the threshold.
-- [ ] If the run has no baseline, print "noise floor: not measured" beside the headline number.
+- [x] Show each changed step with the recorded call and the candidate call side by side.
+- [x] With `--no-content`, leave message texts out of the HTML.
+- [x] With `--fail-under`, exit with code 1 below the threshold.
+- [x] If the run has no baseline, print "noise floor: not measured" beside the headline number.
 
 **Check:** a test compares `report.json` for the fixture run with a stored copy. The HTML template loads no file over the network. Exit codes match section 6.4.
 
