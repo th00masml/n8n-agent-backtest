@@ -1,8 +1,9 @@
 """Scripted OpenAI-compatible model server for tests. It also serves stub tool endpoints.
 
 The reply depends on the request alone. The last user message starts with a tag such as
-`[S3:run-id]`. The tag names the scenario, and the number of assistant messages after that
-user message selects the reply.
+`[S3:run-id]`. The tag names the scenario, and the number of assistant rounds after that user
+message selects the reply. n8n splits parallel tool calls of one round into several assistant
+messages, so messages whose tool call ids share a round count once.
 """
 
 import argparse
@@ -28,14 +29,24 @@ def _text(message: dict) -> str:
     return content
 
 
+def _round(message: dict, position: int) -> str | int:
+    """Identify the round of an assistant message. Ids look like call_<run-id>_<round>_<k>."""
+    calls = message.get("tool_calls")
+    return calls[0]["id"].rpartition("_")[0] if calls else position
+
+
 def locate(messages: list[dict]) -> tuple[str, str, int]:
     """Return scenario name, run id and call number for a request."""
     users = [i for i, m in enumerate(messages) if m["role"] == "user"]
     match = TAG.match(_text(messages[users[-1]])) if users else None
     if not match:
         raise Unscripted("the last user message has no [scenario:run-id] tag")
-    call = sum(m["role"] == "assistant" for m in messages[users[-1] :])
-    return match[1].lower(), match[2], call
+    rounds = {
+        _round(message, i)
+        for i, message in enumerate(messages)
+        if i > users[-1] and message["role"] == "assistant"
+    }
+    return match[1].lower(), match[2], len(rounds)
 
 
 def build_reply(body: dict, scenarios: Path) -> dict:

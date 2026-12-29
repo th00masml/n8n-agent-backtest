@@ -56,6 +56,17 @@ def test_assistant_message_count_selects_the_reply(fake):
     assert choice["message"]["content"] == "Done."
 
 
+def test_parallel_calls_split_over_messages_count_as_one_round(fake):
+    # n8n sends each parallel call of one turn back as its own assistant and tool pair.
+    client, _ = fake
+    message = ask(client, [USER]).json()["choices"][0]["message"]
+    history = [USER]
+    for call in message["tool_calls"]:
+        history.append({"role": "assistant", "content": [], "tool_calls": [call]})
+        history.append({"role": "tool", "content": "x", "tool_call_id": call["id"]})
+    assert ask(client, history).json()["choices"][0]["message"]["content"] == "Done."
+
+
 def test_only_the_current_turn_counts(fake):
     client, _ = fake
     old = [{"role": "user", "content": "[S1:old] hello"}, ASSISTANT]
