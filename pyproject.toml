@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "n8n-agent-backtest"
-version = "0.1.0rc3"
+version = "0.1.0"
 description = "Replay recorded n8n AI Agent decisions against another prompt or model"
 readme = "README.md"
 requires-python = ">=3.12"
@@ -20,6 +20,10 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "respx>=0.21", "ruff>=0.6"]
+
+[project.urls]
+Repository = "https://github.com/th00masml/n8n-agent-backtest"
+Issues = "https://github.com/th00masml/n8n-agent-backtest/issues"
 
 [project.scripts]
 n8n-agent-backtest = "n8n_agent_backtest.cli:app"

@@ -3,6 +3,7 @@
 import re
 import shlex
 import sys
+import tomllib
 from pathlib import Path
 
 import typer
@@ -68,3 +69,16 @@ def test_docs_follow_the_writing_rules():
         text = path.read_text("utf-8")
         assert "\u2014" not in text, path
         assert not re.search("[\U0001f300-\U0001faff\u2600-\u27bf]", text), path
+
+
+def test_links_work_outside_the_repository():
+    # PyPI shows the README without the files beside it.
+    version = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"]
+    targets = re.findall(r"\]\(([^)]+)\)", README)
+    ours = [t for t in targets if "th00masml/n8n-agent-backtest/" in t]
+    assert len(ours) == len(targets) > 5
+    for target in ours:
+        path = re.fullmatch(
+            r"https://\S+?/n8n-agent-backtest/(?:(?:blob|tree)/)?v([^/]+)/(.+)", target
+        )
+        assert path and path[1] == version and (ROOT / path[2]).exists(), target

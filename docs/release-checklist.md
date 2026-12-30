@@ -1,86 +1,68 @@
 # Release checklist
 
-For the owner. Nothing here has been pushed, published or posted. The tag `v0.1.0-rc3` is local.
+For the owner. The code is public on GitHub. The commits and the tag for 0.1.0 are local until step 1.
 
-## State of the release candidate
+## State
 
 | Check | Result |
 |---|---|
-| Test suite on a clean clone, Windows and Linux | see the message of the tag |
+| Test suite on a clean clone, Windows and Linux | see the message of the tag `v0.1.0` |
 | Commands of the README against n8n 3.7.6 | `python scripts/check_readme.py` |
 | Search for keys and personal data in the whole Git history | nothing found in the files |
-| Demo with two real models (Task 11) | done, see `docs/demo-results.md` |
-| CI on GitHub | not run yet, it starts with the first push |
+| Demo with two real models | done, see `docs/demo-results.md` |
+| CI on GitHub | green on Ubuntu and Windows for 0.1.0rc3 |
+| Name | free on PyPI and GitHub on 29 December 2026. Only the first upload shows if PyPI blocks it. |
+| Author name and e-mail address in the commits | they stay, they are public on GitHub already |
+| Dependencies | MIT, BSD, ISC, PSF-2.0, and MPL-2.0 for `certifi`. The package contains none of them, a Docker image contains all. |
 
-## 1. Decide
+Open: n8n is a trademark of n8n GmbH. Read their rules for the use of the name. The README says that the project is unofficial.
 
-- [x] The author name and e-mail address of every commit become public with the push. Decision of 29 December 2026: they stay, they are public on GitHub already.
-- [ ] Decide if `PLAN.md` stays in the repository.
+## 1. Push
 
-## 2. Name
-
-- [x] No project has the name `n8n-agent-backtest` on PyPI: `https://pypi.org/project/n8n-agent-backtest/` gives "404". Checked on 29 December 2026. Only the first upload shows if PyPI blocks the name.
-- [x] No other project has it on GitHub: `https://github.com/search?q=n8n-agent-backtest&type=repositories`. Checked on 29 December 2026.
-- [ ] n8n is a trademark of n8n GmbH. Read their rules for the use of the name. The README says that the project is unofficial.
-
-## 3. Licence
-
-- [ ] `LICENSE` is Apache-2.0, and `pyproject.toml` says the same.
-- [ ] The dependencies had these licences on 29 December 2026: MIT, BSD, ISC, PSF-2.0, and MPL-2.0 for `certifi`. The package contains none of them. The Docker image contains all of them.
-- [ ] The repository contains no n8n code. The workflows in `dev/workflows/` were written for this project. The fixtures are recorded executions of these workflows with invented data.
-
-## 4. Push
+The image and the links in the README point to the tag, so push the tag together with the branch.
 
 ```sh
-git remote add origin https://github.com/OWNER/n8n-agent-backtest.git
-git push -u origin v0.1
+git push origin v0.1:main v0.1.0
+gh repo edit th00masml/n8n-agent-backtest --default-branch main
 ```
 
-- [ ] CI is green on Ubuntu and Windows.
-- [ ] `v0.1` becomes `main`, or is merged into it.
-- [ ] Add the address of the repository to `pyproject.toml`:
+- [ ] CI is green for `main`.
+- [ ] The image in the README is visible on GitHub.
 
-```toml
-[project.urls]
-Repository = "https://github.com/OWNER/n8n-agent-backtest"
-```
+## 2. PyPI
 
-- [ ] Push the tag: `git push origin v0.1.0-rc3`
-
-## 5. PyPI
-
-Build in a fresh clone, in a virtual environment:
+Build in a fresh clone of the tag, in a virtual environment:
 
 ```sh
+git clone --branch v0.1.0 https://github.com/th00masml/n8n-agent-backtest.git release
+cd release
 python -m pip install build twine
 python -m build
 python -m twine check dist/*
 ```
 
-- [ ] Look at the list of files before the upload: `python -m tarfile -l dist/n8n_agent_backtest-0.1.0rc3.tar.gz`. It has `src`, `README.md`, `LICENSE`, `pyproject.toml`, `PKG-INFO` and `.gitignore` only.
-- [ ] PyPI does not show images with a relative path. Before the build, change the image in the README to `https://raw.githubusercontent.com/OWNER/n8n-agent-backtest/main/docs/images/report-changed-step.png`.
-- [ ] Test first: `python -m twine upload --repository testpypi dist/*`
-- [ ] Then: `python -m twine upload dist/*`. A version number can be used once only. `pip` installs a release candidate only with `--pre`.
-- [ ] Change the install section of the README to `pip install n8n-agent-backtest`.
+- [ ] Look at the list of files: `python -m tarfile -l dist/n8n_agent_backtest-0.1.0.tar.gz`. It has `src`, `README.md`, `LICENSE`, `pyproject.toml`, `PKG-INFO` and `.gitignore` only.
+- [ ] Test first: `python -m twine upload --repository testpypi dist/*`. TestPyPI needs its own account.
+- [ ] Then: `python -m twine upload dist/*`. A version number can be used once only.
+- [ ] In a new environment, `python -m pip install n8n-agent-backtest` and `n8n-agent-backtest --help` work.
 
-## 6. Docker image
+## 3. Docker image, optional
+
+The README builds the image from a clone. To publish one:
 
 ```sh
-docker build -t ghcr.io/OWNER/n8n-agent-backtest:0.1.0-rc3 .
-docker run --rm ghcr.io/OWNER/n8n-agent-backtest:0.1.0-rc3 --help
-docker push ghcr.io/OWNER/n8n-agent-backtest:0.1.0-rc3
+docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/th00masml/n8n-agent-backtest:0.1.0 --push .
 ```
 
-- [ ] The image is for the processor type of the build machine only. For ARM too, use `docker buildx build --platform linux/amd64,linux/arm64 --push`.
 - [ ] Change the Docker section of the README to the published name.
 
-## 7. Final version
-
-- [ ] Set `version = "0.1.0"` in `pyproject.toml`, commit, tag `v0.1.0`, and repeat steps 4 to 6.
-
-## 8. Announcement
+## 4. Announcement
 
 - [ ] Say what the tool counts, and that it does not judge which side is right.
 - [ ] Give every percentage with its N, its interval and the noise floor.
 - [ ] Say that it was checked with n8n 3.7.6, and link `docs/limits.md`.
 - [ ] Do not show reports of real executions. They contain prompts and tool results. `--no-content` leaves these out of the HTML report.
+
+## Next version
+
+- [ ] Change `version` in `pyproject.toml` and the tag in the links of the README. `tests/unit/test_readme.py` checks that they agree.

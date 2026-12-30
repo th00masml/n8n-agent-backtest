@@ -17,20 +17,20 @@ A support agent in n8n was recorded with Claude Sonnet 5.6. Would it make the sa
 
 The second column is the noise floor: the recorded model does not always repeat itself either. The report lists each changed decision. Here the record explains why there is no refund, and Haiku calls `refund_order` in two of three repeats. No tool runs in a replay, so nothing was paid:
 
-![Two columns of the report. Recorded: a text that explains why order 2208 gets no refund. Candidate, repeats 0 and 1: a call of refund_order with the amount 79.5.](docs/images/report-changed-step.png)
+![Two columns of the report. Recorded: a text that explains why order 2208 gets no refund. Candidate, repeats 0 and 1: a call of refund_order with the amount 79.5.](https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.1.0/docs/images/report-changed-step.png)
 
-The report does not say which side is right. `docs/demo-results.md` has all numbers and commands, `docs/demo-protocol.md` the rules that were fixed before the run, and `runs/demo-2026-12-29` the files.
+The report does not say which side is right. [docs/demo-results.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/demo-results.md) has all numbers and commands, [docs/demo-protocol.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/demo-protocol.md) the rules that were fixed before the run, and [runs/demo-2026-12-29](https://github.com/th00masml/n8n-agent-backtest/tree/v0.1.0/runs/demo-2026-12-29) the files.
 
 ## Install
 
-Python 3.12 or later is required. In a clone of this repository, make a virtual environment and install into it.
+Python 3.12 or later is required. Make a virtual environment and install into it.
 
 PowerShell:
 
 ```powershell
 py -m venv .venv
 .venv\Scripts\Activate.ps1
-python -m pip install .
+python -m pip install n8n-agent-backtest
 ```
 
 Linux and macOS. Debian and Ubuntu also need the package `python3-venv`.
@@ -38,12 +38,12 @@ Linux and macOS. Debian and Ubuntu also need the package `python3-venv`.
 ```sh
 python3 -m venv .venv
 . .venv/bin/activate
-python -m pip install .
+python -m pip install n8n-agent-backtest
 ```
 
 Activate the environment again in each new terminal. If PowerShell does not allow the script, run `Set-ExecutionPolicy -Scope Process RemoteSigned` first.
 
-Or with Docker:
+Or with Docker, in a clone of the repository:
 
 ```sh
 docker build -t n8n-agent-backtest .
@@ -109,7 +109,7 @@ n8n-agent-backtest run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base
 | Use executions with an uncertain part | `--include-approx` |
 | Continue an interrupted run | the same command with `--run-id RUN_ID` |
 | Fail a CI job below 90% step agreement | `--fail-under 0.90` |
-| Add prices to the report | `--prices FILE`, see `docs/decisions.md` |
+| Add prices to the report | `--prices FILE`, see [docs/decisions.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/decisions.md) |
 | Leave texts out of the HTML report | `--no-content` |
 
 `n8n-agent-backtest COMMAND --help` lists all options.
@@ -161,11 +161,11 @@ The report counts changes. It does not say which side is right.
 - The replay judges each step with the recorded history. It does not show where an agent would end up after a changed step.
 - n8n deletes executions after 14 days by default. Take a snapshot before that.
 
-`docs/limits.md` has the full list. `docs/how-it-works.md` explains the method.
+[docs/limits.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/limits.md) has the full list. [docs/how-it-works.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/how-it-works.md) explains the method.
 
 ## Development
 
-In the virtual environment:
+In a clone of the repository, in a virtual environment:
 
 ```sh
 python -m pip install -e ".[dev]"
@@ -182,4 +182,4 @@ python scripts/check_readme.py
 
 ## Licence
 
-Apache-2.0, see `LICENSE`.
+Apache-2.0, see [LICENSE](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/LICENSE).
