@@ -17,6 +17,7 @@ import readme_art  # noqa: E402
 from check_readme import commands, fill  # noqa: E402
 
 README = (ROOT / "README.md").read_text("utf-8")
+VERSION = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"]
 
 
 def test_quickstart_has_five_commands_in_order_and_then_run():
@@ -74,7 +75,6 @@ def test_docs_follow_the_writing_rules():
 
 def test_links_work_outside_the_repository():
     # PyPI shows the README without the files beside it.
-    version = tomllib.loads((ROOT / "pyproject.toml").read_text("utf-8"))["project"]["version"]
     targets = re.findall(r"\]\(([^)]+)\)", README)
     ours = [t for t in targets if "th00masml/n8n-agent-backtest/" in t]
     assert len(ours) == len(targets) > 5
@@ -82,18 +82,18 @@ def test_links_work_outside_the_repository():
         path = re.fullmatch(
             r"https://\S+?/n8n-agent-backtest/(?:(?:blob|tree)/)?v([^/]+)/(.+)", target
         )
-        assert path and path[1] == version and (ROOT / path[2]).exists(), target
+        assert path and path[1] == VERSION and (ROOT / path[2]).exists(), target
 
 
 def test_each_picture_exists_and_has_an_alt_text():
     images = re.findall(r"<img [^>]*>", README)
-    ours = [i for i in images if "/n8n-agent-backtest/main/" in i]
-    assert len(ours) == 12
+    ours = [i for i in images if "raw.githubusercontent.com" in i]
+    assert len(ours) == 13
     for image in images:
         assert re.search(r' alt="[^"]*"', image), image
     for image in ours:
-        path = re.search(r'src="https://raw\.\S+?/n8n-agent-backtest/main/([^"]+)"', image)
-        assert path and (ROOT / path[1]).is_file(), image
+        path = re.search(r'src="https://raw\.\S+?/n8n-agent-backtest/v([^/]+)/([^"]+)"', image)
+        assert path and path[1] == VERSION and (ROOT / path[2]).is_file(), image
 
 
 def test_the_pictures_are_what_the_script_draws():

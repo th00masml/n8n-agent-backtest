@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "n8n-agent-backtest"
-version = "0.1.0"
+version = "0.2.0"
 description = "Replay recorded n8n AI Agent decisions against another prompt or model"
 readme = "README.md"
 requires-python = ">=3.12"

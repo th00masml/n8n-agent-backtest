@@ -1,13 +1,13 @@
 <p align="center">
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/hero.svg" width="830" alt="Pixel art. A sunset over mountains and a lake. A trail of light nodes, and a second trail that leaves it at one node. Text: n8n-agent-backtest, replay recorded agent decisions.">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/hero.svg" width="830" alt="Pixel art. A sunset over mountains and a lake. A trail of light nodes, and a second trail that leaves it at one node. Text: n8n-agent-backtest, replay recorded agent decisions.">
 </p>
 
 <p align="center">
 <a href="https://github.com/th00masml/n8n-agent-backtest/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/th00masml/n8n-agent-backtest/ci.yml?branch=main&label=CI&style=flat-square&labelColor=141321" alt="CI status"></a>
 <a href="https://pypi.org/project/n8n-agent-backtest/"><img src="https://img.shields.io/pypi/v/n8n-agent-backtest?label=PyPI&style=flat-square&labelColor=141321" alt="Version on PyPI"></a>
 <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/Python-3.12%2B-f8d847?style=flat-square&labelColor=141321" alt="Python 3.12 or later"></a>
-<a href="https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-fe428e?style=flat-square&labelColor=141321" alt="Licence Apache-2.0"></a>
-<a href="https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/limits.md"><img src="https://img.shields.io/badge/checked_with-n8n_3.7.6-a9fef7?style=flat-square&labelColor=141321" alt="Checked with n8n 3.7.6"></a>
+<a href="https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/LICENSE"><img src="https://img.shields.io/badge/licence-Apache--2.0-fe428e?style=flat-square&labelColor=141321" alt="Licence Apache-2.0"></a>
+<a href="https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/docs/limits.md"><img src="https://img.shields.io/badge/checked_with-n8n_3.7.6-a9fef7?style=flat-square&labelColor=141321" alt="Checked with n8n 3.7.6"></a>
 </p>
 
 <div align="center">
@@ -21,6 +21,7 @@ n8n-agent-backtest reads past executions of an n8n AI Agent workflow and rebuild
 <p align="center">
 <a href="#example">Example</a> |
 <a href="#install">Install</a> |
+<a href="#in-the-browser">In the browser</a> |
 <a href="#quickstart">Quickstart</a> |
 <a href="#how-to-read-the-report">Report</a> |
 <a href="#limits">Limits</a>
@@ -30,7 +31,7 @@ n8n-agent-backtest reads past executions of an n8n AI Agent workflow and rebuild
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-example.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-example.svg" width="32" alt="">
 
 ## Example
 
@@ -39,12 +40,12 @@ n8n-agent-backtest reads past executions of an n8n AI Agent workflow and rebuild
 A support agent in n8n was recorded with Claude Sonnet 5.6. Would it make the same decisions with Claude Haiku 5.5? 60 invented tickets, 152 recorded model calls, each asked three times:
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/card-result.svg" width="405" alt="Haiku 5.5 against the record: tickets 60, recorded model calls 152, repeats of each call 3, same decision 439 of 456, 95% interval 93.7% to 98.3%, step agreement 96.3%.">
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/card-metrics.svg" width="405" alt="Candidate and noise floor: Step agreement candidate 439 of 456 (96.3%, 95% interval 93.7% to 98.3%); Step agreement noise floor 455 of 456 (99.8%, 95% interval 99.3% to 100.0%); Tool match candidate 275 of 276 (99.6%, 95% interval 98.9% to 100.0%); Tool match noise floor 276 of 276 (100.0%, 95% interval 100.0% to 100.0%); Trajectory agreement candidate 163 of 180 (90.6%, 95% interval 84.4% to 95.6%); Trajectory agreement noise floor 179 of 180 (99.4%, 95% interval 98.3% to 100.0%).">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/card-result.svg" width="405" alt="Haiku 5.5 against the record: tickets 60, recorded model calls 152, repeats of each call 3, same decision 439 of 456, 95% interval 93.7% to 98.3%, step agreement 96.3%.">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/card-metrics.svg" width="405" alt="Candidate and noise floor: Step agreement candidate 439 of 456 (96.3%, 95% interval 93.7% to 98.3%); Step agreement noise floor 455 of 456 (99.8%, 95% interval 99.3% to 100.0%); Tool match candidate 275 of 276 (99.6%, 95% interval 98.9% to 100.0%); Tool match noise floor 276 of 276 (100.0%, 95% interval 100.0% to 100.0%); Trajectory agreement candidate 163 of 180 (90.6%, 95% interval 84.4% to 95.6%); Trajectory agreement noise floor 179 of 180 (99.4%, 95% interval 98.3% to 100.0%).">
 </p>
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/card-changes.svg" width="500" alt="Changed decisions and cost: 17 of 456 decisions changed. Haiku 5.5: 0.09 USD for 456 calls. Sonnet 5.6: 1.63 USD for 456 calls.">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/card-changes.svg" width="500" alt="Changed decisions and cost: 17 of 456 decisions changed. Haiku 5.5: 0.09 USD for 456 calls. Sonnet 5.6: 1.63 USD for 456 calls.">
 </p>
 
 | | Haiku 5.5 | Sonnet 5.6 again |
@@ -54,13 +55,13 @@ A support agent in n8n was recorded with Claude Sonnet 5.6. Would it make the sa
 
 The second column is the noise floor: the recorded model does not always repeat itself either. The report lists each changed decision. Here the record explains why there is no refund, and Haiku calls `refund_order` in two of three repeats. No tool runs in a replay, so nothing was paid:
 
-![Two columns of the report. Recorded: a text that explains why order 2208 gets no refund. Candidate, repeats 0 and 1: a call of refund_order with the amount 79.5.](https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.1.0/docs/images/report-changed-step.png)
+![Two columns of the report. Recorded: a text that explains why order 2208 gets no refund. Candidate, repeats 0 and 1: a call of refund_order with the amount 79.5.](https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/report-changed-step.png)
 
-The report does not say which side is right. [docs/demo-results.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/demo-results.md) has all numbers and commands, [docs/demo-protocol.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/demo-protocol.md) the rules that were fixed before the run, and [runs/demo-2026-12-29](https://github.com/th00masml/n8n-agent-backtest/tree/v0.1.0/runs/demo-2026-12-29) the files.
+The report does not say which side is right. [docs/demo-results.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/docs/demo-results.md) has all numbers and commands, [docs/demo-protocol.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/docs/demo-protocol.md) the rules that were fixed before the run, and [runs/demo-2026-12-29](https://github.com/th00masml/n8n-agent-backtest/tree/v0.2.0/runs/demo-2026-12-29) the files.
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-built-with.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-built-with.svg" width="32" alt="">
 
 ## Built with
 
@@ -81,7 +82,7 @@ The report does not say which side is right. [docs/demo-results.md](https://gith
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-install.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-install.svg" width="32" alt="">
 
 ## Install
 
@@ -114,9 +115,28 @@ docker build -t n8n-agent-backtest .
 docker run --rm n8n-agent-backtest --help
 ```
 
+### In the browser
+
+This command opens a page on your computer that does all steps of the Quickstart:
+
+```sh
+n8n-agent-backtest ui
+```
+
+1. **Connect.** Enter the address of n8n and an API key with the scopes `execution:list`, `execution:read` and `workflow:list`.
+2. **Choose.** Pick a workflow and how many executions to use.
+3. **Change.** Choose another model or write another system prompt. The page shows the number of requests and the address that gets the data. With prices it also shows the estimated cost. Nothing is sent to a model before you press "Start the test".
+4. **Result.** Read what changed, or open the full report.
+
+<p align="center">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/ui-result.png" width="700" alt="The page with the result of the example. 17 of 456 decisions changed. claude-haiku-5-5 decided as recorded in 439 of 456 (96.3%, 95% interval 93.7% to 98.3%), cost 0.09 USD. claude-sonnet-5-6 repeated itself in 455 of 456 (99.8%, 95% interval 99.3% to 100.0%), cost 1.63 USD.">
+</p>
+
+The page works on this computer only. Keys stay in memory until you stop the command with Ctrl+C. It does not work in the Docker image.
+
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-quickstart.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-quickstart.svg" width="32" alt="">
 
 ## Quickstart
 
@@ -182,7 +202,7 @@ n8n-agent-backtest run --url N8N_URL --workflow WORKFLOW_ID --model MODEL --base
 | Use executions with an uncertain part | `--include-approx` |
 | Continue an interrupted run | the same command with `--run-id RUN_ID` |
 | Fail a CI job below 90% step agreement | `--fail-under 0.90` |
-| Add prices to the report | `--prices FILE`, see [docs/decisions.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/decisions.md) |
+| Add prices to the report | `--prices FILE`, see [docs/decisions.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/docs/decisions.md) |
 | Leave texts out of the HTML report | `--no-content` |
 
 `n8n-agent-backtest COMMAND --help` lists all options.
@@ -220,7 +240,7 @@ Pass the variable of a model key in the same way, for example `-e OPENAI_API_KEY
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-report.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-report.svg" width="32" alt="">
 
 ## How to read the report
 
@@ -240,7 +260,7 @@ The report counts changes. It does not say which side is right.
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-limits.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-limits.svg" width="32" alt="">
 
 ## Limits
 
@@ -253,11 +273,11 @@ The report counts changes. It does not say which side is right.
 - The replay judges each step with the recorded history. It does not show where an agent would end up after a changed step.
 - n8n deletes executions after 14 days by default. Take a snapshot before that.
 
-[docs/limits.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/limits.md) has the full list. [docs/how-it-works.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/docs/how-it-works.md) explains the method.
+[docs/limits.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/docs/limits.md) has the full list. [docs/how-it-works.md](https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/docs/how-it-works.md) explains the method.
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-development.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-development.svg" width="32" alt="">
 
 ## Development
 
@@ -280,10 +300,10 @@ python scripts/check_readme.py
 
 <div align="center">
 
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/icon-licence.svg" width="32" alt="">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/v0.2.0/docs/images/readme/icon-licence.svg" width="32" alt="">
 
 ## Licence
 
 </div>
 
-Apache-2.0, see [LICENSE](https://github.com/th00masml/n8n-agent-backtest/blob/v0.1.0/LICENSE).
+Apache-2.0, see [LICENSE](https://github.com/th00masml/n8n-agent-backtest/blob/v0.2.0/LICENSE).

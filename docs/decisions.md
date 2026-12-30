@@ -170,3 +170,11 @@ models:
 - The project was called `n8n-retrace` until 29 December 2026. There is a product with the name Retrace that also replays runs of AI agents. The new name says what the tool does: it tests an agent on its recorded history.
 - The old name stays in records: the commits and tags before `v0.1.0-rc3`, `PLAN.md`, `runs/demo-2026-12-29`, the commands in `docs/demo-results.md` and the fixtures. The workflows in `dev/workflows` keep their names, because the fixtures contain them.
 - The data folder is `.backtest`. The tool does not read an old `.retrace` folder. Rename the folder to keep its content.
+
+## Local page (0.2.0)
+
+- `ui` runs on the computer of the user. A hosted service would receive API keys and the conversations of customers.
+- The server comes from the standard library, and the page is plain HTML and JavaScript. No dependency was added.
+- The page has no built-in prices, because they would get old. The user can enter them.
+- The scope `workflow:list` is needed for the list of workflows only. Without it, the page asks for the id.
+- Changes are grouped by the tools of the record and of the new answer. The groups do not say which side is right.

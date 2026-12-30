@@ -11,6 +11,13 @@
 
 `run` calls the four in this order. It checks the options of `replay` and `report` before it downloads anything.
 
+`ui` does the same work from a page in the browser and writes the same files. A new system prompt goes to `prompts/`. Two things differ from `run`:
+
+- It uses the newest executions up to the number you chose. `run` uses every stored execution of the workflow.
+- With a baseline, both models are asked the same number of times.
+
+The server of the page listens on `127.0.0.1`. Each request needs the token at the end of the printed address, and requests under another host name are refused. So other web sites cannot use it. The token is new at each start. API keys stay in memory and are never written to a file.
+
 A trajectory is one execution as a list of steps. A step is one model call: everything the model saw, and what it answered.
 
 ## The four sources

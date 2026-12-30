@@ -59,6 +59,8 @@ def main() -> None:
     if not program:
         sys.exit("n8n-agent-backtest is not installed beside this Python")
     lines = commands((ROOT / "README.md").read_text(encoding="utf-8"))
+    # The page runs until someone stops it. tests/unit/test_ui.py covers it.
+    lines = [line for line in lines if shlex.split(line)[1] != "ui"]
     if not lines:
         sys.exit("the README has no n8n-agent-backtest command")
     with tempfile.TemporaryDirectory() as folder:
