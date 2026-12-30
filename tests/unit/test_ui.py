@@ -64,7 +64,8 @@ class Page:
 @pytest.fixture
 def page(fake):  # noqa: F811
     with respx.mock(assert_all_called=False) as router:
-        router.route(host__in=["127.0.0.1", "localhost"]).pass_through()
+        router.route(host="127.0.0.1").pass_through()
+        router.route(host="localhost").pass_through()
         source = FakeN8n([recorded(name) for name in BASIC])
         router.get(f"{API}/executions").mock(side_effect=source.listing)
         workflows = router.get(f"{API}/workflows").respond(json={"data": WORKFLOWS})
