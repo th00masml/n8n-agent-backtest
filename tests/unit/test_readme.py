@@ -13,6 +13,7 @@ from n8n_agent_backtest.cli import app
 ROOT = Path(__file__).parents[2]
 sys.path.insert(0, str(ROOT / "scripts"))
 
+import readme_art  # noqa: E402
 from check_readme import commands, fill  # noqa: E402
 
 README = (ROOT / "README.md").read_text("utf-8")
@@ -82,3 +83,28 @@ def test_links_work_outside_the_repository():
             r"https://\S+?/n8n-agent-backtest/(?:(?:blob|tree)/)?v([^/]+)/(.+)", target
         )
         assert path and path[1] == version and (ROOT / path[2]).exists(), target
+
+
+def test_each_picture_exists_and_has_an_alt_text():
+    images = re.findall(r"<img [^>]*>", README)
+    ours = [i for i in images if "/n8n-agent-backtest/main/" in i]
+    assert len(ours) == 12
+    for image in images:
+        assert re.search(r' alt="[^"]*"', image), image
+    for image in ours:
+        path = re.search(r'src="https://raw\.\S+?/n8n-agent-backtest/main/([^"]+)"', image)
+        assert path and (ROOT / path[1]).is_file(), image
+
+
+def test_the_pictures_are_what_the_script_draws():
+    pictures = readme_art.build()
+    assert {path.name for path in readme_art.OUT.iterdir()} == set(pictures)
+    for name, content in pictures.items():
+        assert (readme_art.OUT / name).read_bytes() == content.encode(), name
+
+
+def test_the_alt_texts_have_the_numbers_of_the_cards():
+    for name, content in readme_art.build().items():
+        if name.startswith("card-"):
+            desc = re.search("<desc>(.*)</desc>", content)[1]
+            assert f'{name}" width=' in README and f'alt="{desc}"' in README, name
