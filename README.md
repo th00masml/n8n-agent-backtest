@@ -39,8 +39,8 @@ n8n-agent-backtest reads past executions of an n8n AI Agent workflow and rebuild
 A support agent in n8n was recorded with Claude Sonnet 5.6. Would it make the same decisions with Claude Haiku 5.5? 60 invented tickets, 152 recorded model calls, each asked three times:
 
 <p align="center">
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/card-result.svg" width="410" alt="Haiku 5.5 against the record: tickets 60, recorded model calls 152, repeats of each call 3, same decision 439 of 456, 95% interval 93.7% to 98.3%, step agreement 96.3%.">
-<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/card-metrics.svg" width="410" alt="Candidate and noise floor: Step agreement candidate 439 of 456 (96.3%, 95% interval 93.7% to 98.3%); Step agreement noise floor 455 of 456 (99.8%, 95% interval 99.3% to 100.0%); Tool match candidate 275 of 276 (99.6%, 95% interval 98.9% to 100.0%); Tool match noise floor 276 of 276 (100.0%, 95% interval 100.0% to 100.0%); Trajectory agreement candidate 163 of 180 (90.6%, 95% interval 84.4% to 95.6%); Trajectory agreement noise floor 179 of 180 (99.4%, 95% interval 98.3% to 100.0%).">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/card-result.svg" width="405" alt="Haiku 5.5 against the record: tickets 60, recorded model calls 152, repeats of each call 3, same decision 439 of 456, 95% interval 93.7% to 98.3%, step agreement 96.3%.">
+<img src="https://raw.githubusercontent.com/th00masml/n8n-agent-backtest/main/docs/images/readme/card-metrics.svg" width="405" alt="Candidate and noise floor: Step agreement candidate 439 of 456 (96.3%, 95% interval 93.7% to 98.3%); Step agreement noise floor 455 of 456 (99.8%, 95% interval 99.3% to 100.0%); Tool match candidate 275 of 276 (99.6%, 95% interval 98.9% to 100.0%); Tool match noise floor 276 of 276 (100.0%, 95% interval 100.0% to 100.0%); Trajectory agreement candidate 163 of 180 (90.6%, 95% interval 84.4% to 95.6%); Trajectory agreement noise floor 179 of 180 (99.4%, 95% interval 98.3% to 100.0%).">
 </p>
 
 <p align="center">
