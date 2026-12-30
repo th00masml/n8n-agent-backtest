@@ -283,9 +283,9 @@ def test_result_has_the_numbers_of_the_command(page):
 
 def test_groups_name_the_change(page):
     title = ui.group_title
-    assert title([], ["refund"]) == "Called refund, the record did not"
-    assert title(["refund"], []) == "Did not call refund, the record did"
-    assert title(["a"], ["b", "c"]) == "Called b, c, the record called a"
+    assert title([], ["refund"]) == "Called refund where the record answered"
+    assert title(["refund"], []) == "Answered where the record called refund"
+    assert title(["a"], ["b", "c"]) == "Called b, c where the record called a"
     assert title(["a"], ["a"]) == "Called a with other arguments"
     assert title([], []) == "Another form of the final answer"
 

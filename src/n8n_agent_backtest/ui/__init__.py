@@ -414,10 +414,10 @@ def group_title(recorded: list[str], new: list[str]) -> str:
     if recorded == new:
         return f"Called {now} with other arguments" if new else "Another form of the final answer"
     if not new:
-        return f"Did not call {old}, the record did"
+        return f"Answered where the record called {old}"
     if not recorded:
-        return f"Called {now}, the record did not"
-    return f"Called {now}, the record called {old}"
+        return f"Called {now} where the record answered"
+    return f"Called {now} where the record called {old}"
 
 
 # The server

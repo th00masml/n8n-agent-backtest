@@ -4,6 +4,7 @@ const token = location.hash.slice(1);
 const names = ["Connect", "Choose", "Change", "Result"];
 let step = 1;
 let reached = 1;
+let connected = false; // lost when the page is loaded again
 let loaded = null;
 let planned = 0; // number of the newest plan request
 let timer = null;
@@ -105,6 +106,8 @@ $("connect").onclick = () =>
     if (workflows && !workflows.some((workflow) => workflow.agent)) {
       $("workflows").prepend(el("p", null, "No workflow has an AI Agent."));
     }
+    connected = true;
+    loaded = null;
     reached = 2;
     show(2);
   });
@@ -379,8 +382,9 @@ function drawResult({ result, failed, run_id }) {
 document.addEventListener("click", (event) => {
   const button = event.target.closest("[data-to]");
   if (button && !button.disabled) {
-    if (Number(button.dataset.to) === 3 && !loaded) return show(1);
-    show(Number(button.dataset.to));
+    const wanted = Number(button.dataset.to);
+    const known = [true, connected, loaded, true][wanted - 1];
+    show(known ? wanted : connected ? 2 : 1);
   }
 });
 
