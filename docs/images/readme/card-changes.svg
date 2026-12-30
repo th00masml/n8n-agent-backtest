@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="320" viewBox="0 0 1000 320" role="img">
+<title>Changed decisions and cost</title>
+<desc>Changed decisions and cost: 17 of 456 decisions changed. Haiku 5.5: 0.09 USD for 456 calls. Sonnet 5.6: 1.63 USD for 456 calls.</desc>
+<rect x="1" y="1" width="998" height="318" rx="9" fill="#141321" stroke="#e4e2e2" stroke-width="2"/>
+<g font-family="Segoe UI, Ubuntu, Helvetica, Arial, sans-serif">
+<text x="166" y="142" fill="#fe428e" font-size="54" text-anchor="middle" font-weight="600">0.09 USD</text>
+<text x="166" y="200" fill="#fe428e" font-size="28" text-anchor="middle">Haiku 5.5</text>
+<text x="166" y="244" fill="#a9fef7" font-size="24" text-anchor="middle">456 calls</text>
+<text x="834" y="142" fill="#fe428e" font-size="54" text-anchor="middle" font-weight="600">1.63 USD</text>
+<text x="834" y="200" fill="#fe428e" font-size="28" text-anchor="middle">Sonnet 5.6</text>
+<text x="834" y="244" fill="#a9fef7" font-size="24" text-anchor="middle">456 calls</text>
+<line x1="333" y1="40" x2="333" y2="280" stroke="#e4e2e2" stroke-width="2"/>
+<line x1="667" y1="40" x2="667" y2="280" stroke="#e4e2e2" stroke-width="2"/>
+<circle cx="500" cy="150" r="58" fill="none" stroke-width="12" stroke="#4a2545"/>
+<circle cx="500" cy="150" r="58" fill="none" stroke-width="12" stroke="#fe428e" stroke-dasharray="13.59 364.42" transform="rotate(-90 500 150)"/>
+<g shape-rendering="crispEdges"><rect x="480" y="42" width="10" height="5" fill="#f8d847"/>
+<rect x="510" y="42" width="10" height="5" fill="#f8d847"/>
+<rect x="480" y="47" width="10" height="5" fill="#f8d847"/>
+<rect x="510" y="47" width="10" height="5" fill="#f8d847"/>
+<rect x="485" y="52" width="10" height="5" fill="#f8d847"/>
+<rect x="505" y="52" width="10" height="5" fill="#f8d847"/>
+<rect x="485" y="57" width="10" height="5" fill="#f8d847"/>
+<rect x="505" y="57" width="10" height="5" fill="#f8d847"/>
+<rect x="490" y="62" width="20" height="5" fill="#f8d847"/>
+<rect x="495" y="67" width="10" height="5" fill="#f8d847"/>
+<rect x="495" y="72" width="10" height="5" fill="#f8d847"/>
+<rect x="495" y="77" width="10" height="5" fill="#f8d847"/></g>
+<text x="500" y="167" fill="#f8d847" font-size="48" text-anchor="middle" font-weight="600">17</text>
+<text x="500" y="246" fill="#f8d847" font-size="28" text-anchor="middle" font-weight="600">changed decisions</text>
+<text x="500" y="284" fill="#a9fef7" font-size="24" text-anchor="middle">of 456</text>
+</g>
+</svg>

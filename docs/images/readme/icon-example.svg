@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="64" viewBox="0 0 64 64" role="img">
+<title>example</title>
+<desc>Pixel icon of the section example.</desc>
+<g shape-rendering="crispEdges"><rect x="42" y="4" width="15" height="5" fill="#fe428e"/>
+<rect x="42" y="9" width="5" height="5" fill="#fe428e"/>
+<rect x="47" y="9" width="5" height="5" fill="#f8d847"/>
+<rect x="52" y="9" width="5" height="5" fill="#fe428e"/>
+<rect x="37" y="14" width="20" height="5" fill="#fe428e"/>
+<rect x="32" y="19" width="10" height="5" fill="#fe428e"/>
+<rect x="7" y="24" width="10" height="5" fill="#e2683c"/>
+<rect x="27" y="24" width="10" height="5" fill="#fe428e"/>
+<rect x="2" y="29" width="20" height="5" fill="#e2683c"/>
+<rect x="22" y="29" width="10" height="5" fill="#fe428e"/>
+<rect x="2" y="34" width="55" height="5" fill="#e2683c"/>
+<rect x="7" y="39" width="10" height="5" fill="#e2683c"/>
+<rect x="42" y="39" width="5" height="5" fill="#e2683c"/>
+<rect x="47" y="39" width="5" height="5" fill="#f8d847"/>
+<rect x="52" y="39" width="5" height="5" fill="#e2683c"/>
+<rect x="42" y="44" width="15" height="5" fill="#e2683c"/></g>
+</svg>
