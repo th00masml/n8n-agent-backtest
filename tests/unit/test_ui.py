@@ -393,7 +393,7 @@ def test_no_answer_at_all_is_a_failure(page):
     page.fake.fault = lambda body, count: (400, {})
     page.ok("start", **change(page))
     status = page.wait()
-    assert status["state"] == "failed" and "HTTP 400" in status["error"]
+    assert status["state"] == "failed" and "The last error: HTTP 400" in status["error"]
 
 
 def test_stop_and_resume_without_a_run(page):

@@ -145,7 +145,8 @@ class Job:
             end = {"state": "stopped"}
         except ReportError:
             errors = [r["error"] for r in run.results() if r["error"]] if run else []
-            end = {"state": "failed", "error": f"No question was answered. {errors[-1:]}"}
+            last = f" The last error: {errors[-1]}" if errors else ""
+            end = {"state": "failed", "error": f"No question was answered.{last}"}
         except (OSError, ReplayError) as error:
             end = {"state": "failed", "error": str(error)}
         except Exception as error:  # without this, the page would wait forever
