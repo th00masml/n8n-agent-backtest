@@ -66,3 +66,4 @@ docker buildx build --platform linux/amd64,linux/arm64 -t ghcr.io/th00masml/n8n-
 ## Next version
 
 - [ ] Change `version` in `pyproject.toml` and the tag in the links of the README. `tests/unit/test_readme.py` checks that they agree.
+- [ ] Change the `main` addresses of the README pictures to the new tag.
