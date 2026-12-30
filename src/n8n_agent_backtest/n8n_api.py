@@ -12,6 +12,10 @@ MAX_TRIES = 5
 class ApiError(Exception):
     """The n8n API gave no usable answer."""
 
+    def __init__(self, message: str, status: int | None = None) -> None:
+        super().__init__(message)
+        self.status = status
+
 
 class N8nClient:
     def __init__(self, url: str, api_key: str, sleep: Callable[[float], None] = time.sleep) -> None:
@@ -30,9 +34,15 @@ class N8nClient:
 
     def executions(self, params: dict[str, str], page_size: int) -> Iterator[dict]:
         """Yield executions page by page, newest first."""
+        return self._pages("/executions", {**params, "limit": str(page_size)})
+
+    def workflows(self) -> Iterator[dict]:
+        return self._pages("/workflows", {"limit": "100", "excludePinnedData": "true"})
+
+    def _pages(self, path: str, params: dict[str, str]) -> Iterator[dict]:
         cursor: dict[str, str] = {}
         while True:
-            page = self._get("/executions", {**params, "limit": str(page_size), **cursor})
+            page = self._get(path, {**params, **cursor})
             yield from page["data"]
             if not page.get("nextCursor"):
                 return
@@ -52,7 +62,8 @@ class N8nClient:
             if attempt < MAX_TRIES - 1:
                 self._sleep(retry_wait(response, attempt))
         if not response.is_success:
-            raise ApiError(f"GET {path} answered {response.status_code}: {response.text[:300]}")
+            message = f"GET {path} answered {response.status_code}: {response.text[:300]}"
+            raise ApiError(message, response.status_code)
         try:
             return response.json()
         except ValueError as error:

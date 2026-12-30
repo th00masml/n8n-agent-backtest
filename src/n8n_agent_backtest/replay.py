@@ -7,7 +7,7 @@ import sys
 import threading
 import time
 from collections import Counter
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from concurrent.futures import FIRST_COMPLETED, ThreadPoolExecutor, wait
 from contextlib import contextmanager
 from dataclasses import dataclass, field
@@ -268,8 +268,17 @@ def _git_commit() -> str | None:
     return git("describe", "--always", "--dirty", "--abbrev=40", "--exclude=*")
 
 
-def send(run: Run, asked: list[Question], seed: int | None, concurrency: int) -> Counter:
-    """Ask all questions and store each answer at once. Return counts of answered and failed."""
+def send(
+    run: Run,
+    asked: list[Question],
+    seed: int | None,
+    concurrency: int,
+    progress: Callable[[Counter], None] = lambda counts: None,
+) -> Counter:
+    """Ask all questions and store each answer at once. Return counts of answered and failed.
+
+    `progress` gets the counts after each answer. If it raises an exception, no more are sent.
+    """
     counts: Counter[str] = Counter()
     with httpx.Client(timeout=httpx.Timeout(TIMEOUT, connect=CONNECT_TIMEOUT)) as http:
         pool = ThreadPoolExecutor(concurrency)
@@ -280,6 +289,7 @@ def send(run: Run, asked: list[Question], seed: int | None, concurrency: int) ->
                 done, waiting = wait(waiting, timeout=0.2, return_when=FIRST_COMPLETED)
                 for future in done:
                     counts["answered" if future.result() else "failed"] += 1
+                    progress(counts)
         finally:
             run.stopped.set()
             # Requests in flight may cost money, so wait for their answers.

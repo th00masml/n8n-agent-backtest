@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>n8n-agent-backtest</title>
+<style>
+:root{--bg:#141321;--panel:#1d1b2e;--line:#3b3654;--ink:#f1eff8;--soft:#b5b0c9;--pink:#fe428e;--yellow:#f8d847;--mint:#a9fef7}
+*{box-sizing:border-box}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Segoe UI",Ubuntu,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto;padding:28px 20px 64px}
+.name{font-weight:600;margin:0 0 20px}.name span{color:var(--soft);font-weight:400}
+ol.steps{display:flex;gap:8px;list-style:none;padding:0;margin:0 0 36px}
+.steps li{flex:1}.steps button{width:100%;text-align:left;background:none;border:0;border-top:3px solid var(--line);color:var(--soft);padding:8px 0;font:inherit;cursor:pointer}
+.steps button:disabled{cursor:default}.steps .done button{border-color:var(--mint);color:var(--ink)}.steps .now button{border-color:var(--pink);color:var(--ink);font-weight:600}
+h1{font-size:28px;line-height:1.25;margin:0 0 6px;outline:0}h2{font-size:19px;margin:36px 0 10px}
+p{margin:0 0 14px;max-width:68ch}.soft{color:var(--soft)}.small{font-size:14px}
+label.f{display:block;margin:20px 0 6px;font-weight:600}
+input[type=text],input[type=password],input[type=number],select,textarea{width:100%;background:var(--panel);color:var(--ink);border:1px solid #6d6690;border-radius:6px;padding:10px 12px;font:inherit}
+textarea{min-height:110px}
+:focus-visible{outline:2px solid var(--mint);outline-offset:2px}
+a.go{text-decoration:none;display:inline-block}.go{background:var(--pink);color:#141321;border:0;border-radius:6px;padding:11px 20px;font:inherit;font-weight:600;cursor:pointer}.go:disabled{background:var(--line);color:var(--soft);cursor:not-allowed}
+.alt{background:none;color:var(--ink);border:1px solid #6d6690;border-radius:6px;padding:10px 18px;font:inherit;cursor:pointer}
+.row{display:flex;gap:12px;margin-top:28px;flex-wrap:wrap;align-items:center}
+.msg{border-left:3px solid var(--mint);padding:2px 0 2px 12px;margin:18px 0}.msg.bad{border-color:var(--yellow)}
+.pick{display:flex;gap:12px;align-items:flex-start;padding:13px 0;border-bottom:1px solid var(--line);cursor:pointer}.pick.off{color:var(--soft);cursor:default}
+input[type=radio],input[type=checkbox]{accent-color:var(--pink);width:18px;height:18px;margin:3px 0 0;flex:none}
+.pick b{display:block}.pick small{color:var(--soft);font-size:14px}
+.sum{background:var(--panel);border-radius:8px;padding:18px 20px;margin-top:30px}.sum dl{display:grid;grid-template-columns:auto 1fr;gap:4px 24px;margin:0}.sum dt{color:var(--soft)}.sum dd{margin:0;font-variant-numeric:tabular-nums}
+progress{width:100%;height:14px;accent-color:var(--pink)}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin:24px 0 8px}.nums strong{display:block;font-size:38px;line-height:1.15}.nums .a strong{color:var(--pink)}.nums .b strong{color:var(--yellow)}
+details{border-top:1px solid var(--line)}details:last-of-type{border-bottom:1px solid var(--line)}summary{padding:13px 0;cursor:pointer}summary .n{color:var(--soft);float:right}
+.case{margin:0 0 22px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:6px}.pair>div{background:var(--panel);border-radius:8px;padding:14px;min-width:0;overflow-wrap:anywhere;white-space:pre-wrap;font-size:15px}.pair h3{margin:0 0 6px;font-size:14px;color:var(--soft);font-weight:600}
+code{font-family:Consolas,monospace;font-size:.92em;color:var(--mint)}
+@media(max-width:600px){.nums,.pair{grid-template-columns:1fr}.steps button{font-size:13px}h1{font-size:24px}summary .n{float:none;display:block}}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}.two label.f{font-weight:400;margin-top:12px}.two input{width:100%}
+</style>
+</head><body><main>
+<p class="name">n8n-agent-backtest <span>on this computer</span></p>
+<ol class="steps" id="steps" aria-label="Steps"></ol>
+<div id="message" role="alert" tabindex="-1"></div>
+
+<section id="s1"><h1 tabindex="-1">Connect to n8n</h1>
+<p class="soft">The tool reads past executions. It does not change or start your workflows.</p>
+<label class="f" for="url">Address of n8n</label><input type="text" id="url" value="http://localhost:5678" spellcheck="false">
+<label class="f" for="key">n8n API key</label><input type="password" id="key" autocomplete="off">
+<p class="small soft">In n8n, open Settings, then n8n API, and create a key with the scopes execution:list, execution:read and workflow:list. The key is kept until you close the tool. It is not written to disk.</p>
+<div class="row"><button class="go" id="connect">Connect</button></div></section>
+
+<section id="s2" hidden><h1 tabindex="-1">Choose what to test</h1>
+<div id="list"><p class="soft">Pick a workflow with an AI Agent.</p><div id="workflows" role="radiogroup" aria-label="Workflow"></div></div>
+<div id="manual" hidden><p class="soft">This key cannot list workflows. It needs the scope workflow:list for that. You can also type the id.</p>
+<label class="f" for="workflow">Workflow id, the last part of its address in the n8n editor</label><input type="text" id="workflow" spellcheck="false"></div>
+<label class="f" for="limit">Executions to use</label><select id="limit"><option value="10">The newest 10</option><option value="50" selected>The newest 50</option><option value="200">The newest 200</option></select>
+<div class="row"><button class="go" id="load">Load executions</button><button class="alt" data-to="1">Back</button></div></section>
+
+<section id="s3" hidden><h1 tabindex="-1">Choose what to change</h1>
+<div class="msg" id="found"></div>
+<label class="pick" id="approxrow" hidden><input type="checkbox" id="approx"><span><b id="approxtext"></b><small>A part of their requests is a guess. They get separate numbers.</small></span></label>
+<div role="radiogroup" aria-label="Change">
+<label class="pick"><input type="radio" name="change" value="model" checked><span><b>Another model</b><small>Same instructions, different model.</small></span></label>
+<label class="pick"><input type="radio" name="change" value="prompt"><span><b>Another system prompt</b><small>Same model, different instructions.</small></span></label></div>
+<div id="promptrow" hidden><label class="f" for="prompt">New system prompt</label><textarea id="prompt"></textarea>
+<p class="small soft">Expressions in double braces are sent as they are. n8n does not evaluate them here.</p></div>
+<label class="f" for="service">Service of the model</label><select id="service"><option value="https://api.anthropic.com/v1">Anthropic</option><option value="https://api.openai.com/v1">OpenAI</option><option value="http://localhost:11434/v1">Ollama on this computer</option><option value="">Another address</option></select>
+<div id="addressrow" hidden><label class="f" for="address">OpenAI-compatible address, ends with /v1</label><input type="text" id="address" spellcheck="false"></div>
+<label class="f" for="model">Model</label><input type="text" id="model" spellcheck="false">
+<label class="f" for="modelkey">API key of the model, empty if it needs none</label><input type="password" id="modelkey" autocomplete="off">
+<label class="f" for="repeats">Ask each question</label><select id="repeats"><option value="1">Once</option><option value="3" selected>3 times, shows how stable the answers are</option></select>
+<label class="pick"><input type="checkbox" id="again" checked><span><b>Also ask the recorded model again</b><small>A model does not always repeat itself. This shows how much change is normal.</small></span></label>
+<div id="againrow"><label class="f" for="oldservice">Service of the recorded model <span id="oldname"></span></label><select id="oldservice"><option value="https://api.anthropic.com/v1">Anthropic</option><option value="https://api.openai.com/v1">OpenAI</option><option value="http://localhost:11434/v1">Ollama on this computer</option><option value="">Another address</option></select>
+<div id="oldaddressrow" hidden><label class="f" for="oldaddress">OpenAI-compatible address, ends with /v1</label><input type="text" id="oldaddress" spellcheck="false"></div>
+<div id="oldkeyrow"><label class="f" for="oldkey">API key of the recorded model, empty if it needs none</label><input type="password" id="oldkey" autocomplete="off"></div></div>
+<details style="margin-top:24px"><summary>Add prices to see the cost</summary><p class="small soft">USD for one million tokens. The price list of the service has them.</p><div id="prices"></div></details>
+<div class="sum"><dl><dt>Requests</dt><dd id="requests"></dd><dt>Estimated cost</dt><dd id="cost"></dd><dt>Data goes to</dt><dd id="hosts"></dd></dl>
+<p class="small soft">The recorded messages and tool results are sent there. They can contain personal data. No tool of the workflow runs.</p>
+<label class="pick" id="confirmrow" hidden><input type="checkbox" id="confirm"><span>More than 500 requests. Send them anyway.</span></label></div>
+<div class="row"><button class="go" id="start" disabled>Start the test</button><button class="alt" data-to="2">Back</button></div></section>
+
+<section id="s4" hidden><h1 tabindex="-1" id="title"></h1>
+<div id="run"><p id="count" class="soft" role="status"></p><progress id="progress" max="1" value="0" aria-label="Progress"></progress>
+<div class="row"><button class="alt" id="stop">Stop</button><button class="go" id="resume">Continue</button><button class="alt" id="back" data-to="3">Change the settings</button></div></div>
+<div id="result" hidden></div></section>
+</main><script src="/app.js"></script></body></html>

@@ -24,6 +24,7 @@ OWNER_PASSWORD = "Retrace-dev-only-1"
 SCOPES = [
     "execution:list",
     "execution:read",
+    "workflow:list",
     "workflow:create",
     "workflow:read",
     "workflow:activate",

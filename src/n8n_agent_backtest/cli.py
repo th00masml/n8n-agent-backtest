@@ -73,9 +73,17 @@ class Status(StrEnum):
     canceled = "canceled"
 
 
-def _fail(message: str) -> typer.Exit:
+class Failure(typer.Exit):
+    """Ends a command with a message, which the local page shows too."""
+
+    def __init__(self, message: str) -> None:
+        super().__init__(EXIT_USAGE)
+        self.message = message
+
+
+def _fail(message: str) -> Failure:
     typer.echo(f"error: {message}", err=True)
-    return typer.Exit(EXIT_USAGE)
+    return Failure(message)
 
 
 def _iso_time(value: str) -> str:
@@ -514,6 +522,26 @@ def run(**options: Any) -> None:
     extract(**of(extract))
     run_id = replay(**of(replay))
     report(**{**of(report), "run_id": run_id})
+
+
+@app.command()
+def ui(
+    port: Annotated[int, typer.Option(min=0, max=65535, help="Port. 0 takes a free one.")] = 8765,
+    no_browser: Annotated[
+        bool, typer.Option("--no-browser", help="Only print the address.")
+    ] = False,
+) -> None:
+    """Open a page on this computer that does the work of run."""
+    from n8n_agent_backtest import ui as page
+
+    try:
+        server = page.make_server(port)
+    except OSError as error:
+        raise _fail(f"cannot use port {port}, give another one with --port: {error}") from error
+    typer.echo(f"The page is at {server.address}")
+    typer.echo(f"Files are stored in {Path('.backtest').absolute()}")
+    typer.echo("Press Ctrl+C to stop.")
+    page.serve(server, open_browser=not no_browser)
 
 
 if __name__ == "__main__":

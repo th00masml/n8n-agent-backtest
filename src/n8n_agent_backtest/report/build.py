@@ -348,6 +348,11 @@ def to_html(report: Report, content: bool) -> str:
     )
 
 
+def changed_views(report: Report) -> list[dict[str, Any]]:
+    """Return the steps with changed decisions as the HTML report shows them."""
+    return [_view(step, groups, True) for step, groups in _shown(report.steps, False, True)]
+
+
 Group = tuple[Answer, list[int]]  # an answer and all repeats with the same one
 
 
